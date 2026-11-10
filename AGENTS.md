@@ -55,6 +55,15 @@ What [`./scripts/init.sh`](scripts/init.sh) does (idempotent, safe to re-run at 
 - **Issue Closing Rule**:
   - PR bodies MUST use `Closes #N` (never `Refs #N`) so the issue closes automatically when the PR merges; for epics, the final deploy sub-issue PR also includes `Closes #EPIC`.
   - Agents never close issues by hand; issues close only when their PR merges.
+- **Project Selection Intake Rule (`select-project`)**:
+  - When an agent thread starts in the **Factory Core Hub** (`subzero-agent-factory`) without an explicit `--repo` or target issue, the agent MUST run the interactive project intake protocol ([`select-project`](.agents/skills/select-project/SKILL.md)) via `ask_question` to determine which project to touch before executing.
+  - Active session state is recorded in `.factory/active_project.json` and automatically read by `scripts/factory_runner.py`.
+- **Workspace Boundary & Pre-Tool Hook Security Invariant**:
+  - Each T3 Code thread is strictly restricted by a security sandbox to its declared `Active Workspaces`.
+  - **Zero Cross-Workspace File Violations**: Agents MUST NEVER attempt direct filesystem tools (`view_file`, `replace_file_content`, `write_to_file`, `run_command`) on external paths outside the thread workspace (which triggers `denied by pre-tool hook`).
+  - **Routing Rule**:
+    - **Interactive Skills (`$design-director`, `$impeccable`)**: When an external target is selected, agents must call `t3_thread_launch` to open a dedicated thread bound to that `projectId`, giving direct workspace access and live browser preview (`preview_open`).
+    - **Autonomous Engineering (`$orchestrate code`, `$orchestrate bug`, `$orchestrate`)**: Agents route work through `scripts/factory_runner.py` inside isolated Git staging worktrees, opening PRs and merging to `main`.
 - **Work-Item State**: Each accepted issue is tracked in `.factory/work-items/<id>.json` following [`.factory/work-item.schema.json`](.factory/work-item.schema.json). Do not commit runtime work-item JSON files unless explicitly asked.
 
 ---

@@ -183,7 +183,7 @@ class WorktreeManager:
 
 def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="External Core Factory Runner Engine")
-    parser.add_argument("--repo", required=True, help="Target project repository path or slug")
+    parser.add_argument("--repo", default=None, help="Target project repository path or slug (falls back to active project)")
     parser.add_argument("--issue", required=True, help="Target issue number or identifier")
     parser.add_argument("--branch", required=True, help="Feature branch to checkout or create")
     parser.add_argument("--dry-run", action="store_true", help="Simulate execution without modifying files")
@@ -193,10 +193,25 @@ def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
 
 def run_cli(args: Optional[List[str]] = None) -> int:
     parsed = parse_args(args)
+    repo_target = parsed.repo
+    if not repo_target:
+        try:
+            from scripts.select_project import load_active_project
+            active = load_active_project()
+            if active:
+                repo_target = active.get("path") or active.get("repo_slug")
+                logger.info("Using active project from session state: %s (%s)", active.get("name"), repo_target)
+        except Exception as e:
+            logger.debug("Failed loading active project: %s", e)
+
+    if not repo_target:
+        logger.error("No --repo specified and no active project found in .factory/active_project.json")
+        return 1
+
     manager = WorktreeManager(base_dir=parsed.base_dir, dry_run=parsed.dry_run)
     try:
         wt_path = manager.create_worktree(
-            repo_path=parsed.repo,
+            repo_path=repo_target,
             branch=parsed.branch,
             issue_id=parsed.issue,
         )
