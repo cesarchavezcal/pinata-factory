@@ -125,6 +125,8 @@ class TestSyncTemplate(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(target_dir, "models.allowed.yml")))
             self.assertTrue(os.path.exists(os.path.join(target_dir, "scripts", "init.sh")))
             self.assertTrue(os.path.exists(os.path.join(target_dir, ".github", "workflows", "ci.yml")))
+            self.assertTrue(os.path.exists(os.path.join(target_dir, ".github", "ISSUE_TEMPLATE", "task-card.yml")))
+            self.assertTrue(os.path.exists(os.path.join(target_dir, ".github", "PULL_REQUEST_TEMPLATE.md")))
 
             # 4. Check preserved paths were NOT overwritten
             with open(models_path) as f:
