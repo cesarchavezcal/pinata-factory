@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ### Changed
+- Implement interactive project selector module, skill, and workspace boundary guard ([#149](https://github.com/cesarchavezcal/subzero-agent-factory/issues/149)).
 - Implement project registry and discovery engine with schema validation and fallback scanning ([#148](https://github.com/cesarchavezcal/subzero-agent-factory/issues/148)).
 ### Fixed
 - Sync .github issue templates to pinata-website and standardize issues #30-#34 ([#139](https://github.com/cesarchavezcal/subzero-agent-factory/issues/139)).

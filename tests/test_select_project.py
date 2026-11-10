@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Tests for scripts/select_project.py."""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch, MagicMock
+
+import sys
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.select_project import (
+    format_project_options,
+    parse_selected_option,
+    save_active_project,
+    load_active_project,
+    is_workspace_boundary_crossed,
+    generate_thread_launch_payload,
+)
+
+
+class TestSelectProject(unittest.TestCase):
+    def setUp(self):
+        self.test_dir = tempfile.mkdtemp()
+        self.active_file = Path(self.test_dir) / "active_project.json"
+
+    def tearDown(self):
+        shutil.rmtree(self.test_dir, ignore_errors=True)
+
+    def test_format_project_options(self):
+        projects = [
+            {
+                "id": "pinata-website",
+                "name": "pinata-website",
+                "path": "/Users/test/pinata-website",
+                "repo_slug": "cesarchavezcal/pinata-website",
+                "framework": "node",
+            },
+            {
+                "id": "small-vercel-app",
+                "name": "small-vercel-app",
+                "path": "/Users/test/small-vercel-app",
+                "repo_slug": "cesarchavezcal/small-vercel-app",
+                "framework": "node",
+            },
+        ]
+        options = format_project_options(projects)
+        self.assertTrue(len(options) >= 3)  # Hub + 2 projects
+        # Check Hub option is included
+        self.assertTrue(any("Factory Core Hub" in opt for opt in options))
+        self.assertTrue(any("pinata-website" in opt for opt in options))
+
+    def test_parse_selected_option(self):
+        projects = [
+            {
+                "id": "pinata-website",
+                "name": "pinata-website",
+                "path": "/Users/test/pinata-website",
+                "repo_slug": "cesarchavezcal/pinata-website",
+                "framework": "node",
+            }
+        ]
+        options = format_project_options(projects)
+        target_opt = next(o for o in options if "pinata-website" in o)
+        matched = parse_selected_option(target_opt, projects)
+        self.assertIsNotNone(matched)
+        self.assertEqual(matched["id"], "pinata-website")
+
+        # Test matching Hub
+        hub_opt = next(o for o in options if "Factory Core Hub" in o)
+        hub_matched = parse_selected_option(hub_opt, projects)
+        self.assertIsNotNone(hub_matched)
+        self.assertEqual(hub_matched["id"], "factory-hub")
+
+    def test_save_and_load_active_project(self):
+        proj = {
+            "id": "test-p",
+            "name": "Test Project",
+            "path": "/tmp/test-p",
+            "framework": "python",
+        }
+        save_active_project(proj, path=self.active_file)
+        self.assertTrue(self.active_file.is_file())
+
+        loaded = load_active_project(path=self.active_file)
+        self.assertIsNotNone(loaded)
+        self.assertEqual(loaded["id"], "test-p")
+        self.assertEqual(loaded["name"], "Test Project")
+
+    def test_is_workspace_boundary_crossed(self):
+        hub_dir = Path("/Users/test/Personal/grok-bot-agent-factory")
+        internal_proj = {
+            "id": "factory-hub",
+            "path": str(hub_dir),
+        }
+        external_proj = {
+            "id": "pinata-website",
+            "path": "/Users/test/Personal/pinata-website",
+        }
+
+        self.assertFalse(is_workspace_boundary_crossed(internal_proj, current_workspace=hub_dir))
+        self.assertTrue(is_workspace_boundary_crossed(external_proj, current_workspace=hub_dir))
+
+    def test_generate_thread_launch_payload(self):
+        proj = {
+            "id": "pinata-website",
+            "name": "pinata-website",
+            "path": "/Users/test/Personal/pinata-website",
+            "framework": "node",
+        }
+        payload = generate_thread_launch_payload(proj, initial_prompt="$design-director")
+        self.assertEqual(payload["title"], "pinata-website")
+        self.assertEqual(payload["message"], "$design-director")
+        self.assertIn("projectId", payload)
+
+
+if __name__ == "__main__":
+    unittest.main()
