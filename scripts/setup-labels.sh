@@ -7,6 +7,8 @@ set -euo pipefail
 REPO_ARG=()
 if [ "${1:-}" != "" ]; then
   REPO_ARG=(--repo "$1")
+elif [ "${GH_REPO:-}" != "" ]; then
+  REPO_ARG=(--repo "$GH_REPO")
 fi
 
 if ! command -v gh >/dev/null 2>&1; then

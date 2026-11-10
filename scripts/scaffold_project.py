@@ -19,13 +19,15 @@ import sys
 from typing import Any, Dict, List, Optional
 import yaml
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
 from scripts.git_identity import governed_identity
 from scripts.project_adapter import validate_adapter_config
 
 logger = logging.getLogger("scaffold_project")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
 
 # Supported official framework CLIs and default verify/build configs
 FRAMEWORK_TEMPLATES: Dict[str, Dict[str, Any]] = {
@@ -121,14 +123,19 @@ def install_project_skills(
         logger.info("[dry-run] Would install project skills %s into %s", target_skills, path)
         return {"success": True, "installed": target_skills, "dry_run": True}
 
+    env = os.environ.copy()
+    if "npm_config_cache" not in env:
+        env["npm_config_cache"] = "/tmp/npm-cache"
+
     for skill in target_skills:
         repo_url = "https://github.com/vercel-labs/skills" if skill == "find-skills" else skill
-        cmd = ["npx", "--yes", "skills", "add", repo_url, "--skill", skill]
+        cmd = ["npx", "--yes", "skills", "add", repo_url, "--skill", skill, "-y"]
         logger.info("Installing skill '%s' into %s: %s", skill, path, " ".join(cmd))
         try:
             res = subprocess.run(
                 cmd,
                 cwd=str(path),
+                env=env,
                 capture_output=True,
                 text=True,
                 check=False,
@@ -141,6 +148,39 @@ def install_project_skills(
             logger.error("Exception executing skills installer for %s: %s", skill, e)
 
     return {"success": True, "installed": installed, "dry_run": False}
+
+
+def sync_project_templates(project_path: Path | str, dry_run: bool = False) -> Dict[str, Any]:
+    """Copies .github/ISSUE_TEMPLATE and PULL_REQUEST_TEMPLATE.md into target project."""
+    target_dir = Path(project_path).resolve()
+    target_github = target_dir / ".github"
+    target_templates = target_github / "ISSUE_TEMPLATE"
+
+    if dry_run:
+        logger.info("[dry-run] Would sync issue and PR templates to %s", target_github)
+        return {"success": True, "synced": True, "dry_run": True}
+
+    source_github = ROOT_DIR / ".github"
+    source_templates = source_github / "ISSUE_TEMPLATE"
+    copied_files: List[str] = []
+
+    target_templates.mkdir(parents=True, exist_ok=True)
+
+    if source_templates.is_dir():
+        for item in source_templates.iterdir():
+            if item.is_file():
+                dest_file = target_templates / item.name
+                shutil.copy2(item, dest_file)
+                copied_files.append(str(dest_file.relative_to(target_dir)))
+
+    source_pr = source_github / "PULL_REQUEST_TEMPLATE.md"
+    if source_pr.is_file():
+        dest_pr = target_github / "PULL_REQUEST_TEMPLATE.md"
+        shutil.copy2(source_pr, dest_pr)
+        copied_files.append(str(dest_pr.relative_to(target_dir)))
+
+    logger.info("Synced %d GitHub template(s) to %s", len(copied_files), target_github)
+    return {"success": True, "synced": True, "files": copied_files, "dry_run": False}
 
 
 def bootstrap_github_repository(
@@ -157,9 +197,11 @@ def bootstrap_github_repository(
         logger.info("[dry-run] Would create GitHub repo '%s' (%s) from %s", repo_name, visibility_flag, path)
         return {"success": True, "repo_name": repo_name, "dry_run": True}
 
-    with governed_identity():
+    with governed_identity() as (user, email):
         # Ensure git repo is initialized locally
         subprocess.run(["git", "init", "-b", "main"], cwd=str(path), check=False)
+        subprocess.run(["git", "config", "--local", "user.name", user], cwd=str(path), check=False)
+        subprocess.run(["git", "config", "--local", "user.email", email], cwd=str(path), check=False)
         subprocess.run(["git", "add", "."], cwd=str(path), check=False)
         subprocess.run(["git", "commit", "-m", "chore: initial project scaffold"], cwd=str(path), check=False)
 
@@ -177,7 +219,8 @@ def bootstrap_github_repository(
             return {"success": False, "error": res.stderr.strip()}
 
         repo_url = res.stdout.strip()
-        return {"success": True, "repo_name": repo_name, "repo_url": repo_url, "dry_run": False}
+        repo_slug = f"{user}/{repo_name}" if "/" not in repo_name else repo_name
+        return {"success": True, "repo_name": repo_name, "repo_slug": repo_slug, "repo_url": repo_url, "dry_run": False}
 
 
 def provision_project_labels(repo_slug: str, dry_run: bool = False) -> Dict[str, Any]:
@@ -186,21 +229,24 @@ def provision_project_labels(repo_slug: str, dry_run: bool = False) -> Dict[str,
         logger.info("[dry-run] Would setup labels on %s", repo_slug)
         return {"success": True, "repo_slug": repo_slug, "dry_run": True}
 
-    script_path = ROOT_DIR / "scripts" / "setup-labels.sh"
-    env = os.environ.copy()
-    env["GH_REPO"] = repo_slug
+    with governed_identity():
+        script_path = ROOT_DIR / "scripts" / "setup-labels.sh"
+        env = os.environ.copy()
+        env["GH_REPO"] = repo_slug
 
-    logger.info("Provisioning factory labels on %s", repo_slug)
-    res = subprocess.run(
-        [str(script_path)],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if res.returncode != 0:
-        logger.warning("setup-labels.sh returned non-zero for %s: %s", repo_slug, res.stderr)
-        return {"success": False, "error": res.stderr.strip()}
+        logger.info("Provisioning factory labels on %s", repo_slug)
+        res = subprocess.run(
+            [str(script_path), repo_slug],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            logger.warning("setup-labels.sh returned non-zero for %s: %s", repo_slug, res.stderr)
+            return {"success": False, "error": res.stderr.strip()}
+
+        return {"success": True, "repo_slug": repo_slug, "dry_run": False}
 
     return {"success": True, "repo_slug": repo_slug, "dry_run": False}
 
@@ -281,9 +327,13 @@ def scaffold_framework_project(
         formatted_cmd = [part.format(name=project_name) for part in cli_cmd]
         logger.info("Executing framework CLI: %s", " ".join(formatted_cmd))
         try:
+            env = os.environ.copy()
+            if "npm_config_cache" not in env:
+                env["npm_config_cache"] = "/tmp/npm-cache"
             res = subprocess.run(
                 formatted_cmd,
                 cwd=str(dest_parent),
+                env=env,
                 capture_output=True,
                 text=True,
                 check=False,
@@ -309,8 +359,25 @@ def scaffold_framework_project(
             yaml.dump(config_dict, f, default_flow_style=False, sort_keys=False)
         logger.info("Wrote adapter config to %s", factory_yml_path)
 
+        # Ensure default test script exists in package.json if node framework
+        pkg_json_path = target_dir / "package.json"
+        if pkg_json_path.is_file():
+            try:
+                with open(pkg_json_path, "r", encoding="utf-8") as pf:
+                    pkg_data = json.load(pf)
+                scripts = pkg_data.setdefault("scripts", {})
+                if "test" not in scripts:
+                    scripts["test"] = "npm run lint" if framework == "nextjs" else "echo 'No test specified' && exit 0"
+                    with open(pkg_json_path, "w", encoding="utf-8") as pf:
+                        json.dump(pkg_data, pf, indent=2)
+            except Exception as e:
+                logger.warning("Could not update package.json scripts: %s", e)
+
         # 3. Install project skills into project source
         install_project_skills(target_dir, skills=["find-skills"], dry_run=False)
+
+        # 4. Sync GitHub issue and PR templates into target project
+        sync_project_templates(target_dir, dry_run=False)
 
     remote_res: Optional[Dict[str, Any]] = None
     if github:
@@ -321,7 +388,7 @@ def scaffold_framework_project(
             dry_run=dry_run,
         )
         if remote_res.get("success"):
-            repo_slug = remote_res.get("repo_name", project_name)
+            repo_slug = remote_res.get("repo_slug", remote_res.get("repo_name", project_name))
             provision_project_labels(repo_slug, dry_run=dry_run)
             if webhook_url:
                 configure_project_webhook(repo_slug, webhook_url, dry_run=dry_run)
