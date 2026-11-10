@@ -82,6 +82,97 @@ def evaluate_work_item(
             )
             recorded_lessons.append(res)
 
+    # 4. Rubric: template_integrity / missing scaffold templates
+    project_path_str = work_item.get("projectPath")
+    if project_path_str:
+        project_path = Path(project_path_str)
+        scaffold_lessons = evaluate_project_templates(
+            project_path,
+            work_item_id=work_item_id,
+            mem_dir=mem_dir,
+            threshold=threshold,
+        )
+        recorded_lessons.extend(scaffold_lessons)
+
+    # 5. Rubric: plan_then_build / task_card_schema_drift
+    issue_body = work_item.get("issueBody")
+    if issue_body:
+        schema_lessons = evaluate_task_card_schema(
+            issue_body,
+            work_item_id=work_item_id,
+            target_skill=target_skill if target_skill != "poteto-mode" else "plan-epic",
+            pr_url=pr_url,
+            mem_dir=mem_dir,
+            threshold=threshold,
+        )
+        recorded_lessons.extend(schema_lessons)
+
+    return recorded_lessons
+
+
+def evaluate_project_templates(
+    project_path: Path,
+    *,
+    work_item_id: str = "scaffold-eval",
+    mem_dir: Optional[Path] = None,
+    threshold: int = 3,
+) -> List[Dict[str, Any]]:
+    """Evaluates whether a client project possesses intact GitHub workflows and issue/PR templates."""
+    missing = []
+    issue_template_dir = project_path / ".github" / "ISSUE_TEMPLATE"
+    required_templates = ["task-card.yml", "bug.yml", "feature.md", "config.yml"]
+    if not issue_template_dir.exists():
+        missing.append(".github/ISSUE_TEMPLATE/")
+    else:
+        for tmpl in required_templates:
+            if not (issue_template_dir / tmpl).exists():
+                missing.append(f".github/ISSUE_TEMPLATE/{tmpl}")
+
+    pr_template = project_path / ".github" / "PULL_REQUEST_TEMPLATE.md"
+    if not pr_template.exists():
+        missing.append(".github/PULL_REQUEST_TEMPLATE.md")
+
+    recorded_lessons = []
+    if missing:
+        res = record_lesson(
+            work_item_id=work_item_id,
+            target_skill="scaffold-project",
+            failure_class="missing_scaffold_templates",
+            rubric_violated="template_integrity",
+            evidence_summary=f"Project at {project_path} is missing templates: {', '.join(missing)}",
+            threshold=threshold,
+            mem_dir=mem_dir,
+        )
+        recorded_lessons.append(res)
+
+    return recorded_lessons
+
+
+def evaluate_task_card_schema(
+    issue_body: str,
+    *,
+    work_item_id: str = "task-card-eval",
+    target_skill: str = "plan-epic",
+    pr_url: Optional[str] = None,
+    mem_dir: Optional[Path] = None,
+    threshold: int = 3,
+) -> List[Dict[str, Any]]:
+    """Evaluates whether an issue description conforms to the mandatory Task Card schema."""
+    required_sections = ["## Goal", "## Done when", "## Don't touch"]
+    missing = [sec for sec in required_sections if sec not in issue_body]
+    recorded_lessons = []
+    if missing:
+        res = record_lesson(
+            work_item_id=work_item_id,
+            target_skill=target_skill,
+            failure_class="task_card_schema_drift",
+            rubric_violated="plan_then_build",
+            evidence_summary=f"Issue task card violates schema: missing sections {', '.join(missing)}",
+            pr_url=pr_url,
+            threshold=threshold,
+            mem_dir=mem_dir,
+        )
+        recorded_lessons.append(res)
     return recorded_lessons
 
 
@@ -112,14 +203,18 @@ def evaluate_work_item_file(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate factory run artifacts and record lessons.")
     parser.add_argument("--work-item", type=str, help="Path to work-item JSON file")
+    parser.add_argument("--project-path", type=str, help="Path to client project repository to verify templates")
     parser.add_argument("--threshold", type=int, default=3, help="Repetition threshold")
     args = parser.parse_args()
 
     if args.work_item:
         results = evaluate_work_item_file(Path(args.work_item), threshold=args.threshold)
         print(f"Recorded {len(results)} lesson(s) for {args.work_item}")
+    elif args.project_path:
+        results = evaluate_project_templates(Path(args.project_path), threshold=args.threshold)
+        print(f"Recorded {len(results)} lesson(s) for project templates at {args.project_path}")
     else:
-        print("Usage: evaluator.py --work-item <path-to-work-item.json>")
+        print("Usage: evaluator.py [--work-item <path-to-work-item.json> | --project-path <path>]")
         sys.exit(1)
 
 

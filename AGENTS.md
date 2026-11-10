@@ -37,6 +37,7 @@ What [`./scripts/init.sh`](scripts/init.sh) does (idempotent, safe to re-run at 
 - **Ignore Rule**: Any issue without the `agent` label MUST be ignored completely.
 - **Routing Matrix & Precedence**:
   - **`epic` + `agent`** -> **[`plan-epic`](.agents/skills/plan-epic/SKILL.md)** (or **`$orchestrate plan`**): Planning-only thread that splits an epic into vertical sub-issues (`Part of #N`). Every created sub-issue MUST receive the `agent` label; exactly one final sub-issue receives the `deploy` label. Verify all sub-issues have `agent` before completing.
+    - *Sub-Issue Task Card Schema Invariant*: Every decomposed sub-issue MUST strictly adhere to the Task Card schema with sections: `## Goal`, `## Requirements` (including `Part of #<EPIC_NUMBER>`), `## Done when`, `## Don't touch`, and `## PR Closing Instructions`. Decomposing sub-issues without these sections is a schema violation detected by the Outer Loop Evaluator (`scripts/evaluator.py`).
     - *Precedence*: `epic` takes priority over all other labels. If an issue carries `epic` + `bug` + `agent`, it routes to `plan-epic`.
   - **`bug` + `agent`** -> **[`fix-bug`](.agents/skills/fix-bug/SKILL.md)** (or **`$orchestrate bug`**): Starts with short plan in thread -> reproduces first (if cannot reproduce or open questions, stops and asks in thread final message; if no questions, writes `"No questions, starting build"` and builds immediately in same run) -> writes failing test -> fixes root cause (`ce-debug`, `tdd`, `principle-fix-root-causes`) -> verifies all tests + runs the app once -> Grok audit -> PR `Closes #N` -> squash merge on green CI.
   - **`agent` alone (or with `feature`)** -> **[`implement-ticket`](.agents/skills/implement-ticket/SKILL.md)** (or **`$orchestrate code`**): Full lifecycle feature delivery: starts with short plan in thread -> if open questions exist, stops and asks in thread final message; if no questions, writes `"No questions, starting build"` and continues directly to build in same run without waiting for a separate build message (`wayfinder` + `grill-with-docs` -> `poteto-mode` reproduce, test, fix, verify -> Grok audit -> rework rule -> PR `Closes #N` -> squash merge on green CI).
@@ -61,7 +62,7 @@ What [`./scripts/init.sh`](scripts/init.sh) does (idempotent, safe to re-run at 
 ## 2. Workflow & Agent-Run Rules (Plan-Then-Build & GitHub Account)
 
 - **Plan-Then-Build Rule**:
-  - **Task Card Verification**: The agent checks the issue task card first. If **Goal**, **Done when**, or **Don't touch** is missing, ambiguous, or incomplete, ask in the thread final message and stop immediately without editing files.
+  - **Task Card Verification**: The agent checks the issue task card first. If **Goal**, **Done when**, or **Don't touch** is missing, ambiguous, or incomplete, ask in the thread final message and stop immediately without editing files. All sub-issues created across all projects must include these sections to avoid intake stops.
   - Every issue thread starts with a short plan in the thread (files, tests, verification).
   - If there is **ANY open question**, ask it in the thread and stop without editing files. Wait for the human answer, then build.
   - If there are **NO questions**, write `"No questions, starting build"` and continue to the build in the same run (no waiting for a separate build message).
