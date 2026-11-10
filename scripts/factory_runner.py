@@ -222,6 +222,95 @@ class WorktreeManager:
         logger.info("Cleaned up worktree at %s", wt_p)
 
 
+def verify_push_destination(
+    worktree_path: Path | str,
+    expected_repo_url: Optional[str] = None,
+    hub_slug: str = "cesarchavezcal/subzero-agent-factory",
+) -> bool:
+    """Verifies that the push destination remote matches target repo and cannot push to Hub."""
+    wt_p = Path(worktree_path).resolve()
+    res = subprocess.run(
+        ["git", "config", "--get", "remote.origin.url"],
+        cwd=wt_p,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    origin_url = res.stdout.strip()
+    if not origin_url:
+        raise ValueError(f"Worktree at {wt_p} has no origin remote configured; push rejected.")
+
+    if hub_slug in origin_url:
+        raise ValueError(f"Push destination '{origin_url}' targets Factory Hub ({hub_slug}); push rejected.")
+
+    if expected_repo_url:
+        clean_expected = expected_repo_url.strip().removesuffix(".git")
+        clean_origin = origin_url.removesuffix(".git")
+        if clean_origin != clean_expected:
+            raise ValueError(f"Push destination '{origin_url}' does not match expected '{expected_repo_url}'")
+
+    return True
+
+
+def record_target_changelog(
+    worktree_path: Path | str,
+    summary: str,
+    issue_id: Optional[str | int] = None,
+    pr_number: Optional[str | int] = None,
+    type_name: str = "feat",
+    repo_slug: Optional[str] = None,
+) -> bool:
+    """Records a standardized changelog entry in the target repository's CHANGELOG.md."""
+    from scripts.update_changelog import map_type_to_category, update_changelog_file
+
+    wt_p = Path(worktree_path).resolve()
+    changelog_file = wt_p / "CHANGELOG.md"
+
+    if not changelog_file.exists():
+        header = (
+            "# Changelog\n\n"
+            "All notable changes to this project will be documented in this file.\n\n"
+            "The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),\n"
+            "and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n"
+            "## [Unreleased]\n\n"
+        )
+        changelog_file.write_text(header, encoding="utf-8")
+
+    category = map_type_to_category(type_name)
+    slug = repo_slug
+    if not slug:
+        try:
+            res = subprocess.run(
+                ["git", "config", "--get", "remote.origin.url"],
+                cwd=wt_p,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            url = res.stdout.strip()
+            if url:
+                cleaned = url.removesuffix(".git")
+                if ":" in cleaned:
+                    parts = cleaned.split(":")[-1].split("/")
+                    if len(parts) >= 2:
+                        slug = f"{parts[-2]}/{parts[-1]}"
+                elif "/" in cleaned:
+                    parts = cleaned.split("/")
+                    if len(parts) >= 2:
+                        slug = f"{parts[-2]}/{parts[-1]}"
+        except Exception:
+            pass
+
+    return update_changelog_file(
+        changelog_path=changelog_file,
+        summary=summary,
+        category=category,
+        repo_slug=slug,
+        issue=issue_id,
+        pr=pr_number,
+    )
+
+
 def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="External Core Factory Runner Engine")
     parser.add_argument("--repo", default=None, help="Target project repository path or slug (falls back to active project)")

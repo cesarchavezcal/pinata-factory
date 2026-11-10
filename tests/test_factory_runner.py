@@ -125,6 +125,58 @@ class TestWorktreeManager(unittest.TestCase):
 
         self.manager.cleanup_worktree(wt_path, repo_path=self.repo_dir)
 
+    def test_verify_push_destination_success_and_rejection(self):
+        """Tests that push destination verifies expected target and rejects Hub remote."""
+        from scripts.factory_runner import verify_push_destination
+        subprocess.run(["git", "remote", "add", "origin", "https://github.com/test-owner/target-app.git"], cwd=self.repo_dir, check=True)
+        wt_path = self.manager.create_worktree(
+            repo_path=self.repo_dir,
+            branch="feat/push-check",
+            issue_id=300,
+            repo_slug="test-owner/target-app",
+        )
+
+        # Successful verification
+        self.assertTrue(verify_push_destination(wt_path, expected_repo_url="https://github.com/test-owner/target-app.git"))
+
+        # Fails when remote does not match expected
+        with self.assertRaises(ValueError):
+            verify_push_destination(wt_path, expected_repo_url="https://github.com/other-owner/target-app.git")
+
+        # Fails when remote points to Hub
+        subprocess.run(["git", "remote", "set-url", "origin", "https://github.com/cesarchavezcal/subzero-agent-factory.git"], cwd=wt_path, check=True)
+        with self.assertRaises(ValueError):
+            verify_push_destination(wt_path)
+
+        self.manager.cleanup_worktree(wt_path, repo_path=self.repo_dir)
+
+    def test_record_target_changelog(self):
+        """Tests recording changelog entries into an external target worktree."""
+        from scripts.factory_runner import record_target_changelog
+        wt_path = self.manager.create_worktree(
+            repo_path=self.repo_dir,
+            branch="feat/changelog-check",
+            issue_id=301,
+            repo_slug="test-owner/target-app",
+        )
+        success = record_target_changelog(
+            worktree_path=wt_path,
+            summary="New target feature implemented",
+            issue_id=157,
+            repo_slug="test-owner/target-app",
+            type_name="feat",
+        )
+        self.assertTrue(success)
+        changelog_file = wt_path / "CHANGELOG.md"
+        self.assertTrue(changelog_file.exists())
+        content = changelog_file.read_text(encoding="utf-8")
+        self.assertIn("## [Unreleased]", content)
+        self.assertIn("### Added", content)
+        self.assertIn("New target feature implemented", content)
+        self.assertIn("https://github.com/test-owner/target-app/issues/157", content)
+
+        self.manager.cleanup_worktree(wt_path, repo_path=self.repo_dir)
+
 
 if __name__ == "__main__":
     unittest.main()
