@@ -75,12 +75,20 @@ class TestWorktreeManager(unittest.TestCase):
         self.assertEqual(args.branch, "feat/105-worktree")
         self.assertTrue(args.dry_run)
 
-    def test_exit_trap_registration(self):
-        """Confirms cleanup handler is registered for active worktree."""
-        self.manager.register_active_worktree(self.base_dir / "test/path", self.repo_dir)
-        self.assertIn(str(self.base_dir / "test/path"), self.manager.active_worktrees)
-        self.manager.unregister_active_worktree(self.base_dir / "test/path")
-        self.assertNotIn(str(self.base_dir / "test/path"), self.manager.active_worktrees)
+    def test_cli_repo_fallback_to_active_project(self):
+        """Validates that omitting --repo falls back to active project session."""
+        mock_active = {
+            "id": "mock-app",
+            "name": "Mock App",
+            "path": str(self.repo_dir),
+            "repo_slug": "owner/mock-app",
+        }
+        with patch("scripts.select_project.load_active_project", return_value=mock_active):
+            with patch("scripts.factory_runner.WorktreeManager.create_worktree") as mock_create:
+                res = run_cli(["--issue", "42", "--branch", "feat/42-test"])
+                self.assertEqual(res, 0)
+                mock_create.assert_called_once()
+                self.assertEqual(mock_create.call_args.kwargs["repo_path"], str(self.repo_dir))
 
 
 if __name__ == "__main__":

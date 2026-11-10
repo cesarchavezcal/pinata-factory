@@ -71,6 +71,7 @@ Inside any working repository derived from this template (or from a template che
        - **`$orchestrate plan <#N | query>`**: Planning-only epic decomposition into vertical sub-issues with mandatory Task Card structure.
        - **`$orchestrate bug <#N | query>`**: Defect repair workflow with TDD reproduction gate.
        - **`$orchestrate code <#N | query>`**: Single feature ticket delivery.
+       - **`$orchestrate select [<name>]`**: Interactive project intake and switcher via `ask_question`, persisting session state in `.factory/active_project.json` and enforcing workspace boundary routing.
        - **`$orchestrate <#N | query>`**: Full autonomous initiative runner via `run-epic`.
        - *(Existing commands `$run-epic`, `$plan-epic`, `$implement-ticket`, `$fix-bug` remain 100% supported as direct aliases).*
 2. **Workflow & Agent-Run Rules (Plan-Then-Build & GitHub Account)**:

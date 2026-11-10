@@ -20,6 +20,7 @@ $orchestrate <subcommand> [args]
 | **`$orchestrate plan <#N \| request>`** | **Planning Only (Initiative)** | [`plan-epic`](../plan-epic/SKILL.md) | Decomposes epic into vertical tracer-bullet sub-issues. Verifies `agent` on 100% and `deploy` on final. **Zero implementation code**. |
 | **`$orchestrate bug <#N \| request>`** | **Defect Repair (Single)** | [`fix-bug`](../fix-bug/SKILL.md) | Reproduction-first hard gate (`ce-debug` causal chain) -> TDD failing test -> root cause fix -> changelog entry (`scripts/update_changelog.py`) -> verification -> Grok audit -> squash merge. |
 | **`$orchestrate code <#N \| request>`** | **Feature Ticket (Single)** | [`implement-ticket`](../implement-ticket/SKILL.md) | Plan-then-build in thread (`wayfinder` + `grill-with-docs`) -> `poteto-mode` TDD build -> changelog entry (`scripts/update_changelog.py`) -> Grok audit -> reviewer agent approval -> squash merge. |
+| **`$orchestrate select [<project>]`** | **Project Selection Intake** | [`select-project`](../select-project/SKILL.md) | Interactively selects target project via `ask_question`, persists session context (`.factory/active_project.json`), and routes to dedicated thread or worktree. |
 | **`$orchestrate new [<project-name>]`** | **External Project Wizard** | [`scaffold-project`](../scaffold-project/SKILL.md) | Interactive intake -> framework suggestion -> project-source skill install (`find-skills`) -> `.factory.yml` generation -> GitHub remote bootstrap (`gh repo create --public`). |
 | **`$orchestrate <#N \| request>`**<br>*(Default with no subcommand)* | **Full Autonomous Initiative** | [`run-epic`](../run-epic/SKILL.md) | End-to-end loop: discovers/creates issue, auto-decomposes, iteratively executes each slice in dependency order, handles changelog updates, gates, deploys on final. |
 
@@ -72,7 +73,13 @@ Use when you want full autonomous execution of an entire epic or multi-step init
   - Runs `scripts/find_or_create_issue.py` (searches open issues or creates new issue with task card & hidden marker `<!-- run-epic-request: ... -->`).
   - Reuses existing sub-issues or invokes `plan-epic` to generate them.
   - Executes sub-issues sequentially in dependency order, dispatching `fix-bug` for bug tickets and `implement-ticket` for features.
-  - Handles PR review loop, merge gates, and final deployment.
+### 6. Project Selection Intake: `$orchestrate select [<project-name>]`
+Use when you want to choose which project to touch in a multi-project session, or when starting in the Factory Hub without a specific repository target.
+- **Underlying Engine**: [`select-project`](../select-project/SKILL.md) / `scripts/select_project.py`
+- **Rules**:
+  - Automatically lists configured projects (`.factory/projects.json`) with discovery fallback to T3 Code and local repositories.
+  - Prompts interactively via `ask_question` and saves active selection in `.factory/active_project.json`.
+  - **Workspace Boundary Routing**: For interactive UI skills (`$design-director`, `$impeccable`), launches a dedicated project-bound thread via `t3_thread_launch` to avoid sandbox pre-tool hook denials. For autonomous PR workflows, routes to `factory_runner.py` staging worktrees.
 
 ---
 

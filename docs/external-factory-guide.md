@@ -73,11 +73,33 @@ python3 scripts/factory_runner.py \
 
 | Flag | Required | Description |
 | :--- | :--- | :--- |
-| `--repo` | Yes | Target project git repository URL, remote, or local directory path |
+| `--repo` | No | Target project git repository URL, remote, or local directory path (defaults to active project in `.factory/active_project.json`) |
 | `--issue` | Yes | Target issue number or unique identifier |
 | `--branch` | Yes | Branch name to checkout or create |
 | `--dry-run` | No | Print actions without altering files or creating worktrees |
 | `--base-dir` | No | Custom worktree staging directory (defaults to `~/.factory/worktrees`) |
+
+---
+
+## 2.1 Project Registry & Interactive Selection (`select-project`)
+
+Subzero maintains a multi-project registry (`.factory/projects.json`) validated against `.factory/schemas/projects-registry.schema.json`:
+
+```bash
+# List all configured and auto-discovered projects
+python3 scripts/projects_registry.py list
+
+# Register a new target project
+python3 scripts/projects_registry.py add /path/to/my-project --name "My Project"
+
+# Select active project for current session
+python3 scripts/select_project.py --select "my-project"
+```
+
+### Workspace Boundary & Pre-Tool Hook Guard
+When operating within T3 Code:
+- **Autonomous Engineering** (`$orchestrate code`, `$orchestrate bug`): Executes via `factory_runner.py` inside isolated Git staging worktrees.
+- **Interactive Design** (`$design-director`, `$impeccable`): If an external project is chosen from the Hub, the agent triggers `t3_thread_launch` to create a dedicated thread bound to that `projectId`, giving direct workspace access and avoiding IDE sandbox pre-tool hook denials.
 
 ---
 
