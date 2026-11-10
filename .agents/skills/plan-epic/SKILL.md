@@ -56,13 +56,35 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
 ## Phase 2: Ticket Decomposition (`to-spec` + `to-tickets`)
 
 - Break the epic down into sequential, vertical tracer-bullet sub-issues using [`to-tickets`](../to-tickets/SKILL.md).
-- Each sub-issue must be independently testable, deliverable in a single PR, and reference the parent epic:
-  - Title: `feat(<epic>): <tracer-bullet summary>` or `fix(<epic>): ...`
-  - Body: Include context, requirements, acceptance criteria, and `Part of #<EPIC_NUMBER>`.
+- Each sub-issue must be independently testable, deliverable in a single PR, and strictly adhere to the Subzero Task Card schema:
+  - **Title**: `feat(<epic>): <tracer-bullet summary>` or `fix(<epic>): ...`
+  - **Body Schema Invariant**: Every sub-issue body MUST contain the following four mandatory sections:
+    ```markdown
+    ## Goal
+    <Clear, outcome-oriented statement of what this issue accomplishes>
+
+    ## Requirements
+    • <Bullet point technical requirement 1>
+    • <Bullet point technical requirement 2>
+
+    Part of #<EPIC_NUMBER>.
+
+    ## Done when
+    [ ] <Concrete verifiable test/assertion 1>
+    [ ] <Concrete verifiable test/assertion 2>
+
+    ## Don't touch
+    • <Explicit boundaries, files, or existing features off-limits>
+
+    ## PR Closing Instructions
+    PR body MUST include:
+    Closes #<THIS_ISSUE_NUMBER>
+    EOF
+    ```
 - Order the sub-issues chronologically: `Sub-issue 1`, `Sub-issue 2`, ..., `Sub-issue N`.
 - **PR Closing Instructions for Sub-Issues**:
-  - Intermediate sub-issues (`1` to `N-1`): PR body MUST use `Closes #<SUB_ISSUE_NUMBER>`.
-  - Final deploy sub-issue (`N`): PR body MUST use BOTH:
+  - Intermediate sub-issues (`1` to `N-1`): PR body MUST include `Closes #<SUB_ISSUE_NUMBER>`.
+  - Final deploy sub-issue (`N`): PR body MUST include BOTH:
     ```markdown
     Closes #<SUB_ISSUE_NUMBER>
     Closes #<EPIC_NUMBER>
