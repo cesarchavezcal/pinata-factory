@@ -19,6 +19,8 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
 logger = logging.getLogger("factory_runner")
 
 
@@ -28,7 +30,7 @@ class WorktreeManager:
     def __init__(self, base_dir: Optional[Path | str] = None, dry_run: bool = False):
         if base_dir is None:
             env_base = os.environ.get("FACTORY_WORKTREES_DIR")
-            self.base_dir = Path(env_base).resolve() if env_base else Path.home() / ".factory" / "worktrees"
+            self.base_dir = Path(env_base).resolve() if env_base else ROOT_DIR / ".factory" / "worktrees"
         else:
             self.base_dir = Path(base_dir).resolve()
 
@@ -103,12 +105,47 @@ class WorktreeManager:
         clean_slug = repo_slug.strip().strip("/")
         return self.base_dir / clean_slug / str(issue_id)
 
+    def validate_worktree_remote(
+        self,
+        worktree_path: Path | str,
+        expected_repo_url: Optional[str] = None,
+        hub_url: Optional[str] = None,
+    ) -> bool:
+        """Validates that worktree origin matches expected target and does not point to the hub."""
+        wt_p = Path(worktree_path).resolve()
+        res = subprocess.run(
+            ["git", "config", "--get", "remote.origin.url"],
+            cwd=wt_p,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        origin_url = res.stdout.strip()
+        if not origin_url:
+            return True
+
+        if hub_url and origin_url.removesuffix(".git") == hub_url.strip().removesuffix(".git"):
+            raise ValueError(
+                f"Worktree remote '{origin_url}' points to Factory Hub; aborting to prevent Hub contamination."
+            )
+
+        if expected_repo_url:
+            clean_expected = expected_repo_url.strip().removesuffix(".git")
+            clean_origin = origin_url.removesuffix(".git")
+            if clean_origin != clean_expected:
+                raise ValueError(
+                    f"Worktree remote '{origin_url}' does not match expected '{expected_repo_url}'"
+                )
+
+        return True
+
     def create_worktree(
         self,
         repo_path: Path | str,
         branch: str,
         issue_id: str | int,
         repo_slug: Optional[str] = None,
+        expected_repo_url: Optional[str] = None,
     ) -> Path:
         """Creates an isolated worktree for the given repository and issue."""
         repo_p = Path(repo_path).resolve()
@@ -124,6 +161,8 @@ class WorktreeManager:
             if (target_path / ".git").exists():
                 logger.info("Reusing existing worktree at %s", target_path)
                 self.register_active_worktree(target_path, repo_p)
+                if expected_repo_url:
+                    self.validate_worktree_remote(target_path, expected_repo_url=expected_repo_url)
                 return target_path
             else:
                 shutil.rmtree(target_path, ignore_errors=True)
@@ -149,6 +188,8 @@ class WorktreeManager:
             raise RuntimeError(f"git worktree add failed: {res.stderr.strip()}")
 
         self.register_active_worktree(target_path, repo_p)
+        if expected_repo_url:
+            self.validate_worktree_remote(target_path, expected_repo_url=expected_repo_url)
         logger.info("Successfully created worktree at %s on branch %s", target_path, branch)
         return target_path
 
