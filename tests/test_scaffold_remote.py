@@ -47,8 +47,9 @@ class TestScaffoldRemote(unittest.TestCase):
         flattened = [" ".join(cmd) if isinstance(cmd, list) else cmd for cmd in call_cmds]
         self.assertTrue(any("gh repo create" in cmd for cmd in flattened))
 
+    @patch("scripts.scaffold_project.governed_identity")
     @patch("subprocess.run")
-    def test_provision_project_labels(self, mock_run):
+    def test_provision_project_labels(self, mock_run, mock_gov):
         """Verify setup-labels.sh is called with GH_REPO env var."""
         mock_run.return_value = MagicMock(returncode=0, stdout="Labels created", stderr="")
 

@@ -102,6 +102,36 @@ class TestScaffoldProject(unittest.TestCase):
             project_path = Path(result["project_path"])
             self.assertTrue(project_path.exists())
             self.assertTrue((project_path / ".factory.yml").is_file())
+            # Verify templates were synced
+            self.assertTrue((project_path / ".github" / "ISSUE_TEMPLATE" / "task-card.yml").is_file())
+            self.assertTrue((project_path / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file())
+
+    def test_sync_project_templates_copies_all(self):
+        """Verify sync_project_templates copies issue templates and PR template."""
+        import tempfile
+        from scripts.scaffold_project import sync_project_templates
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target_dir = Path(tmp_dir) / "test-repo"
+            target_dir.mkdir()
+
+            res = sync_project_templates(target_dir, dry_run=False)
+            self.assertTrue(res["success"])
+            self.assertTrue(res["synced"])
+            self.assertTrue((target_dir / ".github" / "ISSUE_TEMPLATE" / "task-card.yml").is_file())
+            self.assertTrue((target_dir / ".github" / "ISSUE_TEMPLATE" / "bug.yml").is_file())
+            self.assertTrue((target_dir / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file())
+
+    def test_sync_project_templates_dry_run(self):
+        """Verify sync_project_templates dry run does not write files."""
+        import tempfile
+        from scripts.scaffold_project import sync_project_templates
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target_dir = Path(tmp_dir) / "test-repo"
+            target_dir.mkdir()
+
+            res = sync_project_templates(target_dir, dry_run=True)
+            self.assertTrue(res["success"])
+            self.assertFalse((target_dir / ".github").exists())
 
 
 if __name__ == "__main__":
