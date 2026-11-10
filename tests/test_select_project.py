@@ -119,5 +119,43 @@ class TestSelectProject(unittest.TestCase):
         self.assertIn("projectId", payload)
 
 
+    def test_is_workspace_boundary_crossed_with_staging(self):
+        hub_dir = Path("/Users/test/Personal/grok-bot-agent-factory")
+        external_proj = {
+            "id": "pinata-website",
+            "path": "/Users/test/Personal/pinata-website",
+            "staging_path": str(hub_dir / ".factory" / "worktrees" / "pinata-website" / "workspace"),
+        }
+        # With staging path inside the hub directory, boundary is not crossed
+        self.assertFalse(is_workspace_boundary_crossed(external_proj, current_workspace=hub_dir))
+
+    def test_resolve_or_create_staging_worktree(self):
+        from scripts.select_project import resolve_or_create_staging_worktree
+        # Create a mock repo for testing
+        repo_dir = Path(self.test_dir) / "mock_target"
+        repo_dir.mkdir(parents=True, exist_ok=True)
+        import subprocess
+        subprocess.run(["git", "init", "-b", "main"], cwd=repo_dir, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "Test User"], cwd=repo_dir, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo_dir, check=True)
+        (repo_dir / "index.js").write_text("console.log('hi');\n", encoding="utf-8")
+        subprocess.run(["git", "add", "index.js"], cwd=repo_dir, check=True)
+        subprocess.run(["git", "commit", "-m", "Init"], cwd=repo_dir, check=True, capture_output=True)
+
+        proj = {
+            "id": "mock-target",
+            "name": "mock-target",
+            "path": str(repo_dir),
+            "repo_slug": "test/mock-target",
+        }
+        from scripts.factory_runner import WorktreeManager
+        staging_dir = Path(self.test_dir) / "worktrees"
+        mgr = WorktreeManager(base_dir=staging_dir)
+        wt_path = resolve_or_create_staging_worktree(proj, manager=mgr)
+        self.assertTrue(wt_path.exists())
+        self.assertTrue((wt_path / "index.js").exists())
+        mgr.cleanup_worktree(wt_path, repo_path=repo_dir)
+
+
 if __name__ == "__main__":
     unittest.main()
