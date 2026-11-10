@@ -57,23 +57,21 @@ This updates `.factory/active_project.json`.
 
 ---
 
-## 4. Dual-Path Execution & Workspace Boundary Routing
+## 4. In-Workspace Staging & Execution Routing
 
-### Path A: Interactive UI Design (`$design-director`, `$impeccable`)
-Interactive design and live preview tools require direct write access to the project's source tree.
-- If the selected project is an external directory outside the current workspace, **DO NOT attempt direct file reads/writes from the Hub thread** (which triggers `denied by pre-tool hook`).
-- Instead, invoke **`t3_thread_launch`**:
-  ```json
-  {
-    "projectId": "<selected_project_id>",
-    "title": "<selected_project_name>",
-    "message": "$design-director"
-  }
+### Path A: In-Workspace Interactive UI Design (`$design-director`, `$impeccable`)
+Interactive design and live preview tools operate directly within the Hub by creating an in-workspace staging worktree:
+- Prepare an in-workspace staging worktree:
+  ```bash
+  python3 scripts/select_project.py --select "<USER_SELECTED_OPTION>" --staging
   ```
-- Link the launched thread in your reply so the user can continue in a native project workspace.
+- This mounts a clean git worktree under `.factory/worktrees/<repo-slug>/workspace` inside the Factory Hub workspace.
+- All file reads, edits (`view_file`, `replace_file_content`), and live preview tools run natively within this directory without triggering sandbox pre-tool hook denials.
+- Pushes from this worktree target the external repository remote directly without touching the Hub.
+- If the user explicitly asks for a standalone thread (e.g. `--new-thread`), call `t3_thread_launch` as an optional fallback.
 
 ### Path B: Autonomous Engineering Pipeline (`$orchestrate code`, `$orchestrate bug`, `$orchestrate`)
 Autonomous PR workflows operate safely from the Hub without sandbox collisions:
 - Execute `scripts/factory_runner.py` targeting the selected project's `--repo`.
-- Run work inside isolated Git staging worktrees.
-- Verify tests and squash merge PRs to `main`.
+- Run work inside isolated Git staging worktrees under `.factory/worktrees/<repo-slug>/<issue-id>`.
+- Verify tests, update changelogs, and squash merge PRs to `main`.

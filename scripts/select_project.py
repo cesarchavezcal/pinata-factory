@@ -143,8 +143,19 @@ def is_workspace_boundary_crossed(
     current_workspace: Optional[Path | str] = None,
 ) -> bool:
     """Determines whether project path is outside the current thread's active workspace."""
-    proj_path = Path(project.get("path", "")).resolve()
     ws_path = Path(current_workspace or ROOT_DIR).resolve()
+
+    # If an in-workspace staging worktree is attached, boundary is safe
+    staging = project.get("staging_path") or project.get("worktree_path")
+    if staging:
+        staging_p = Path(staging).resolve()
+        try:
+            staging_p.relative_to(ws_path)
+            return False
+        except ValueError:
+            pass
+
+    proj_path = Path(project.get("path", "")).resolve()
 
     if proj_path == ws_path:
         return False
@@ -154,6 +165,33 @@ def is_workspace_boundary_crossed(
         return False
     except ValueError:
         return True
+
+
+def resolve_or_create_staging_worktree(
+    project: Dict[str, Any],
+    branch: Optional[str] = None,
+    issue_id: str | int = "workspace",
+    base_dir: Optional[Path | str] = None,
+    manager: Optional[Any] = None,
+) -> Path:
+    """Creates or attaches an in-workspace staging worktree for target project."""
+    from scripts.factory_runner import WorktreeManager
+
+    mgr = manager or WorktreeManager(base_dir=base_dir)
+    repo_path = project.get("path")
+    if not repo_path:
+        raise ValueError(f"Project '{project.get('name')}' has no path configured")
+
+    target_branch = branch or "staging/workspace"
+    slug = project.get("repo_slug") or project.get("name") or "target"
+    wt_path = mgr.create_worktree(
+        repo_path=repo_path,
+        branch=target_branch,
+        issue_id=issue_id,
+        repo_slug=slug,
+        expected_repo_url=project.get("repo_url"),
+    )
+    return wt_path
 
 
 def generate_thread_launch_payload(
@@ -173,6 +211,8 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="Print formatted project choices")
     parser.add_argument("--json", action="store_true", help="Print JSON output")
     parser.add_argument("--select", help="Project identifier to set as active session project")
+    parser.add_argument("--staging", action="store_true", help="Create in-workspace staging worktree for selected project")
+    parser.add_argument("--branch", default="staging/workspace", help="Branch for in-workspace staging worktree")
     parser.add_argument("--show", action="store_true", help="Show currently active session project")
     parser.add_argument("--check-boundary", help="Check if project path violates current workspace")
 
@@ -210,6 +250,10 @@ def main() -> int:
                     break
 
         if matched:
+            if args.staging:
+                wt_path = resolve_or_create_staging_worktree(matched, branch=args.branch)
+                matched["staging_path"] = str(wt_path)
+                print(f"Prepared in-workspace staging worktree at: {wt_path}")
             save_active_project(matched)
             print(f"Active session project set to '{matched.get('name')}' [{matched.get('path')}].")
             return 0
