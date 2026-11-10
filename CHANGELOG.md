@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Sync .github issue templates to pinata-website and standardize issues #30-#34 ([#139](https://github.com/cesarchavezcal/subzero-agent-factory/issues/139)).
 ### Added
+- Add design-director meta-skill for dual-track impeccable prompt orchestration ([#145](https://github.com/cesarchavezcal/subzero-agent-factory/issues/145)).
 - Document scaffold template provisioning and outer-loop self-improvement in README.md.
 - Formalize outer-loop retrospective evaluator rule and mandate Task Card schema in plan-epic ([#140](https://github.com/cesarchavezcal/subzero-agent-factory/issues/140)).
 - Provision GitHub issue and PR templates during project scaffolding ([#138](https://github.com/cesarchavezcal/subzero-agent-factory/issues/138)).

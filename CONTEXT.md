@@ -59,3 +59,10 @@ A mandatory, structured section within any self-improvement PR linking the propo
 
 #### HITL Delivery Gate
 The strict safety boundary dictating that while ordinary feature and bugfix PRs can auto-merge upon passing CI and independent Grok audit, all self-evolution pull requests modifying `.agents/skills/` or `AGENTS.md` require human review and explicit manual merge.
+
+#### Design Director
+The dual-track orchestration meta-agent that bridges high-level user intent or moodboards with the `$impeccable` execution engine. Operates either globally (generating project-wide `DESIGN.md`) or at surface scope (shaping individual screens), routing explicitly between Guided (Track A) and Direct (Track B) personas.
+
+#### Master Prompt Block
+The comprehensive, structured specification emitted by the Design Director that compiles Mode, User Scene, Domain Truth (mined from `CONTEXT.md`), Visual Reference Tokens, Anti-Slop Category Bans, Craft Floor invariants, and Verification Gates into an airtight `$impeccable` invocation.
+
