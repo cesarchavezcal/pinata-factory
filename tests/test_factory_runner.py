@@ -91,5 +91,40 @@ class TestWorktreeManager(unittest.TestCase):
                 self.assertEqual(mock_create.call_args.kwargs["repo_path"], str(self.repo_dir))
 
 
+    def test_default_base_dir_in_factory_workspace(self):
+        """Default base_dir should be ROOT_DIR / .factory / worktrees when env var unset."""
+        with patch.dict(os.environ, {}, clear=True):
+            manager = WorktreeManager()
+            expected = Path(__file__).resolve().parent.parent / ".factory" / "worktrees"
+            self.assertEqual(manager.base_dir, expected)
+
+    def test_gitignore_contains_factory_worktrees(self):
+        """Verifies that .gitignore ignores .factory/worktrees/."""
+        gitignore_path = Path(__file__).resolve().parent.parent / ".gitignore"
+        content = gitignore_path.read_text(encoding="utf-8")
+        self.assertIn(".factory/worktrees/", content)
+
+    def test_worktree_remote_isolation_and_hub_rejection(self):
+        """Verifies remote isolation matches target repo and rejects pointing to hub."""
+        subprocess.run(["git", "remote", "add", "origin", "https://github.com/test-owner/mock-repo.git"], cwd=self.repo_dir, check=True)
+        wt_path = self.manager.create_worktree(
+            repo_path=self.repo_dir,
+            branch="feat/remote-test",
+            issue_id=200,
+            repo_slug="test-owner/mock-repo",
+            expected_repo_url="https://github.com/test-owner/mock-repo.git",
+        )
+        self.assertTrue(self.manager.validate_worktree_remote(wt_path, expected_repo_url="https://github.com/test-owner/mock-repo.git"))
+
+        # Rejection when remote points to Hub
+        with self.assertRaises(ValueError):
+            self.manager.validate_worktree_remote(
+                wt_path,
+                hub_url="https://github.com/test-owner/mock-repo.git"
+            )
+
+        self.manager.cleanup_worktree(wt_path, repo_path=self.repo_dir)
+
+
 if __name__ == "__main__":
     unittest.main()

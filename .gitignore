@@ -9,6 +9,7 @@ coverage/
 .env*.local
 .env.production*
 .worktrees/
+.factory/worktrees/
 artifacts/
 .factory/work-items/*.json
 !.factory/WORK-ITEM.example.json
