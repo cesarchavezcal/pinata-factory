@@ -50,7 +50,7 @@ Inside any working repository derived from this template (or from a template che
 
 - **First-Time Sync Ready**: If the target repo does not yet have `.factory/template-sync.json`, the script fetches the manifest from the template ref via `gh` auth, uses it to drive the sync, and includes `.factory/template-sync.json` in the synced files.
 - **Remote Target (`--target <path>`)**: Can be run from a template checkout against another local repo; both the dirty-tree guard and the template self-guard apply to the target repo rather than the script location.
-- **Explicit Manifest ([`.factory/template-sync.json`](.factory/template-sync.json))**: Syncs only managed factory paths (`.factory/template-sync.json`, `.github/workflows/*`, `.github/ISSUE_TEMPLATE/*`, `scripts/*`, `.agents/skills/*`, `.cursor/rules`, `.cursor/agents`, `AGENTS.md`, `skills-lock.json`, `.factory/work-item.schema.json`, `.factory/WORK-ITEM.example.json`) and never touches application code or `.factory/config.json`.
+- **Explicit Manifest ([`.factory/template-sync.json`](.factory/template-sync.json))**: Syncs only managed factory paths (`.factory/template-sync.json`, `.github/workflows/*`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `scripts/*`, `.agents/skills/*`, `.cursor/rules`, `.cursor/agents`, `AGENTS.md`, `skills-lock.json`, `.factory/work-item.schema.json`, `.factory/WORK-ITEM.example.json`) and never touches application code or `.factory/config.json`.
 - **Idempotent**: Prints a diff summary and creates no branch or PR when nothing changed.
 - **Version Tracking ([`.factory/template-version`](.factory/template-version))**: Records the synced 40-character template commit SHA.
 
@@ -63,12 +63,12 @@ Inside any working repository derived from this template (or from a template che
    - **Optional Grok Bot Dispatch**: When using an external Grok Bot queue listener, label an issue with **`agent`**. [`.github/workflows/notify-grok.yml`](.github/workflows/notify-grok.yml) triggers on `issues` (`types: [labeled]`) when `github.event.label.name == 'agent'` and passes the full event payload to `GROK_WEBHOOK_URL`. If secrets are absent or the webhook returns a 4xx/5xx error, it emits a non-fatal warning so CI remains green.
    - **Double-Fire Prevention**: Triggering strictly on `labeled` for `agent` eliminates duplicate webhook runs when issues are created with initial template labels. Concurrency per issue (`cancel-in-progress: false`) ensures reliable sequential delivery.
    - **Skill Routing Matrix & Precedence**:
-     - **`epic` + `agent`** -> **[`plan-epic`](.agents/skills/plan-epic/SKILL.md)** (or **`$orchestrate plan`**): Planning-only flow that decomposes an epic into vertical tracer-bullet sub-issues. Every created sub-issue MUST have `agent`; exactly one final sub-issue receives `deploy`. Label existence is verified before ending. `epic` takes precedence over all other labels. Epics stay planning-only (no build).
+     - **`epic` + `agent`** -> **[`plan-epic`](.agents/skills/plan-epic/SKILL.md)** (or **`$orchestrate plan`**): Planning-only flow that decomposes an epic into vertical tracer-bullet sub-issues. Every created sub-issue MUST have `agent` and strictly adhere to the Subzero Task Card schema (`## Goal`, `## Requirements`, `## Done when`, `## Don't touch`); exactly one final sub-issue receives `deploy`. Label existence is verified before ending. `epic` takes precedence over all other labels. Epics stay planning-only (no build).
      - **`bug` + `agent`** -> **[`fix-bug`](.agents/skills/fix-bug/SKILL.md)** (or **`$orchestrate bug`**): Reproduction-first defect workflow. Starts with a short plan in thread. Reproduces first (if not reproducible or open questions, stops and asks in thread final message; if no questions, writes `"No questions, starting build"` and builds immediately in the same run) -> failing test -> root cause fix (`ce-debug`, `tdd`, `principle-fix-root-causes`) -> verifies all tests + runs app once -> Grok audit -> PR `Closes #N` -> merge on green CI.
      - **`agent` alone (or with `feature`)** -> **[`implement-ticket`](.agents/skills/implement-ticket/SKILL.md)** (or **`$orchestrate code`**): Standard feature pipeline orchestrating plan (`wayfinder` + `grill-with-docs`) -> build (`poteto-mode`) -> Grok audit -> rework -> PR `Closes #N` -> squash merge on green CI. If no questions, proceeds directly to build without waiting for a separate build message. Deploys only if the issue carries the `deploy` label.
      - **Unified Manual Entry Point (`$orchestrate`)**: Manual runs in T3 Code use **[`$orchestrate`](.agents/skills/orchestrate/SKILL.md)**:
-       - **`$orchestrate new [<name>]`**: Interactive project scaffolding wizard that discovers purpose, recommends framework, installs `find-skills` into project source via `npx skills add`, generates valid `.factory.yml`, and bootstraps a public GitHub remote.
-       - **`$orchestrate plan <#N | query>`**: Planning-only epic decomposition into vertical sub-issues.
+       - **`$orchestrate new [<name>]`**: Interactive project scaffolding wizard that discovers purpose, recommends framework, installs `find-skills` into project source via `npx skills add`, generates valid `.factory.yml`, provisions `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md` to guarantee Task Card schema adherence, and bootstraps a public GitHub remote.
+       - **`$orchestrate plan <#N | query>`**: Planning-only epic decomposition into vertical sub-issues with mandatory Task Card structure.
        - **`$orchestrate bug <#N | query>`**: Defect repair workflow with TDD reproduction gate.
        - **`$orchestrate code <#N | query>`**: Single feature ticket delivery.
        - **`$orchestrate <#N | query>`**: Full autonomous initiative runner via `run-epic`.
@@ -85,6 +85,9 @@ Inside any working repository derived from this template (or from a template che
    - Follows official [`poteto-mode`](.agents/skills/poteto-mode/SKILL.md) under the [`Autopilot-full`](.agents/skills/poteto-mode/playbooks/autopilot-full.md) playbook + [`tdd`](.agents/skills/tdd/SKILL.md).
    - Every PR body uses `Closes #N` (never `Refs #N`). For epics, the final deploy sub-issue PR also includes `Closes #EPIC`.
    - Merges via **squash merge** (`gh pr merge <PR_NUMBER> --squash` without `--delete-branch`) only when **`ci` is green** AND **independent verification + Grok audit** pass. Branches are never deleted.
+6. **Outer-Loop Retrospectives & Self-Improvement ([ADR 0001](docs/adr/0001-two-tier-memory-and-outer-loop.md))**:
+   - **Outer-Loop Evaluator ([`scripts/evaluator.py`](scripts/evaluator.py))**: Post-run quality evaluator extracting structured lessons into the atomic Memory Store (`.factory/memory/lessons.jsonl`). Evaluates against quality rubrics: `rework_frequency`, `reproduction_failure`, `diff_economy`, `template_integrity` (verifying `.github/ISSUE_TEMPLATE/` and `PULL_REQUEST_TEMPLATE.md` via `--project-path`), and `task_card_schema_drift` (enforcing `Goal`, `Requirements`, `Done when`, and `Don't touch` sections).
+   - **Routine Maker ([`scripts/routine_maker.py`](scripts/routine_maker.py))**: Aggregates recurring patterns across worktrees. When failure patterns hit the repetition threshold (default: 3), generates a mandatory **Receipt of Causality** and proposes focused skill evolution PRs for human approval (auto-merge strictly prohibited).
 
 ---
 
@@ -164,15 +167,21 @@ Committed defaults: `builder: gemini-3.8-flash-high`, `auditor: grok-4.7`, `suba
 │   ├── adr/                                     # Architecture Decision Records (ADR 0001)
 │   └── setup.md                                 # Setup, models, branch protection, auto-merge & sync guide
 ├── scripts/
+│   ├── classify_pr_risk.py                      # Three-tier PR diff risk classifier
 │   ├── evaluate_run.py                          # Post-merge evaluation runner
 │   ├── evaluator.py                             # Lesson extraction against quality rubrics
+│   ├── find_or_create_issue.py                  # Issue search and task-card creator for $orchestrate
 │   ├── init.sh                                  # Idempotent `template init` bootstrap script
 │   ├── memory_store.py                          # Process-safe memory store client with flock
 │   ├── routine_maker.py                         # Synthesizes patterns into skill PRs
+│   ├── scaffold_project.py                      # Scaffolds projects, installs skills, provisions .github
+│   ├── score_pr.py                              # Zero-paid-API PR diff scorer (1-10)
 │   ├── setup-labels.sh                          # Idempotent GitHub labels script (+ Linear note)
 │   ├── setup-models.sh                          # Model setup script (writes models.yml)
 │   ├── setup-models                             # Executable symlink to setup-models.sh
 │   ├── sync-template.sh                         # Idempotent upstream template sync & PR script
+│   ├── update_changelog.py                      # Atomic CHANGELOG.md maintenance helper
+│   ├── validate_conventions.py                  # Validates branch, commit, and PR title conventions
 │   ├── validate_models.py                       # Validates models.yml against models.allowed.yml
 │   └── validate-models.py                       # Executable symlink to validate_models.py
 └── tests/
