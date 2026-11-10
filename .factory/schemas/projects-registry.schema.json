@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProjectsRegistry",
+  "description": "Schema for .factory/projects.json project registry in Subzero Agent Factory",
+  "type": "object",
+  "properties": {
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for project (matches T3 projectId or normalized slug)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable project display name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Absolute filesystem directory path to project root"
+          },
+          "repo_url": {
+            "type": ["string", "null"],
+            "description": "Git remote repository URL"
+          },
+          "repo_slug": {
+            "type": ["string", "null"],
+            "description": "GitHub owner/repo slug"
+          },
+          "framework": {
+            "type": "string",
+            "description": "Detected framework (e.g., node, python, rust, go, custom)"
+          },
+          "verify_command": {
+            "type": ["string", "null"],
+            "description": "Detected or configured test verification command"
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Whether this is the default project"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional categorization tags"
+          }
+        },
+        "required": ["name", "path"],
+        "additionalProperties": false
+      }
+    },
+    "active_project_id": {
+      "type": ["string", "null"],
+      "description": "Currently active project ID for this session"
+    }
+  },
+  "required": ["projects"],
+  "additionalProperties": false
+}
