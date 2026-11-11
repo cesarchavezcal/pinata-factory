@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Sync .github issue templates to pinata-website and standardize issues #30-#34 ([#139](https://github.com/cesarchavezcal/subzero-agent-factory/issues/139)).
 ### Added
+- Create factory-doctor skill and orchestrator routing ([#172](https://github.com/cesarchavezcal/subzero-agent-factory/issues/172)).
 - Implement atomic retro memory store and pattern indexer in .factory/memory/ ([#171](https://github.com/cesarchavezcal/subzero-agent-factory/issues/171)).
 - Implement CLI collector and deterministic transcript scorer ([#170](https://github.com/cesarchavezcal/subzero-agent-factory/issues/170)).
 - Wire SKILLS.md and MEMORY.md into AGENTS.md intake loop ([#169](https://github.com/cesarchavezcal/subzero-agent-factory/issues/169)).

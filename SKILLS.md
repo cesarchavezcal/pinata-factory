@@ -18,6 +18,7 @@ Top-level entry points for driving issues, bug fixes, planning, scaffolding, and
 | **`run-epic`** | [SKILL.md](.agents/skills/run-epic/SKILL.md) | Autonomous multi-ticket sequential engine that drives an entire epic from start to final deploy PR. | Multi-issue initiatives requiring dependency order execution. |
 | **`scaffold-project`** | [SKILL.md](.agents/skills/scaffold-project/SKILL.md) | Project intake wizard for bootstrapping new public GitHub repositories from CLI templates. | Bootstrapping a new Next.js, Expo, or node project connected to Subzero. |
 | **`select-project`** | [SKILL.md](.agents/skills/select-project/SKILL.md) | Interactive project intake selector managing `.factory/active_project.json` and worktrees. | When switching target projects in multi-repo workspaces. |
+| **`factory-doctor`** | [SKILL.md](.agents/skills/factory-doctor/SKILL.md) | Factory quality health auditor, post-mortem retro logger, and HITL skill evolution engine. | Auditing factory GPA, logging incident retros, or drafting skill improvements. |
 
 ---
 
