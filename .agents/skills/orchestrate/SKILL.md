@@ -74,6 +74,11 @@ Use when you want full autonomous execution of an entire epic or multi-step init
   - Reuses existing sub-issues or invokes `plan-epic` to generate them.
   - Executes sub-issues sequentially in dependency order, dispatching `fix-bug` for bug tickets and `implement-ticket` for features.
   - **Plan-to-Production Hard Gate**: `$orchestrate` alone works from plan to production. Never execute ad-hoc file edits in the conversation thread when `$orchestrate` is called. It must drive the full pipeline through issues, isolated worktrees, PRs, and CI verification.
+  - **Planning Phase Hard Wall (`plan-mode-read-only`)**: Whenever `/plan` (or `/BuiltinSlashCommandName.PLAN`) or a planning inquiry is present, the agent is strictly forbidden from running write/mutation operations (`git commit`, `git push`, `gh pr create`, `gh pr merge`, file modifications, script executions). The agent remains in read-only analysis mode until the user issues an explicit build command (`"$orchestrate code"`, `"apply this"`, `"proceed"`).
+  - **Executive Principle ("Assume Inquiry, Never Presume Authorization")**: Questions ending in `?` or asking "did you...", "can we..." require factual reporting only; they NEVER authorize unilateral execution.
+  - **Interactive Planning Protocol (`interactive-grill-protocol`)**: When `$orchestrate plan` or `/plan` is invoked in an interactive session, the agent MUST activate `$grill-with-docs`:
+    1. Strictly forbidden from spitting out an entire architecture or task list in its first response.
+    2. Explores codebase and `CONTEXT.md`, finds ambiguities, and asks **ONE question at a time with a recommended answer**, waiting for user reply before proceeding.
   - **Pre-Flight Grilling & Scoping Gate (`orchestrate-preflight-grill`)**: Before creating branches or writing code, `$orchestrate` must challenge scope: deconstruct parallel multi-page requests into sequential milestones, declare a clean slate on legacy components, define the component whitelist & negative constraints, and present the contract for user sign-off.
 
 ### 6. Project Selection Intake: `$orchestrate select [<project-name>]`

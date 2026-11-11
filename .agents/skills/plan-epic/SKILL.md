@@ -47,7 +47,11 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
   - **Model Not Available Rule**: If the configured model is unavailable in the environment, **stop and tell the user immediately**. Do NOT use a fallback model, and do NOT retry.
 - Parse the epic's objectives, acceptance criteria, and background context.
 - Use [`wayfinder`](../wayfinder/SKILL.md) and [`grill-with-docs`](../grill-with-docs/SKILL.md) to locate relevant modules and align with existing architecture.
-- If genuine scope ambiguities exist:
+- **Interactive Planning Protocol (`interactive-grill-protocol`)**:
+  - When running in an interactive session with César, `plan-epic` MUST activate `grill-with-docs`:
+    1. Strictly forbidden from generating the entire decomposition or architecture tree in its first response.
+    2. Explores the codebase and `CONTEXT.md`, finds terminology conflicts or open dependencies, and asks **ONE question at a time with a recommended answer**, waiting for user confirmation before proceeding.
+- If genuine scope ambiguities exist during non-interactive autonomous runs:
   - **NEVER comment on the issue or PR**.
   - Stop execution immediately and write questions in the **thread final message** for César via Grok Bot.
 
