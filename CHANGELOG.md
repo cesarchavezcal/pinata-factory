@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Sync .github issue templates to pinata-website and standardize issues #30-#34 ([#139](https://github.com/cesarchavezcal/subzero-agent-factory/issues/139)).
 ### Added
+- Enshrine plan-mode-read-only, interactive-grill-protocol, and assume-inquiry invariants ([#166](https://github.com/cesarchavezcal/subzero-agent-factory/issues/166)).
 - Enshrine orchestrate-plan-to-production hard gate invariant ([#161](https://github.com/cesarchavezcal/subzero-agent-factory/issues/161), [#162](https://github.com/cesarchavezcal/subzero-agent-factory/pull/162)).
 - Enshrine orchestrate-preflight-grill scoping gate invariant ([#163](https://github.com/cesarchavezcal/subzero-agent-factory/issues/163), [#164](https://github.com/cesarchavezcal/subzero-agent-factory/pull/164)).
 - Target repository changelog recording and remote push verification ([#157](https://github.com/cesarchavezcal/subzero-agent-factory/issues/157)).
