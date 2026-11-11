@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Sync .github issue templates to pinata-website and standardize issues #30-#34 ([#139](https://github.com/cesarchavezcal/subzero-agent-factory/issues/139)).
 ### Added
+- Implement CLI collector and deterministic transcript scorer ([#170](https://github.com/cesarchavezcal/subzero-agent-factory/issues/170)).
 - Wire SKILLS.md and MEMORY.md into AGENTS.md intake loop ([#169](https://github.com/cesarchavezcal/subzero-agent-factory/issues/169)).
 - Establish canonical factory MEMORY.md system and .factory/memory/ directory ([#168](https://github.com/cesarchavezcal/subzero-agent-factory/issues/168)).
 - Create canonical factory SKILLS.md knowledge catalog ([#167](https://github.com/cesarchavezcal/subzero-agent-factory/issues/167)).
