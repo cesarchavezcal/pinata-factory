@@ -73,6 +73,8 @@ Use when you want full autonomous execution of an entire epic or multi-step init
   - Runs `scripts/find_or_create_issue.py` (searches open issues or creates new issue with task card & hidden marker `<!-- run-epic-request: ... -->`).
   - Reuses existing sub-issues or invokes `plan-epic` to generate them.
   - Executes sub-issues sequentially in dependency order, dispatching `fix-bug` for bug tickets and `implement-ticket` for features.
+  - **Plan-to-Production Hard Gate**: `$orchestrate` alone works from plan to production. Never execute ad-hoc file edits in the conversation thread when `$orchestrate` is called. It must drive the full pipeline through issues, isolated worktrees, PRs, and CI verification.
+
 ### 6. Project Selection Intake: `$orchestrate select [<project-name>]`
 Use when you want to choose which project to touch in a multi-project session, or when starting in the Factory Hub without a specific repository target.
 - **Underlying Engine**: [`select-project`](../select-project/SKILL.md) / `scripts/select_project.py`
