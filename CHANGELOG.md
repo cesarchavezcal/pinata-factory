@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Sync .github issue templates to pinata-website and standardize issues #30-#34 ([#139](https://github.com/cesarchavezcal/subzero-agent-factory/issues/139)).
 ### Added
+- Establish canonical factory MEMORY.md system and .factory/memory/ directory ([#168](https://github.com/cesarchavezcal/subzero-agent-factory/issues/168)).
 - Create canonical factory SKILLS.md knowledge catalog ([#167](https://github.com/cesarchavezcal/subzero-agent-factory/issues/167)).
 - Enshrine plan-mode-read-only, interactive-grill-protocol, and assume-inquiry invariants ([#166](https://github.com/cesarchavezcal/subzero-agent-factory/issues/166)).
 - Enshrine orchestrate-plan-to-production hard gate invariant ([#161](https://github.com/cesarchavezcal/subzero-agent-factory/issues/161), [#162](https://github.com/cesarchavezcal/subzero-agent-factory/pull/162)).
