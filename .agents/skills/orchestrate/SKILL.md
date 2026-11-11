@@ -74,6 +74,7 @@ Use when you want full autonomous execution of an entire epic or multi-step init
   - Reuses existing sub-issues or invokes `plan-epic` to generate them.
   - Executes sub-issues sequentially in dependency order, dispatching `fix-bug` for bug tickets and `implement-ticket` for features.
   - **Plan-to-Production Hard Gate**: `$orchestrate` alone works from plan to production. Never execute ad-hoc file edits in the conversation thread when `$orchestrate` is called. It must drive the full pipeline through issues, isolated worktrees, PRs, and CI verification.
+  - **Pre-Flight Grilling & Scoping Gate (`orchestrate-preflight-grill`)**: Before creating branches or writing code, `$orchestrate` must challenge scope: deconstruct parallel multi-page requests into sequential milestones, declare a clean slate on legacy components, define the component whitelist & negative constraints, and present the contract for user sign-off.
 
 ### 6. Project Selection Intake: `$orchestrate select [<project-name>]`
 Use when you want to choose which project to touch in a multi-project session, or when starting in the Factory Hub without a specific repository target.
