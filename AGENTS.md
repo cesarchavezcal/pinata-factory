@@ -35,6 +35,9 @@ What [`./scripts/init.sh`](scripts/init.sh) does (idempotent, safe to re-run at 
 
 - **Entry Condition**: Only issues from **GitHub Issues** or **Linear** carrying the **`agent`** label are eligible for execution.
 - **Ignore Rule**: Any issue without the `agent` label MUST be ignored completely.
+- **Context & Memory Intake Mandate**: At the beginning of EVERY task intake, planning session, or feature delivery, the agent MUST inspect:
+  1. [`MEMORY.md`](MEMORY.md): Ingest active client truths, domain context, and permanent negative invariants (e.g. Template Inertia ban, Sequential Deconstruction mandate).
+  2. [`SKILLS.md`](SKILLS.md): Consult the 5-tier skill catalog and standard composition recipes before choosing implementation tools.
 - **Routing Matrix & Precedence**:
   - **`epic` + `agent`** -> **[`plan-epic`](.agents/skills/plan-epic/SKILL.md)** (or **`$orchestrate plan`**): Planning-only thread that splits an epic into vertical sub-issues (`Part of #N`). Every created sub-issue MUST receive the `agent` label; exactly one final sub-issue receives the `deploy` label. Verify all sub-issues have `agent` before completing.
     - *Sub-Issue Task Card Schema Invariant*: Every decomposed sub-issue MUST strictly adhere to the Task Card schema with sections: `## Goal`, `## Requirements` (including `Part of #<EPIC_NUMBER>`), `## Done when`, `## Don't touch`, and `## PR Closing Instructions`. Decomposing sub-issues without these sections is a schema violation detected by the Outer Loop Evaluator (`scripts/evaluator.py`).
