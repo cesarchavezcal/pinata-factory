@@ -1,6 +1,6 @@
 # Merge Policy & Risk Classification
 
-This document specifies the merge policy and risk governance model for the **Grok Bot Agent Factory**.
+This document specifies the merge policy and risk governance model for the **Subzero Agent Factory**.
 
 ---
 

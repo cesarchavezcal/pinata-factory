@@ -164,10 +164,14 @@ python3 scripts/skills_resolver.py --worktree ~/.factory/worktrees/my-project/42
 
 ## 5. Webhook Listener Daemon (`factory_daemon.py`)
 
-To dispatch agent runs automatically from GitHub issues, run the lightweight HTTP daemon:
+To dispatch agent runs automatically from GitHub issues, run the lightweight HTTP daemon. By default, it operates in `--dry-run` mode for safety; pass `--no-dry-run` for live execution:
 
 ```bash
+# Default: dry-run mode (safely simulates runs without modifying repositories)
 python3 scripts/factory_daemon.py --port 8088 --concurrency 4
+
+# Live runner execution mode (executes factory_runner against target repositories)
+python3 scripts/factory_daemon.py --port 8088 --concurrency 4 --no-dry-run
 ```
 
 ### GitHub Webhook Configuration

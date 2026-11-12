@@ -93,7 +93,7 @@ class TestSelectProject(unittest.TestCase):
         self.assertEqual(loaded["name"], "Test Project")
 
     def test_is_workspace_boundary_crossed(self):
-        hub_dir = Path("/Users/test/Personal/grok-bot-agent-factory")
+        hub_dir = Path("/Users/test/Personal/subzero-agent-factory")
         internal_proj = {
             "id": "factory-hub",
             "path": str(hub_dir),
@@ -120,7 +120,7 @@ class TestSelectProject(unittest.TestCase):
 
 
     def test_is_workspace_boundary_crossed_with_staging(self):
-        hub_dir = Path("/Users/test/Personal/grok-bot-agent-factory")
+        hub_dir = Path("/Users/test/Personal/subzero-agent-factory")
         external_proj = {
             "id": "pinata-website",
             "path": "/Users/test/Personal/pinata-website",
