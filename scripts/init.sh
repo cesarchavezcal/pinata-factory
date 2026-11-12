@@ -263,7 +263,7 @@ if [ -f ".factory/config.json" ]; then
     const file = ".factory/config.json";
     const cfg = JSON.parse(fs.readFileSync(file, "utf8"));
     const appSlug = process.env.APP_NAME;
-    if (cfg.app === "app" && appSlug && appSlug !== "subzero-agent-factory" && appSlug !== "grok-bot-agent-factory") {
+    if (cfg.app === "app" && appSlug && appSlug !== "subzero-agent-factory") {
       cfg.app = appSlug;
       fs.writeFileSync(file, JSON.stringify(cfg, null, 2) + "\n", "utf8");
       console.log("  ✓ Updated .factory/config.json app slug to: " + appSlug);

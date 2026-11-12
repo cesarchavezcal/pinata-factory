@@ -29,7 +29,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            resp = {"status": "ok", "concurrency": self.server.max_workers}
+            resp = {"status": "ok", "concurrency": self.server.max_workers, "dry_run": self.server.dry_run}
             self.wfile.write(json.dumps(resp).encode("utf-8"))
         else:
             self.send_response(404)
@@ -97,9 +97,10 @@ class WebhookHandler(BaseHTTPRequestHandler):
 class FactoryDaemonServer(HTTPServer):
     """HTTP Server listening for GitHub issue webhooks with thread pool dispatch."""
 
-    def __init__(self, host: str = "127.0.0.1", port: int = 8088, max_workers: int = 2):
+    def __init__(self, host: str = "127.0.0.1", port: int = 8088, max_workers: int = 2, dry_run: bool = True):
         super().__init__((host, port), WebhookHandler)
         self.max_workers = max_workers
+        self.dry_run = dry_run
         self.executor = concurrent.futures.ThreadPoolExecutor(max_workers=max_workers)
         self.active_jobs = []
 
@@ -108,7 +109,7 @@ class FactoryDaemonServer(HTTPServer):
         self.executor.submit(self._run_job, repo_slug, issue_num, clone_url)
 
     def _run_job(self, repo_slug: str, issue_num: int, clone_url: str) -> None:
-        logger.info("Starting execution for %s #%s", repo_slug, issue_num)
+        logger.info("Starting execution for %s #%s (dry_run=%s)", repo_slug, issue_num, self.dry_run)
         # Placeholder or direct dispatch to factory_runner.py
         branch = f"feat/{issue_num}-agent"
         cmd = [
@@ -117,8 +118,9 @@ class FactoryDaemonServer(HTTPServer):
             "--repo", clone_url,
             "--issue", str(issue_num),
             "--branch", branch,
-            "--dry-run",
         ]
+        if self.dry_run:
+            cmd.append("--dry-run")
         try:
             res = subprocess.run(cmd, capture_output=True, text=True, check=False)
             logger.info("Runner result for %s #%s (exit %d): %s", repo_slug, issue_num, res.returncode, res.stdout.strip())
@@ -136,13 +138,15 @@ def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--host", default="127.0.0.1", help="Host interface to bind (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8088, help="Port to listen on (default: 8088)")
     parser.add_argument("--concurrency", type=int, default=2, help="Maximum concurrent worker jobs (default: 2)")
+    parser.add_argument("--dry-run", dest="dry_run", action="store_true", default=True, help="Run worker jobs in dry-run mode (default: True)")
+    parser.add_argument("--no-dry-run", dest="dry_run", action="store_false", help="Run worker jobs in live execution mode (disables dry-run)")
     return parser.parse_args(args)
 
 
 def main(args: Optional[List[str]] = None) -> int:
     parsed = parse_args(args)
-    logger.info("Starting Factory Webhook Daemon on %s:%d (concurrency=%d)...", parsed.host, parsed.port, parsed.concurrency)
-    server = FactoryDaemonServer(host=parsed.host, port=parsed.port, max_workers=parsed.concurrency)
+    logger.info("Starting Factory Webhook Daemon on %s:%d (concurrency=%d, dry_run=%s)...", parsed.host, parsed.port, parsed.concurrency, parsed.dry_run)
+    server = FactoryDaemonServer(host=parsed.host, port=parsed.port, max_workers=parsed.concurrency, dry_run=parsed.dry_run)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

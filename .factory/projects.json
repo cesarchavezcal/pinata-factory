@@ -3,7 +3,7 @@
     {
       "id": "cesarchavezcal-subzero-agent-factory",
       "name": "Subzero Agent Factory",
-      "path": "/Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory",
+      "path": "/Users/cesaradalbertochavezcalderon/Personal/subzero-agent-factory",
       "repo_url": "https://github.com/cesarchavezcal/subzero-agent-factory.git",
       "repo_slug": "cesarchavezcal/subzero-agent-factory",
       "framework": "custom",

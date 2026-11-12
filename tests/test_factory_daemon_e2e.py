@@ -8,6 +8,7 @@ import time
 import unittest
 import urllib.request
 from pathlib import Path
+from unittest.mock import patch, MagicMock
 
 from scripts.factory_daemon import FactoryDaemonServer, parse_args
 
@@ -36,6 +37,7 @@ class TestFactoryDaemonE2E(unittest.TestCase):
             self.assertEqual(resp.status, 200)
             data = json.loads(resp.read().decode("utf-8"))
             self.assertEqual(data.get("status"), "ok")
+            self.assertTrue(data.get("dry_run"))
 
     def test_webhook_receives_agent_labeled_event(self):
         """POST /webhook accepts GitHub issue labeled event with agent label."""
@@ -115,6 +117,34 @@ class TestFactoryDaemonE2E(unittest.TestCase):
         # Cleanup
         manager.cleanup_worktree(wt, mock_repo)
         self.assertFalse(wt.exists())
+
+    def test_parse_args_dry_run_flags(self):
+        """Test default dry_run flag and explicit flag toggling."""
+        args_default = parse_args([])
+        self.assertTrue(args_default.dry_run)
+
+        args_explicit = parse_args(["--dry-run"])
+        self.assertTrue(args_explicit.dry_run)
+
+        args_no_dry = parse_args(["--no-dry-run"])
+        self.assertFalse(args_no_dry.dry_run)
+
+    @patch("subprocess.run")
+    def test_run_job_respects_dry_run_flag(self, mock_run):
+        """Verify _run_job includes --dry-run when dry_run=True and omits it when dry_run=False."""
+        mock_run.return_value = MagicMock(returncode=0, stdout="OK")
+
+        self.daemon.dry_run = True
+        self.daemon._run_job("test-org/repo", 123, "https://github.com/test-org/repo.git")
+        called_cmd = mock_run.call_args[0][0]
+        self.assertIn("--dry-run", called_cmd)
+
+        mock_run.reset_mock()
+
+        self.daemon.dry_run = False
+        self.daemon._run_job("test-org/repo", 123, "https://github.com/test-org/repo.git")
+        called_cmd = mock_run.call_args[0][0]
+        self.assertNotIn("--dry-run", called_cmd)
 
 
 if __name__ == "__main__":
