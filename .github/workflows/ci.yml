@@ -37,6 +37,7 @@ jobs:
           test -x scripts/setup-models.sh
           bash -n scripts/setup-models.sh
           test -x scripts/validate_models.py
+          test -x scripts/validate_pr_proof.py
           test -x scripts/classify_pr_risk.py
           test -x scripts/score_pr.py
           test -x scripts/run_log.py
@@ -133,6 +134,14 @@ jobs:
         run: |
           python3 scripts/validate_conventions.py branch "$HEAD_REF"
           python3 scripts/validate_conventions.py pr-title "$PR_TITLE"
+
+      - name: Verify PR Proof Files & Auditor Isolation
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python3 scripts/validate_pr_proof.py --pr "$PR_NUMBER" --pr-body "$PR_BODY"
 
       - name: Run Factory Python unit tests
         run: |

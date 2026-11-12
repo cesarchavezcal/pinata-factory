@@ -73,12 +73,13 @@ Use when building a single discrete feature or task.
   - **Plan-Then-Build Protocol**: Thread plan first. If questions, stops and asks. If no questions, writes `"No questions, starting build"` and proceeds immediately.
   - Follows `poteto-mode` `autopilot-full` with TDD.
   - Autonomous Reviewer Agent gate (`scripts/review_pr.py`) + 3-tier risk policy (`scripts/classify_pr_risk.py`).
+  - **Separate Audit Thread Invariant**: A Gemini builder thread cannot be treated as its own auditor (`auditor != builder`). `$orchestrate` launches the audit as a separate read-only T3 thread with `grok-4.7` using the prompt from [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md).
   - **Required Proof Files**: Every phase ends with a required proof file path:
     - Context scout: `artifacts/<id>/context.md`
     - Plan specification: `artifacts/<id>/plan.md`
     - Test evidence: `artifacts/<id>/test-evidence.txt`
     - Runtime verification: `artifacts/<id>/verify.md`
-    - Grok audit record: `artifacts/<id>/audit.json`
+    - Grok audit record: `artifacts/<id>/audit.json` (CI fails if audit.json shows builder model or if self-audited)
     - PR body: links each proof file; steps without proof files cannot be claimed.
 
 ### 4. External Project Wizard: `$orchestrate new [<project-name>]`

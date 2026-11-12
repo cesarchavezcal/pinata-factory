@@ -101,11 +101,12 @@ Before running any phase or modifying any repository file, the orchestrator MUST
    - Run the application verification suite ([`verify-app`](../verify-app/SKILL.md) / `verify-<app>`).
    - Verify all unit, integration, and runtime checks pass cleanly (`exitCode === 0`).
    - **Required Proof File**: Save runtime verification evidence (including screenshots or Playwright traces) to `artifacts/<id>/verify.md`.
-2. **Adversarial Audit**:
-   - Model: Read `auditor` from [`models.yml`](../../../models.yml).
-   - Invariant: Auditor MUST differ from builder.
-   - Read-only independent audit of diff, spec adherence, security implications, and edge cases.
-   - **Required Proof File**: Record the audit result, auditor model name, and verdict into `artifacts/<id>/audit.json`.
+2. **Adversarial Audit (Separate Read-Only T3 Thread with grok-4.7)**:
+   - Model: Read `auditor` from [`models.yml`](../../../models.yml) (configured `grok-4.7`).
+   - Invariant: A Gemini builder thread cannot be treated as its own auditor (`auditor != builder`).
+   - Launch Mechanism: `$orchestrate` launches the audit as a separate read-only T3 thread with `grok-4.7` using the prompt from [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md).
+   - The grok-4.7 audit thread performs independent adversarial interrogation of git diff, spec adherence, and verification proof.
+   - **Required Proof File**: The audit thread writes its result, auditor model name, and verdict into `artifacts/<id>/audit.json`. CI fails the PR if `audit.json` lists the same model as the builder or if a Gemini builder thread self-audits.
 3. **Rework Rule**:
    - If verification fails or audit returns findings:
      - Escalate rework using configured `planner` or `builder` model distinct from `auditor`.

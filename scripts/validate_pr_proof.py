@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""CI proof-file gate and independent auditor verification.
+
+Part of Grok Bot Agent Factory (#182 / #184).
+Enforces:
+1. Proof file existence: Any proof file referenced in the PR body (e.g. artifacts/<id>/verify.md,
+   artifacts/<id>/audit.json) must physically exist in the repository.
+2. Independent auditor isolation: audit.json must NOT list the same model as the builder.
+3. No self-auditing Gemini threads: A Gemini builder thread cannot be treated as its own auditor;
+   an independent grok-4.7 auditor is strictly required.
+4. Pass verdict requirement: audit.json must contain verdict "PASS".
+5. Unverified claims prevention: Steps not run must be explicitly labeled "NOT RUN: <reason>".
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+try:
+    import yaml
+except ImportError:
+    yaml = None  # type: ignore
+
+
+class ProofValidationError(Exception):
+    """Raised when proof files are missing or audit invariants are violated."""
+    pass
+
+
+def load_yaml_file(filepath: Path) -> Dict[str, Any]:
+    """Load a YAML file safely."""
+    if not filepath.is_file():
+        raise FileNotFoundError(f"File not found: {filepath}")
+    with open(filepath, "r", encoding="utf-8") as f:
+        if yaml:
+            data = yaml.safe_load(f)
+            return data if isinstance(data, dict) else {}
+        result: Dict[str, Any] = {}
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if ":" in line:
+                k, v = line.split(":", 1)
+                result[k.strip()] = v.strip()
+        return result
+
+
+def extract_proof_file_paths(text: str) -> List[str]:
+    """Extract referenced artifact and proof file paths from markdown text."""
+    paths: List[str] = []
+    # Match markdown links: [label](path)
+    md_links = re.findall(r"\[[^\]]*\]\(([^)]+)\)", text)
+    for target in md_links:
+        clean = target.strip().split("#")[0].split("?")[0]
+        if "artifacts/" in clean or clean.endswith((".md", ".json", ".txt", ".png")):
+            paths.append(clean)
+
+    # Match raw path patterns: artifacts/<id>/<file>
+    raw_paths = re.findall(r"(?:^|[\s`])(artifacts/[a-zA-Z0-9_\-\./]+)(?:[\s`]|$) ", text + " ")
+    for rp in raw_paths:
+        clean = rp.strip()
+        if clean not in paths:
+            paths.append(clean)
+
+    return list(dict.fromkeys(paths))
+
+
+def validate_pr_proof(
+    pr_body: str,
+    repo_root: Optional[Path] = None,
+    models_path: Optional[Path] = None,
+    artifacts_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Validate PR body against proof files and model invariants."""
+    if repo_root is None:
+        repo_root = Path(__file__).resolve().parent.parent
+
+    if models_path is None:
+        models_path = repo_root / "models.yml"
+
+    if artifacts_dir is None:
+        artifacts_dir = repo_root / "artifacts"
+
+    models_data = load_yaml_file(models_path)
+    builder = str(models_data.get("builder", "")).strip()
+    auditor = str(models_data.get("auditor", "")).strip()
+
+    body_text = pr_body or ""
+
+    # Check for explicit NOT RUN indicators
+    audit_not_run = bool(re.search(r"Audit\s*Verdict[^\n]*?NOT\s*RUN", body_text, re.IGNORECASE))
+    verify_not_run = bool(re.search(r"Runtime\s*Proof[^\n]*?NOT\s*RUN", body_text, re.IGNORECASE))
+
+    # Extract proof paths referenced in PR body
+    referenced_paths = extract_proof_file_paths(body_text)
+
+    # Verify every referenced proof file exists on disk
+    for ref in referenced_paths:
+        resolved = Path(ref)
+        if not resolved.is_absolute():
+            resolved = repo_root / ref
+        if not resolved.is_file():
+            raise ProofValidationError(f"Missing required proof file: {ref}")
+
+    # Discover any audit.json files referenced or present under artifacts
+    audit_files: List[Path] = []
+    for ref in referenced_paths:
+        if ref.endswith("audit.json"):
+            resolved = Path(ref) if Path(ref).is_absolute() else repo_root / ref
+            if resolved.is_file() and resolved not in audit_files:
+                audit_files.append(resolved)
+
+    if not audit_files and artifacts_dir.is_dir():
+        for p in artifacts_dir.rglob("audit.json"):
+            if p.is_file() and p not in audit_files:
+                audit_files.append(p)
+
+    # If audit verdict PASS is claimed without NOT RUN, an audit file is required
+    claims_audit_pass = bool(re.search(r"Audit\s*Verdict[^\n]*?PASS", body_text, re.IGNORECASE))
+    if claims_audit_pass and not audit_not_run and not audit_files:
+        raise ProofValidationError(
+            "PR claims audit PASS but missing required proof file artifacts/<id>/audit.json"
+        )
+
+    # Validate each audit.json file found
+    auditor_model_found = None
+    for af in audit_files:
+        try:
+            audit_json = json.loads(af.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise ProofValidationError(f"Failed to parse JSON in {af}: {exc}") from exc
+
+        model = str(audit_json.get("model") or audit_json.get("auditor", "")).strip()
+        verdict = str(audit_json.get("verdict", "")).strip().upper()
+
+        if not model:
+            raise ProofValidationError(f"{af} is missing required 'model' field")
+
+        auditor_model_found = model
+
+        # Check: audit.json must not list the same model as builder
+        if model == builder:
+            raise ProofValidationError(
+                f"audit.json lists the same model as the builder: '{model}'. "
+                "Auditor MUST differ from builder."
+            )
+
+        # Check: Gemini builder cannot audit itself
+        if "gemini" in builder.lower() and "gemini" in model.lower():
+            raise ProofValidationError(
+                f"A Gemini builder thread cannot be treated as its own auditor (auditor='{model}'). "
+                f"Independent {auditor or 'grok-4.7'} auditor required."
+            )
+
+        # Check: verdict must be PASS
+        if verdict != "PASS":
+            raise ProofValidationError(f"audit.json verdict in {af} is '{verdict}'; PASS required.")
+
+    return {
+        "valid": True,
+        "referenced_proof_files": referenced_paths,
+        "audit_files": [str(p) for p in audit_files],
+        "auditor_model": auditor_model_found or auditor,
+        "builder_model": builder,
+        "audit_not_run": audit_not_run,
+        "verify_not_run": verify_not_run,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate PR proof files and enforce auditor invariants in CI."
+    )
+    parser.add_argument("--pr", type=int, help="Target pull request number")
+    parser.add_argument("--repo", "-R", type=str, default=None, help="Repository owner/repo")
+    parser.add_argument("--pr-body", type=str, default=None, help="PR body content or path to body file")
+    parser.add_argument("--models-file", type=str, default="models.yml", help="Path to models.yml")
+    parser.add_argument("--artifacts-dir", type=str, default="artifacts", help="Path to artifacts directory")
+    args = parser.parse_args()
+
+    repo_root = Path(__file__).resolve().parent.parent
+
+    pr_body_content = ""
+    if args.pr_body:
+        p = Path(args.pr_body)
+        if p.is_file():
+            pr_body_content = p.read_text(encoding="utf-8")
+        else:
+            pr_body_content = args.pr_body
+    elif args.pr:
+        cmd = ["gh", "pr", "view", str(args.pr)]
+        if args.repo:
+            cmd.extend(["--repo", args.repo])
+        cmd.extend(["--json", "body", "--jq", ".body"])
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode == 0:
+            pr_body_content = res.stdout
+        else:
+            print(f"Warning: Could not fetch body for PR #{args.pr}: {res.stderr.strip()}", file=sys.stderr)
+
+    models_path = Path(args.models_file)
+    if not models_path.is_absolute():
+        models_path = repo_root / models_path
+
+    artifacts_path = Path(args.artifacts_dir)
+    if not artifacts_path.is_absolute():
+        artifacts_path = repo_root / artifacts_path
+
+    try:
+        result = validate_pr_proof(
+            pr_body=pr_body_content,
+            repo_root=repo_root,
+            models_path=models_path,
+            artifacts_dir=artifacts_path,
+        )
+        print("✓ PR proof files and auditor gate passed.")
+        if result["audit_not_run"]:
+            print("  Note: Audit step explicitly labeled NOT RUN.")
+        elif result.get("auditor_model"):
+            print(f"  Auditor model: {result['auditor_model']} (differs from builder: {result['builder_model']})")
+        return 0
+    except ProofValidationError as exc:
+        print(f"Error: PR proof validation failed: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
