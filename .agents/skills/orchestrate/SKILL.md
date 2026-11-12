@@ -18,11 +18,23 @@ $orchestrate <subcommand> [args]
 | Invocations | Target Intent | Delegated Skill | Core Discipline |
 | :--- | :--- | :--- | :--- |
 | **`$orchestrate plan <#N \| request>`** | **Planning Only (Initiative)** | [`plan-epic`](../plan-epic/SKILL.md) | Decomposes epic into vertical tracer-bullet sub-issues. Verifies `agent` on 100% and `deploy` on final. **Zero implementation code**. |
-| **`$orchestrate bug <#N \| request>`** | **Defect Repair (Single)** | [`fix-bug`](../fix-bug/SKILL.md) | Reproduction-first hard gate (`ce-debug` causal chain) -> TDD failing test -> root cause fix -> changelog entry (`scripts/update_changelog.py`) -> verification -> Grok audit -> squash merge. |
-| **`$orchestrate code <#N \| request>`** | **Feature Ticket (Single)** | [`implement-ticket`](../implement-ticket/SKILL.md) | Plan-then-build in thread (`wayfinder` + `grill-with-docs`) -> `poteto-mode` TDD build -> changelog entry (`scripts/update_changelog.py`) -> Grok audit -> reviewer agent approval -> squash merge. |
+| **`$orchestrate bug <#N \| request>`** | **Defect Repair (Single)** | [`fix-bug`](../fix-bug/SKILL.md) | STEP 0 check -> reproduction-first hard gate -> TDD failing test -> root cause fix -> changelog -> verify-<app> proof -> Grok audit -> squash merge. |
+| **`$orchestrate code <#N \| request>`** | **Feature Ticket (Single)** | [`implement-ticket`](../implement-ticket/SKILL.md) | STEP 0 check -> plan-then-build (`wayfinder` + `grill-with-docs`) -> `poteto-mode` TDD build -> changelog -> proof files -> Grok audit -> PR lint gate -> squash merge. |
 | **`$orchestrate select [<project>]`** | **Project Selection Intake** | [`select-project`](../select-project/SKILL.md) | Interactively selects target project via `ask_question`, persists session context (`.factory/active_project.json`), and routes to dedicated thread or worktree. |
 | **`$orchestrate new [<project-name>]`** | **External Project Wizard** | [`scaffold-project`](../scaffold-project/SKILL.md) | Interactive intake -> framework suggestion -> project-source skill install (`find-skills`) -> `.factory.yml` generation -> GitHub remote bootstrap (`gh repo create --public`). |
 | **`$orchestrate <#N \| request>`**<br>*(Default with no subcommand)* | **Full Autonomous Initiative** | [`run-epic`](../run-epic/SKILL.md) | End-to-end loop: discovers/creates issue, auto-decomposes, iteratively executes each slice in dependency order, handles changelog updates, gates, deploys on final. |
+
+---
+
+## STEP 0: Prerequisites & Verification Gate
+
+Before running any implementation subcommand (`$orchestrate code`, `$orchestrate bug`, or `$orchestrate <#N>`), the orchestrator MUST perform these mandatory prerequisite checks:
+1. **Read `poteto-mode`**: Read [`.agents/skills/poteto-mode/SKILL.md`](../poteto-mode/SKILL.md) completely. Its TDD discipline, concise reporting, and unslopped execution are non-negotiable hard rules.
+2. **Read `verify-<app>`**: Identify target repository and read its dedicated verification skill `verify-<app>` (e.g. [`verify-app`](../verify-app/SKILL.md) or repo-specific skill like `verify-pinata`).
+3. **Missing Verification Gate**: If `verify-<app>` does not exist for the target repository:
+   - **STOP execution immediately**.
+   - Do NOT edit code, do NOT build, do NOT guess.
+   - Stop and ask César in the thread final message to create or configure `verify-<app>` for the project.
 
 ---
 
@@ -46,15 +58,28 @@ Use when fixing a reported bug, crash, or regression.
   - **Reproduction-First Hard Gate**: Never write fixes without reproducing the symptom first. If unable to reproduce or questions remain, stops and asks in thread final message.
   - **TDD Red Phase**: Writes a failing automated test isolating the root cause before fixing.
   - **Zero Band-Aids**: Eliminates root causes via `ce-debug` rather than swallowing exceptions.
+  - **Required Proof Files**: Every defect resolution phase must produce real proof file paths:
+    - Context & Reproduction: `artifacts/<id>/reproduce.md`
+    - Test Evidence: `artifacts/<id>/test-evidence.txt`
+    - Runtime Verification: `artifacts/<id>/verify.md`
+    - Adversarial Audit: `artifacts/<id>/audit.json`
 
 ### 3. Code Mode: `$orchestrate code <#N | query>`
 Use when building a single discrete feature or task.
 - **Underlying Engine**: [`implement-ticket`](../implement-ticket/SKILL.md)
 - **Models**: `planner`, `builder`, `auditor`, and `scorer` from [`models.yml`](../../../models.yml)
 - **Rules**:
+  - **STEP 0 Hard Gate**: Reads `poteto-mode` and `verify-<app>` first; stops and asks if `verify-<app>` is missing.
   - **Plan-Then-Build Protocol**: Thread plan first. If questions, stops and asks. If no questions, writes `"No questions, starting build"` and proceeds immediately.
   - Follows `poteto-mode` `autopilot-full` with TDD.
   - Autonomous Reviewer Agent gate (`scripts/review_pr.py`) + 3-tier risk policy (`scripts/classify_pr_risk.py`).
+  - **Required Proof Files**: Every phase ends with a required proof file path:
+    - Context scout: `artifacts/<id>/context.md`
+    - Plan specification: `artifacts/<id>/plan.md`
+    - Test evidence: `artifacts/<id>/test-evidence.txt`
+    - Runtime verification: `artifacts/<id>/verify.md`
+    - Grok audit record: `artifacts/<id>/audit.json`
+    - PR body: links each proof file; steps without proof files cannot be claimed.
 
 ### 4. External Project Wizard: `$orchestrate new [<project-name>]`
 Use when bootstrapping a new external client project connected to Subzero.

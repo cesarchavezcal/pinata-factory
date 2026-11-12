@@ -22,12 +22,15 @@ Use this template for writing the PR body:
 
 ## How it was tested
 
+> [!IMPORTANT]
+> **PROOF RULE**: A step only counts if the PR links its proof file (e.g. `artifacts/<id>/verify.md` with screenshots or `artifacts/<id>/audit.json` with model name and verdict). No file means the step did not run and must NOT be claimed. If a step cannot run, record `NOT RUN: <reason>`.
+
 - **Models Used**: `builder: <builder-model>`, `auditor: <auditor-model>` (read from `models.yml`)
-- **Runtime Proof** (`exitCode: 0`):
+- **Runtime Proof** (`exitCode: 0`): [verify.md](artifacts/<id>/verify.md)
 ```text
 # verification command output
 ```
-- **Audit Verdict**:
+- **Audit Verdict**: [audit.json](artifacts/<id>/audit.json)
 ```text
 verdict: PASS
 ```
@@ -165,9 +168,10 @@ You may use one of these, you may use several, it is unlikely you will use all o
 ### How it was tested
 
 Concrete evidence and verification that the change works.
+- Proof files are required: every step must link its proof file (e.g. `artifacts/<id>/verify.md` with screenshots or `artifacts/<id>/audit.json` with model name and verdict). No file means the step did NOT run.
 - Include models dynamically read from `models.yml` (`builder` and `auditor`).
-- Include runtime verification proof (Phase 4a `verify-app` or test run output with `exitCode: 0`).
-- Include independent adversarial interrogation verdict (Phase 4b Grok audit `verdict: PASS`).
+- Include runtime verification proof (Phase 4a `verify-app` / `verify-<app>` or test run output with `exitCode: 0` linking `artifacts/<id>/verify.md`).
+- Include independent adversarial interrogation verdict (Phase 4b Grok audit `verdict: PASS` linking `artifacts/<id>/audit.json`).
 
 Screenshots are S-tier for visual changes.
 Execution-based evidence is A-tier: test results, console output showing exact tests passing.

@@ -48,9 +48,9 @@ PR Diff + Task Card (Goal, Done when, Don't touch) + Test Evidence
 ## Phase 1: Model Resolution & Invariant Verification
 
 1. **Auditor Model Resolution**:
-   - Model is configured as **`auditor`** dynamically read from [`models.yml`](../../../models.yml) (e.g. `grok-4.7` or Gemini at differing effort from builder).
+   - Model is configured as **`auditor`** dynamically read from [`models.yml`](../../../models.yml). models.yml is the only auditor source.
    - **Auditor != Builder Rule**: The `auditor` model MUST NOT be the same model as the `builder` model.
-   - **Gemini Preference & Differing Effort**: When Gemini models are used, builder and auditor must operate at differing reasoning efforts (e.g. `gemini-3.8-flash-high` builder vs `gemini-3.8-flash-medium` or distinct auditor).
+   - **Single Auditor Source Rule**: models.yml is the only auditor source of truth (e.g. `grok-4.7`). A Gemini auditor is strictly disallowed when models.yml specifies a different model; never override or silently substitute the auditor.
    - **Strict Prohibitions**: Zero Argon, Claude, or GPT models across all review orchestration.
 2. **Model Availability Gate**:
    - If the configured `auditor` model is unavailable or encounters an API error, **stop immediately and report to César**.

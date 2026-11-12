@@ -12,20 +12,32 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
 ## Workflow Overview
 
 ```
-1. Intake & Context Scout (Configured builder or subagents model)
+0. STEP 0: Prerequisites & Verification Gate (Read poteto-mode & verify-<app>; stop & ask if verify-<app> missing)
      ↓
-2. Planning & Grilling (Configured planner model from models.yml: plan in thread; questions? stop & ask; no questions? build immediately)
+1. Intake & Context Scout (Configured builder or subagents model; proof: artifacts/<id>/context.md)
      ↓
-3. Build (Configured builder model from models.yml: poteto-mode + tdd)
+2. Planning & Grilling (Configured planner model from models.yml; proof: artifacts/<id>/plan.md)
      ↓
-4. Verification (Configured builder model: verify-app)
+3. Build (Configured builder model from models.yml: poteto-mode + tdd; proof: artifacts/<id>/test-evidence.txt)
      ↓
-5. Independent Adversarial Audit (Configured auditor model from models.yml, must differ from builder)
+4. Verification & Audit (verify-<app> proof: artifacts/<id>/verify.md; Grok audit proof: artifacts/<id>/audit.json)
      ↓ (If audit fails: rework with planner or builder model distinct from auditor, max 2 retries)
-6. PR & Squash Merge (Closes #N; green CI 'ci' + audit PASS; gh pr merge --squash without --delete-branch)
+5. PR & Squash Merge (Closes #N; PR links all proof files; green CI 'ci' + audit PASS; gh pr merge --squash without --delete-branch)
      ↓
-7. Deploy Check (Deploy ONLY if issue has 'deploy' label, after green merge)
+6. Deploy Check (Deploy ONLY if issue has 'deploy' label, after green merge)
 ```
+
+---
+
+## STEP 0: Prerequisites & Verification Gate
+
+Before running any phase or modifying any repository file, the orchestrator MUST perform these mandatory prerequisite checks:
+1. **Read `poteto-mode`**: Read [`poteto-mode`](../poteto-mode/SKILL.md) completely. Its TDD discipline, concise reporting, and unslopped execution are non-negotiable hard rules.
+2. **Read `verify-<app>`**: Identify target repository and read its dedicated verification skill `verify-<app>` (e.g. [`verify-app`](../verify-app/SKILL.md) or repo-specific skill like `verify-pinata`).
+3. **Missing Verification Gate**: If `verify-<app>` does not exist for the target repository:
+   - **STOP execution immediately**.
+   - Do NOT edit code, do NOT build, do NOT guess.
+   - Stop and ask César in the thread final message to create or configure `verify-<app>` for the project.
 
 ---
 
@@ -42,7 +54,7 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
   - Maintain git email `cesarchavezcal@gmail.com` via `includeIf`, never changing the global git email.
 - Parse issue number `#N`, title, description, and attached labels.
 - Perform targeted read-only reconnaissance across the codebase.
-- Produce a tight context brief (`<2KB`) listing relevant files, existing patterns, tests, and documentation.
+- **Required Proof File**: Produce a tight context brief (`<2KB`) and write to `artifacts/<id>/context.md`.
 
 ---
 
@@ -65,6 +77,7 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
   5. **No Questions (Immediate Build)**: If there are NO open questions:
      - Write `"No questions, starting build"`.
      - Continue directly to the build (Phase 3) in the same run without waiting for a separate build message.
+- **Required Proof File**: Save the plan specification to `artifacts/<id>/plan.md`.
 
 ---
 
@@ -77,6 +90,7 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
     - **Test First ([`tdd`](../tdd/SKILL.md))**: Author failing automated tests isolating expected behavior.
     - **Fix / Implement**: Write minimal, clean code to turn tests green.
     - **Refactor & Verify**: Clean up seams and ensure zero test regressions.
+- **Required Proof File**: Save the test execution log and evidence to `artifacts/<id>/test-evidence.txt`.
 
 ---
 
@@ -86,10 +100,12 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
    - Model: Configured `builder` model.
    - Run the application verification suite ([`verify-app`](../verify-app/SKILL.md) / `verify-<app>`).
    - Verify all unit, integration, and runtime checks pass cleanly (`exitCode === 0`).
+   - **Required Proof File**: Save runtime verification evidence (including screenshots or Playwright traces) to `artifacts/<id>/verify.md`.
 2. **Adversarial Audit**:
    - Model: Read `auditor` from [`models.yml`](../../../models.yml).
    - Invariant: Auditor MUST differ from builder.
    - Read-only independent audit of diff, spec adherence, security implications, and edge cases.
+   - **Required Proof File**: Record the audit result, auditor model name, and verdict into `artifacts/<id>/audit.json`.
 3. **Rework Rule**:
    - If verification fails or audit returns findings:
      - Escalate rework using configured `planner` or `builder` model distinct from `auditor`.
@@ -118,14 +134,14 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
      - T3 scores each opened PR diff using the configured `scorer` model from `models.yml` (default `gemini-3.8-flash-low`, signed-in model session, zero paid API keys).
      - If the scorer model is unavailable, stop immediately and report in thread final message with zero fallback or retries.
      - The PR score (1–10 + concise rationale) is placed in the PR body under `## How it was tested` (`- **PR Score**: <score>/10 — <short reason> (scorer: <model>)`).
-   - **PR Template Mandate**: PR body MUST strictly follow the short 4-section template (`.github/PULL_REQUEST_TEMPLATE.md`): `Why`, `What changed`, `How it was tested` (combining runtime verification, Grok audit verdict, and PR score, with models used read dynamically from `models.yml`), and `Closes #N`.
+   - **PR Template & Proof Links Mandate**: PR body MUST strictly follow the short 4-section template (`.github/PULL_REQUEST_TEMPLATE.md`): `Why`, `What changed`, `How it was tested` (linking `artifacts/<id>/verify.md` and `artifacts/<id>/audit.json`), and `Closes #N`. Every claimed step MUST link its proof file. A step without a proof file counts as NOT DONE and cannot be claimed.
    - **Issue Link Invariant**: PR body MUST include `Closes #N` so GitHub automatically closes the issue upon merge. If this issue carries the `deploy` label as the final sub-issue of an epic, the PR body MUST ALSO include `Closes #<EPIC_NUMBER>`.
 3. **Autonomous Reviewer Agent Gate ([`review-pr`](../review-pr/SKILL.md))**:
-   - After opening the PR, the builder dispatches the autonomous reviewer agent (`scripts/review_pr.py`):
+   - After opening the PR, the builder dispatches the autonomous reviewer agent lint gate (`scripts/review_pr.py`):
      ```bash
      python3 scripts/review_pr.py --pr <PR_NUMBER> --issue <ISSUE_NUMBER>
      ```
-   - Reviewer agent operates with `auditor` model from `models.yml` (differs from `builder`, Gemini with differing effort, zero Argon/Claude/GPT, no fallback).
+   - Reviewer agent operates with `auditor` model from `models.yml` (differs from `builder`, zero Argon/Claude/GPT, no fallback).
    - Reviewer reads the PR diff, task card (Goal, Done when, Don't touch), and test evidence, then records its evaluation (`APPROVE` or `REQUEST_CHANGES`) directly in the PR body under `## Reviewer Agent` and in the run log.
    - **Review Loop (Max 3 Rounds)**:
      - If `REQUEST_CHANGES` is evaluated, builder addresses findings in up to 3 review rounds.
