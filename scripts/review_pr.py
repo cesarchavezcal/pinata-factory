@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Reviewer agent engine for PR inspection, spec verification, and PR body verdict recording.
+"""PR Review Lint Gate: Deterministic PR diff inspection, spec verification, and PR body verdict recording.
 
-Part of Grok Bot Agent Factory (#56 / #69 / #83).
-Enforces:
-1. Model configuration: Reads auditor model from models.yml; enforces auditor != builder,
-   Gemini preference with differing effort, zero Argon/Claude/GPT, no fallback model.
+Part of Grok Bot Agent Factory (#56 / #69 / #83 / #182 / #183).
+Acts as a deterministic lint gate:
+1. Model configuration: Validates models from models.yml; enforces auditor != builder,
+   forbidden models rejected (zero Argon/Claude/GPT), no fallback model. models.yml is the single source of truth.
 2. Artifact inspection: Reads PR diff, issue task card (Goal / Done when / Don't touch),
    and test evidence.
-3. Reviewer Agent Verdict: Records APPROVE or REQUEST_CHANGES with concrete findings
+3. Reviewer Agent Lint Gate Verdict: Records APPROVE or REQUEST_CHANGES with concrete findings
    directly in the PR body under ## Reviewer Agent and logs to .factory/runs/runs.jsonl.
 4. Review loop guard: Enforces max 3 review rounds; if still unapproved after 3 rounds,
    halts and signals for human escalation (César).
 5. Zero bot comments invariant: No standalone PR or issue discussion comments; verdict lives
    cleanly in the PR body and run log under cesarchavezcal.
+6. Multi-repo support: Accepts --repo to operate cleanly on outside repos like pinata-website.
 """
 
 import argparse
@@ -349,9 +350,12 @@ def evaluate_review(
     }
 
 
-def fetch_pr_body(pr_number: int) -> str:
+def fetch_pr_body(pr_number: int, repo: Optional[str] = None) -> str:
     """Fetch pull request body using gh CLI."""
-    cmd = ["gh", "pr", "view", str(pr_number), "--json", "body", "--jq", ".body"]
+    cmd = ["gh", "pr", "view", str(pr_number)]
+    if repo:
+        cmd.extend(["--repo", repo])
+    cmd.extend(["--json", "body", "--jq", ".body"])
     result = subprocess.run(cmd, capture_output=True, text=True, check=True)
     return result.stdout
 
@@ -374,6 +378,7 @@ def record_pr_review_in_body(
     pr_number: int,
     verdict: str,
     body: str,
+    repo: Optional[str] = None,
     dry_run: bool = False,
 ) -> Dict[str, Any]:
     """Record reviewer agent verdict and summary directly in the PR body via gh pr edit.
@@ -391,7 +396,7 @@ def record_pr_review_in_body(
         }
 
     try:
-        existing_body = fetch_pr_body(pr_number)
+        existing_body = fetch_pr_body(pr_number, repo=repo)
     except Exception as exc:
         raise ReviewerError(f"Failed to fetch PR #{pr_number} body: {exc}") from exc
 
@@ -402,9 +407,13 @@ def record_pr_review_in_body(
         "pr",
         "edit",
         str(pr_number),
+    ]
+    if repo:
+        cmd.extend(["--repo", repo])
+    cmd.extend([
         "--body",
         updated_body,
-    ]
+    ])
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         raise ReviewerError(
@@ -424,11 +433,12 @@ def submit_formal_review(
     pr_number: int,
     verdict: str,
     body: str,
+    repo: Optional[str] = None,
     dry_run: bool = False,
     **kwargs: Any,
 ) -> Dict[str, Any]:
     """Compatibility alias for record_pr_review_in_body."""
-    res = record_pr_review_in_body(pr_number=pr_number, verdict=verdict, body=body, dry_run=dry_run)
+    res = record_pr_review_in_body(pr_number=pr_number, verdict=verdict, body=body, repo=repo, dry_run=dry_run)
     res["submitted"] = res.get("recorded", False)
     return res
 
@@ -437,6 +447,7 @@ def count_existing_reviews(
     pr_number: Optional[int] = None,
     pr_body: Optional[str] = None,
     repo_root: Optional[Path] = None,
+    repo: Optional[str] = None,
 ) -> int:
     """Count existing review rounds from PR body or run log (.factory/runs/runs.jsonl).
 
@@ -445,12 +456,12 @@ def count_existing_reviews(
     body_text = pr_body
     if body_text is None and pr_number is not None:
         try:
-            body_text = fetch_pr_body(pr_number)
+            body_text = fetch_pr_body(pr_number, repo=repo)
         except Exception:
             body_text = None
 
     if body_text:
-        match = re.search(r"##\s*Reviewer Agent:[^\n]*?(?:Round\s*(\d+)|round\s*(\d+))", body_text, re.IGNORECASE)
+        match = re.search(r"##\s*Reviewer Agent[^\n]*?(?:Round\s*(\d+)|round\s*(\d+))", body_text, re.IGNORECASE)
         if match:
             round_str = match.group(1) or match.group(2)
             if round_str:
@@ -483,26 +494,32 @@ def count_existing_reviews(
     return 1
 
 
-def fetch_pr_diff(pr_number: int) -> str:
+def fetch_pr_diff(pr_number: int, repo: Optional[str] = None) -> str:
     """Fetch diff for a pull request using gh CLI."""
     cmd = ["gh", "pr", "diff", str(pr_number)]
+    if repo:
+        cmd.extend(["--repo", repo])
     result = subprocess.run(cmd, capture_output=True, text=True, check=True)
     return result.stdout
 
 
-def fetch_issue_body(issue_number: int) -> str:
+def fetch_issue_body(issue_number: int, repo: Optional[str] = None) -> str:
     """Fetch issue body using gh CLI."""
-    cmd = ["gh", "issue", "view", str(issue_number), "--json", "body", "--jq", ".body"]
+    cmd = ["gh", "issue", "view", str(issue_number)]
+    if repo:
+        cmd.extend(["--repo", repo])
+    cmd.extend(["--json", "body", "--jq", ".body"])
     result = subprocess.run(cmd, capture_output=True, text=True, check=True)
     return result.stdout
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Autonomous reviewer engine for PR diff and task card evaluation."
+        description="PR Review Lint Gate: Deterministic PR diff and task card evaluation."
     )
     parser.add_argument("--pr", type=int, help="Target pull request number")
     parser.add_argument("--issue", type=int, help="Associated issue number")
+    parser.add_argument("--repo", "-R", type=str, default=None, help="Target repository in owner/repo format (e.g. cesarchavezcal/pinata-website)")
     parser.add_argument("--diff", type=str, help="Path to diff file (or '-' for stdin)")
     parser.add_argument("--task-card", type=str, help="Path to task card markdown file")
     parser.add_argument("--test-evidence", type=str, help="Path to test output or evidence file")
@@ -535,7 +552,7 @@ def main() -> int:
             diff_text = diff_path.read_text(encoding="utf-8")
     elif args.pr:
         try:
-            diff_text = fetch_pr_diff(args.pr)
+            diff_text = fetch_pr_diff(args.pr, repo=args.repo)
         except Exception as exc:
             print(f"Error fetching diff for PR #{args.pr}: {exc}", file=sys.stderr)
             return 1
@@ -553,7 +570,7 @@ def main() -> int:
         task_card_text = tc_path.read_text(encoding="utf-8")
     elif args.issue:
         try:
-            task_card_text = fetch_issue_body(args.issue)
+            task_card_text = fetch_issue_body(args.issue, repo=args.repo)
         except Exception as exc:
             print(f"Error fetching issue #{args.issue}: {exc}", file=sys.stderr)
             return 1
@@ -581,7 +598,7 @@ def main() -> int:
             test_evidence_text = args.test_evidence
     elif args.pr:
         try:
-            body = fetch_pr_body(args.pr)
+            body = fetch_pr_body(args.pr, repo=args.repo)
             match = re.search(r"##\s*(?:How it was tested|Verification)\s*\n(.*?)(?=\n##|\Z)", body, re.DOTALL | re.IGNORECASE)
             if match and match.group(1).strip():
                 test_evidence_text = match.group(1).strip()
@@ -594,7 +611,7 @@ def main() -> int:
     if args.round is not None:
         round_num = args.round
     elif args.pr:
-        round_num = count_existing_reviews(pr_number=args.pr)
+        round_num = count_existing_reviews(pr_number=args.pr, repo=args.repo)
     else:
         round_num = 1
 
@@ -615,6 +632,7 @@ def main() -> int:
                 pr_number=args.pr,
                 verdict=review_eval["verdict"],
                 body=review_eval["summary"],
+                repo=args.repo,
                 dry_run=args.dry_run,
             )
         except ReviewerError as exc:

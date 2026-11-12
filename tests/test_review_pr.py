@@ -404,6 +404,51 @@ class TestReviewPrEngine(unittest.TestCase):
             self.assertEqual(data["verdict"], "REQUEST_CHANGES")
             self.assertTrue(data["halted"])
 
+    @patch("subprocess.run")
+    def test_fetch_pr_diff_with_repo(self, mock_run):
+        from scripts.review_pr import fetch_pr_diff
+        mock_run.return_value = MagicMock(returncode=0, stdout="diff content", stderr="")
+        res = fetch_pr_diff(pr_number=87, repo="cesarchavezcal/pinata-website")
+        self.assertEqual(res, "diff content")
+        cmd = mock_run.call_args[0][0]
+        self.assertEqual(cmd, ["gh", "pr", "diff", "87", "--repo", "cesarchavezcal/pinata-website"])
+
+    @patch("subprocess.run")
+    def test_fetch_pr_body_with_repo(self, mock_run):
+        from scripts.review_pr import fetch_pr_body
+        mock_run.return_value = MagicMock(returncode=0, stdout="body content", stderr="")
+        res = fetch_pr_body(pr_number=87, repo="cesarchavezcal/pinata-website")
+        self.assertEqual(res, "body content")
+        cmd = mock_run.call_args[0][0]
+        self.assertEqual(cmd, ["gh", "pr", "view", "87", "--repo", "cesarchavezcal/pinata-website", "--json", "body", "--jq", ".body"])
+
+    @patch("subprocess.run")
+    def test_fetch_issue_body_with_repo(self, mock_run):
+        from scripts.review_pr import fetch_issue_body
+        mock_run.return_value = MagicMock(returncode=0, stdout="issue body", stderr="")
+        res = fetch_issue_body(issue_number=85, repo="cesarchavezcal/pinata-website")
+        self.assertEqual(res, "issue body")
+        cmd = mock_run.call_args[0][0]
+        self.assertEqual(cmd, ["gh", "issue", "view", "85", "--repo", "cesarchavezcal/pinata-website", "--json", "body", "--jq", ".body"])
+
+    @patch("scripts.review_pr.fetch_pr_body")
+    @patch("subprocess.run")
+    def test_record_pr_review_in_body_with_repo(self, mock_run, mock_fetch):
+        mock_fetch.return_value = "## Goal\nTest\n"
+        mock_run.return_value = MagicMock(returncode=0, stdout="", stderr="")
+
+        res = record_pr_review_in_body(
+            pr_number=87,
+            verdict="APPROVE",
+            body="## Reviewer Agent Lint Gate: Approved (Round 1/3)\n\nPass",
+            repo="cesarchavezcal/pinata-website",
+            dry_run=False,
+        )
+        self.assertTrue(res["recorded"])
+        cmd = mock_run.call_args[0][0]
+        self.assertIn("--repo", cmd)
+        self.assertIn("cesarchavezcal/pinata-website", cmd)
+
 
 if __name__ == "__main__":
     unittest.main()
