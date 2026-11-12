@@ -174,3 +174,20 @@ Before running any phase or modifying any repository file, the orchestrator MUST
     - Execute deployment steps ONLY AFTER the PR has cleanly merged to `main` with green CI.
   - If the issue does NOT carry the `deploy` label:
     - **No deploy**. Complete the ticket without deploying.
+
+---
+
+## Final-Report Step Checklist
+
+The orchestrator's final report in the thread MUST include a step checklist showing the exact command run and the proof file produced for every step. Any step without a proof file or unable to run must be explicitly marked `NOT RUN: <reason>`:
+
+| Step | Command Run | Proof File / Status |
+| :--- | :--- | :--- |
+| **Step 0: Prerequisites** | `cat .agents/skills/poteto-mode/SKILL.md .agents/skills/verify-<app>/SKILL.md` | Verified present |
+| **Phase 1: Context Scout** | Context reconnaissance commands | `artifacts/<id>/context.md` |
+| **Phase 2: Planning & Grilling** | Plan specification generation | `artifacts/<id>/plan.md` |
+| **Phase 3: Build (`poteto-mode` + `tdd`)** | `python3 -m unittest ...` | `artifacts/<id>/test-evidence.txt` |
+| **Phase 4a: Verification** | `verify-<app>` runner | `artifacts/<id>/verify.md` (or NOT RUN) |
+| **Phase 4b: Adversarial Audit** | Read-only grok-4.7 T3 thread | `artifacts/<id>/audit.json` (or NOT RUN) |
+| **Phase 5: PR & Lint Gate** | `python3 scripts/review_pr.py` | PR #`<number>` |
+

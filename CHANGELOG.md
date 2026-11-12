@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Sync .github issue templates to pinata-website and standardize issues #30-#34 ([#139](https://github.com/cesarchavezcal/subzero-agent-factory/issues/139)).
 ### Added
+- Add verify-pinata skill and final-report step checklist ([#185](https://github.com/cesarchavezcal/subzero-agent-factory/issues/185)).
 - Add CI proof-file gate and separate grok-4.7 audit thread ([#184](https://github.com/cesarchavezcal/subzero-agent-factory/issues/184)).
 - Hard-require poteto/verify steps, proof-linked PRs, and one auditor rule ([#183](https://github.com/cesarchavezcal/subzero-agent-factory/issues/183)).
 - Create factory-doctor skill and orchestrator routing ([#172](https://github.com/cesarchavezcal/subzero-agent-factory/issues/172)).
