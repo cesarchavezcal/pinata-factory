@@ -42,7 +42,7 @@ def load_models_config(root: Optional[Path] = None) -> Dict[str, str]:
             pass
     return {
         "builder": "gemini-4-hydrogen-high",
-        "auditor": "grok-4.7",
+        "auditor": "gemini-3.8-flash-high",
         "planner": "gemini-4-hydrogen-high",
         "epic_planner": "gemini-4-hydrogen-high",
         "subagents": "cursor-small",
@@ -68,7 +68,7 @@ def record_run_outcome(
     wi = work_item or {}
 
     builder_model = builder or wi.get("builderModel") or models.get("builder", "gemini-4-hydrogen-high")
-    auditor_model = auditor or wi.get("auditorModel") or models.get("auditor", "grok-4.7")
+    auditor_model = auditor or wi.get("auditorModel") or models.get("auditor", "gemini-3.8-flash-high")
 
     now_iso = datetime.now(timezone.utc).isoformat()
     kickoff = wi.get("startedAt") or wi.get("createdAt") or now_iso

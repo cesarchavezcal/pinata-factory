@@ -109,15 +109,15 @@ class TestValidatePrProof(unittest.TestCase):
         ci_content = ci_path.read_text(encoding="utf-8")
         self.assertIn("validate_pr_proof.py", ci_content)
 
-    def test_orchestrate_and_implement_ticket_skills_specify_separate_grok_thread(self):
+    def test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread(self):
         impl_skill = (self.repo_root / ".agents" / "skills" / "implement-ticket" / "SKILL.md").read_text(encoding="utf-8")
         orch_skill = (self.repo_root / ".agents" / "skills" / "orchestrate" / "SKILL.md").read_text(encoding="utf-8")
 
         for content in [impl_skill, orch_skill]:
             self.assertIn("interrogator-grok", content)
             self.assertRegex(content, r"(?i)separate.*(t3 thread|read-only)")
-            self.assertRegex(content, r"(?i)grok-4\.7")
-            self.assertRegex(content, r"(?i)gemini.*cannot.*audit")
+            self.assertRegex(content, r"(?i)gemini-3\.8-flash-high")
+            self.assertRegex(content, r"(?i)auditor.*!=.*builder")
 
 
 if __name__ == "__main__":

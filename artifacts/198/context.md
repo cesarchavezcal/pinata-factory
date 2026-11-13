@@ -8,7 +8,7 @@
   - `planner`: `gemini-4-hydrogen-high` (thinking level high)
   - `epic_planner`: `gemini-4-hydrogen-high` (thinking level high)
   - `scorer`: `gemini-4-hydrogen-low` (thinking level low)
-  - `auditor`: stays `grok-4.7` (invariant: `auditor != builder`)
+  - `auditor`: updated to `gemini-3.8-flash-high` per César's updated scope (invariant: `auditor != builder`; no Grok models)
   - `subagents`: stays `cursor-small` (untouched)
 - **Key Constraints**:
   - Zero paid API keys

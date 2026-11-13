@@ -103,12 +103,12 @@ Before running any phase or modifying any repository file, the orchestrator MUST
    - When present in target repo, run the application verification suite (`verify-<app>`).
    - Verify all unit, integration, and runtime checks pass cleanly (`exitCode === 0`).
    - **Required Proof File**: Save runtime verification evidence (including screenshots or Playwright traces) to `artifacts/<id>/verify.md` (or record `NOT RUN: no verify-<app> skill in target repo`).
-2. **Adversarial Audit (`interrogate` skill with grok-4.7)**:
-   - Model: Read `auditor` from [`models.yml`](../../../models.yml) (configured `grok-4.7`).
-   - Invariant: A Gemini builder thread cannot be treated as its own auditor (`auditor != builder`).
-   - Launch Mechanism: `$orchestrate` Phase 4b launches the audit as a separate read-only T3 thread with `grok-4.7` using [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md), running the pstack `interrogate` skill after poteto-mode builds (`python3 scripts/run_audit.py --issue <id>`), configuring `interrogate reviewers: grok-4.7`.
+2. **Adversarial Audit (`interrogate` skill with Configured Auditor)**:
+   - Model: Read `auditor` from [`models.yml`](../../../models.yml) (configured `gemini-3.8-flash-high`).
+   - Invariant: A builder thread cannot be treated as its own auditor (`auditor != builder`).
+   - Launch Mechanism: `$orchestrate` Phase 4b launches the audit as a separate read-only T3 thread with the configured `auditor` model using [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md), running the pstack `interrogate` skill after poteto-mode builds (`python3 scripts/run_audit.py --issue <id>`), configuring `interrogate reviewers: gemini-3.8-flash-high`.
    - Adversarial review: reviewer agents try to break the PR diff. A finding counts only when proven by a real run (command + output). Reports and never fixes.
-   - **Required Proof File**: Findings are saved to `artifacts/<id>/audit.json` (command + output per verified finding, or "no verified findings"). The merge verdict counts the audit as RUN only when this artifact exists.
+   - **Required Proof File**: Findings and verdict (`PASS`) are saved to `artifacts/<id>/audit.json` (command + output per verified finding, or "no verified findings"). The merge verdict counts the audit as RUN only when this artifact exists. CI fails the PR if `audit.json` lists the same model as the builder or if a builder thread self-audits.
    - **NOT RUN Guard**: If reviewer agents cannot start (e.g. T3 thread cannot spawn sub-agents or model is unavailable), the audit is marked `NOT RUN: <exact reason>`, never faked.
 3. **Rework Rule**:
    - If verification fails or audit returns findings:

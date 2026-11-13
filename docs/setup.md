@@ -84,7 +84,7 @@ Run the interactive model setup script (also executed during `./scripts/init.sh`
 - **Re-running**: To change models at any time, simply **re-run `./scripts/setup-models.sh`**.
 - **CLI Flags**: For automation or scripts, flags are supported:
   ```bash
-  ./scripts/setup-models.sh --builder gemini-4-hydrogen-high --auditor grok-4.7
+  ./scripts/setup-models.sh --builder gemini-4-hydrogen-high --auditor gemini-3.8-flash-high
   ./scripts/setup-models.sh --defaults
   ```
 

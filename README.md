@@ -113,7 +113,7 @@ The setup script and CI checks only permit models declared in [`models.allowed.y
 - `grok-4.7`
 - `cursor-small`
 
-Committed defaults: `builder: gemini-4-hydrogen-high`, `auditor: grok-4.7`, `subagents: cursor-small`, `scorer: gemini-4-hydrogen-low`, and `planner`, `epic_planner` defaulting to `gemini-4-hydrogen-high`.
+Committed defaults: `builder: gemini-4-hydrogen-high`, `auditor: gemini-3.8-flash-high`, `subagents: cursor-small`, `scorer: gemini-4-hydrogen-low`, and `planner`, `epic_planner` defaulting to `gemini-4-hydrogen-high`.
 
 ### Strict Invariants
 - **Auditor Must Differ from Builder**: The script refuses identical models, and CI check fails on it.

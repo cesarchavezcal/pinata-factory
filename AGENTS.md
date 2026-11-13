@@ -153,7 +153,7 @@ The factory enforces a curated allowed list in [`models.allowed.yml`](models.all
 - `grok-4.7`
 - `cursor-small`
 
-Default committed configuration: `builder: gemini-4-hydrogen-high`, `auditor: grok-4.7`, `subagents: cursor-small`, `scorer: gemini-4-hydrogen-low`, with `planner` and `epic_planner` defaulting to `gemini-4-hydrogen-high`.
+Default committed configuration: `builder: gemini-4-hydrogen-high`, `auditor: gemini-3.8-flash-high`, `subagents: cursor-small`, `scorer: gemini-4-hydrogen-low`, with `planner` and `epic_planner` defaulting to `gemini-4-hydrogen-high`.
 
 ### Strict Invariants & Rules
 - **Auditor Must Differ from Builder**: The setup script refuses any configuration where `auditor == builder`, and CI fails on it.
@@ -188,7 +188,7 @@ Execution follows the official pstack [`poteto-mode`](.agents/skills/poteto-mode
    - Before merging, every PR must pass:
      - **Green CI check (`ci`)** on the current head rebased onto `main`.
      - **Phase 4a Runtime Verification**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy). When present, run `verify-<app>` with `exitCode === 0` using the configured `builder` model.
-     - **Phase 4b Independent Interrogation** using the configured `auditor` model from `models.yml` (e.g., `grok-4.7`, `reasoningEffort: high`, [`.cursor/agents/interrogator-grok.md`](.cursor/agents/interrogator-grok.md)) auditing the diff, spec, and verification evidence (`verdict: PASS`).
+     - **Phase 4b Independent Interrogation** using the configured `auditor` model from `models.yml` (e.g., `gemini-3.8-flash-high`, `reasoningEffort: high`, [`.cursor/agents/interrogator-grok.md`](.cursor/agents/interrogator-grok.md)) auditing the diff, spec, and verification evidence (`verdict: PASS`).
 3. **Rework Escalation (Up to 2 Attempts)**:
    - If Phase 4a or Phase 4b fails, increment `retryCount` and escalate the rework pass using the configured `planner` or `builder` model (ensuring it differs from the `auditor`, `maxRetries: 2`).
    - If the ticket still fails after 2 rework attempts, set `status: "blocked"`, `waitingOn: "blocked"`, and stop for human intervention.
@@ -287,7 +287,7 @@ Used during `verify-app` to capture concrete runtime proof before PR opening:
 - **`animation-performance`**: Ensure 60fps frame budgets, GPU compositing (`transform`, `opacity`), and zero main-thread jank.
 
 ### Phase 4b: Independent Audit & Interrogation (Audit)
-Used by the independent auditor (`grok-4.7`) to enforce restraint and prevent visual churn:
+Used by the independent auditor (`gemini-3.8-flash-high`) to enforce restraint and prevent visual churn:
 - **`restraint`**: Identify visual clutter, decorative noise, and unnecessary elements that add friction.
 - **`review-animations`**: Critique motion timing, spring overshoots, and awkward transitions against Emil Kowalski's standards.
 - **`remove-animations`**: Strip unnecessary animations that slow user interaction down.

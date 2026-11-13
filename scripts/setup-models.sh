@@ -52,7 +52,7 @@ is_allowed() {
 
 # Template defaults per Decision 9
 TEMPLATE_DEFAULT_BUILDER="gemini-4-hydrogen-high"
-TEMPLATE_DEFAULT_AUDITOR="grok-4.7"
+TEMPLATE_DEFAULT_AUDITOR="gemini-3.8-flash-high"
 TEMPLATE_DEFAULT_SUBAGENTS="cursor-small"
 TEMPLATE_DEFAULT_SCORER="gemini-4-hydrogen-low"
 
@@ -122,7 +122,7 @@ while [ $# -gt 0 ]; do
       echo "Usage: ./scripts/setup-models.sh [options]"
       echo ""
       echo "Options:"
-      echo "  --defaults                   Apply template defaults (builder: gemini-4-hydrogen-high, auditor: grok-4.7, subagents: cursor-small, scorer: gemini-4-hydrogen-low)"
+      echo "  --defaults                   Apply template defaults (builder: gemini-4-hydrogen-high, auditor: gemini-3.8-flash-high, subagents: cursor-small, scorer: gemini-4-hydrogen-low)"
       echo "  --builder <model>            Builder model"
       echo "  --auditor <model>            Auditor model (must differ from builder)"
       echo "  --planner <model>            Planner model (defaults to builder)"

@@ -59,10 +59,9 @@
       "role": "implementation"
     },
     "builderComplex": {
-      "pool": "GROK_WORK",
-      "providerInstanceId": "grok",
-      "model": "grok-4.7-build-fast",
-      "options": { "reasoningEffort": "medium" },
+      "pool": "AGY_FAST",
+      "providerInstanceId": "antigravity",
+      "model": "gemini-4-hydrogen-high",
       "scope": ["backend", "db", "database", "sql", "concurrency", "security", "algorithm", "state-machine", "architecture"],
       "role": "implementation"
     },
@@ -80,10 +79,9 @@
       "role": "runtime-verify"
     },
     "interrogator": {
-      "pool": "GROK_AUDIT",
-      "providerInstanceId": "grok",
-      "model": "grok-4.7",
-      "options": { "reasoningEffort": "high" },
+      "pool": "AGY_FAST",
+      "providerInstanceId": "antigravity",
+      "model": "gemini-3.8-flash-high",
       "role": "adversarial-audit"
     }
   },

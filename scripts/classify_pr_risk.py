@@ -647,7 +647,7 @@ def main() -> int:
     parser.add_argument('--ci-passed', action='store_true', default=False, help='Indicate that CI checks are green')
     parser.add_argument('--ci-failed', action='store_true', default=False, help='Indicate that CI checks failed')
     parser.add_argument('--audit-passed', action='store_true', default=False, help='Indicate that independent audit passed')
-    parser.add_argument('--auditor-model', type=str, default=None, help='Model used for independent audit (e.g. grok-4.7)')
+    parser.add_argument('--auditor-model', type=str, default=None, help='Model used for independent audit (e.g. gemini-3.8-flash-high)')
     parser.add_argument('--builder-model', type=str, default=None, help='Model used by builder (from models.yml)')
     parser.add_argument('--reviewer-approved', action='store_true', default=False, help='Indicate reviewer agent approved')
     parser.add_argument('--reviewer-model', type=str, default=None, help='Model used by reviewer agent')

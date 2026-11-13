@@ -49,7 +49,7 @@ $run-epic <#N | plain text request>
   │      ├─ Label issue: 'in-progress'
   │      ├─ Execute implement-ticket (or fix-bug for bug tickets)
   │      ├─ TDD & runtime app verification (verify-app)
-  │      ├─ Independent adversarial audit (grok-4.7)
+  │      ├─ Independent adversarial audit (gemini-3.8-flash-high)
   │      └─ Open PR (Closes #<SUB_ISSUE>)
   ├─ 4. Reviewer Agent Gate (review-pr):
   │      ├─ Execute review_pr.py --pr <PR> --issue <SUB_ISSUE>
@@ -266,7 +266,7 @@ for SUB_NUM in "${SUB_ISSUES[@]}"; do
 
   # Step 5: Verification & Audit Gates
   # A. Runtime verification: verify-app must pass (exitCode 0)
-  # B. Independent adversarial audit (grok-4.7): verdict MUST be PASS
+  # B. Independent adversarial audit (gemini-3.8-flash-high): verdict MUST be PASS
   # Rework rule: up to 2 rework attempts if audit or verification fails
 
   # Step 6: PR creation and T3 PR scoring

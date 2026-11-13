@@ -1,7 +1,7 @@
 # Implementation Plan: Issue #198
 
 ## 1. Goal
-Switch factory Gemini roles from `gemini-3.8-flash` to `gemini-4-hydrogen` (`gemini-4-hydrogen-high` for builder/planners, `gemini-4-hydrogen-low` for scorer), while keeping `auditor` as `grok-4.7` and `subagents` as `cursor-small`.
+Switch factory Gemini roles from `gemini-3.8-flash` to `gemini-4-hydrogen` (`gemini-4-hydrogen-high` for builder/planners, `gemini-4-hydrogen-low` for scorer), while setting `auditor` to `gemini-3.8-flash-high` per César's updated scope (no Grok models) and keeping `subagents` as `cursor-small`.
 
 ## 2. Technical Strategy
 1. **Model Whitelist (`models.allowed.yml`)**:
@@ -15,7 +15,7 @@ Switch factory Gemini roles from `gemini-3.8-flash` to `gemini-4-hydrogen` (`gem
    - Update `planner: gemini-4-hydrogen-high`
    - Update `epic_planner: gemini-4-hydrogen-high`
    - Update `scorer: gemini-4-hydrogen-low`
-   - Maintain `auditor: grok-4.7` and `subagents: cursor-small`.
+   - Update `auditor: gemini-3.8-flash-high` (maintains invariant `auditor != builder`) and maintain `subagents: cursor-small`.
 4. **Automation Scripts (`scripts/`)**:
    - `scripts/score_pr.py`: update default scorer to `gemini-4-hydrogen-low`.
    - `scripts/evaluate_run.py`: update default role dictionary and builder fallback to `gemini-4-hydrogen-high` / `low`.

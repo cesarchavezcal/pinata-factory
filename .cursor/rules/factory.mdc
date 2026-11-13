@@ -16,8 +16,8 @@ This repository follows the **Subzero Agent Factory** autonomous workflow. Read 
 - **Routing Matrix & Precedence**:
   - **`epic` + `agent`** -> **`plan-epic`**: Planning-only thread that decomposes an epic into vertical sub-issues (`Part of #N`). Every created sub-issue MUST get the `agent` label; exactly one final sub-issue gets the `deploy` label. Verify all sub-issues have `agent` before ending. Epics stay planning-only (no build).
     - *Precedence*: `epic` takes priority over all other labels. If an issue carries `epic` + `bug` + `agent`, it routes to `plan-epic`.
-  - **`bug` + `agent`** -> **`fix-bug`**: Starts with short plan in thread. Read issue/error/logs -> reproduce first (if cannot reproduce or open questions, stop and ask in thread final message; if no questions, write "No questions, starting build" and build immediately in same run) -> write failing test -> fix root cause (`ce-debug`, `tdd`, `principle-fix-root-causes`) -> verify all tests + run app once -> Grok audit -> PR `Closes #N` -> squash merge on green.
-  - **`agent` alone (or with `feature`)** -> **`implement-ticket`**: Starts with short plan in thread. If questions, stop and ask in thread final message; if no questions, write "No questions, starting build" and continue to build in same run -> plan (`grill-with-docs` + `wayfinder`) -> build (`poteto-mode` reproduce, test, fix, verify) -> Grok audit -> rework rule -> PR `Closes #N` -> squash merge on green CI.
+  - **`bug` + `agent`** -> **`fix-bug`**: Starts with short plan in thread. Read issue/error/logs -> reproduce first (if cannot reproduce or open questions, stop and ask in thread final message; if no questions, write "No questions, starting build" and build immediately in same run) -> write failing test -> fix root cause (`ce-debug`, `tdd`, `principle-fix-root-causes`) -> verify all tests + run app once -> independent audit -> PR `Closes #N` -> squash merge on green.
+  - **`agent` alone (or with `feature`)** -> **`implement-ticket`**: Starts with short plan in thread. If questions, stop and ask in thread final message; if no questions, write "No questions, starting build" and continue to build in same run -> plan (`grill-with-docs` + `wayfinder`) -> build (`poteto-mode` reproduce, test, fix, verify) -> independent audit -> rework rule -> PR `Closes #N` -> squash merge on green CI.
 - **Manual Labeling Order (`epic` before `agent`)**:
   - When manually adding labels to an existing issue in GitHub or Linear, **always add `epic` before `agent`** so `epic` is already present on the issue payload when `agent` triggers `.github/workflows/notify-grok.yml`.
 - **Deploy Rule**:
@@ -33,7 +33,7 @@ This repository follows the **Subzero Agent Factory** autonomous workflow. Read 
   - If there is ANY open question, ask it in the thread and stop without editing files. Wait for the human answer, then build.
   - If there are NO questions, write `"No questions, starting build"` and continue to the build in the same run (no waiting for a separate build message).
   - Epics (`epic` label) stay planning-only: create the `agent` sub-issues, no build.
-  - Keep all existing gates: PR with `Closes #N`, Grok audit, squash-merge only when `ci` is green AND the audit passes, deploy only for the `deploy` sub-issue.
+  - Keep all existing gates: PR with `Closes #N`, independent audit, squash-merge only when `ci` is green AND the audit passes, deploy only for the `deploy` sub-issue.
 - **GitHub Account Rule (`cesarchavezcal`)**:
   - Every commit, push, and PR must use the `cesarchavezcal` account.
   - Check `gh auth status` first before any push or `gh` command. If the active account is not `cesarchavezcal`, remember the active account, switch using `gh auth switch --user cesarchavezcal`, and switch back to the earlier account when done.
@@ -53,7 +53,7 @@ This repository follows the **Subzero Agent Factory** autonomous workflow. Read 
 - **Proof & Merge Gate**:
   1. Green CI check (`ci`).
   2. Independent runtime verification via `.agents/skills/verify-app` (or `verify-<app>`) with `exitCode === 0` using the configured `builder` model.
-  3. Independent cross-model adversarial interrogation using the configured `auditor` model from `models.yml` (e.g. `grok-4.7`, `reasoningEffort: "high"`) returning `PASS`.
+  3. Independent cross-model adversarial interrogation using the configured `auditor` model from `models.yml` (e.g. `gemini-3.8-flash-high`, `reasoningEffort: "high"`) returning `PASS`.
 - **Squash Merge (Never Delete Branches)**:
   - Merge using `gh pr merge <PR_NUMBER> --squash`.
   - **Strict Rule**: NEVER pass `--delete-branch`. Never delete branches.

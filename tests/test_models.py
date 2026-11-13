@@ -48,7 +48,7 @@ class TestModelsConfig(unittest.TestCase):
         for role in REQUIRED_ROLES:
             self.assertIn(role, data)
         self.assertEqual(data["builder"], "gemini-4-hydrogen-high")
-        self.assertEqual(data["auditor"], "grok-4.7")
+        self.assertEqual(data["auditor"], "gemini-3.8-flash-high")
         self.assertEqual(data["planner"], "gemini-4-hydrogen-high")
         self.assertEqual(data["epic_planner"], "gemini-4-hydrogen-high")
         self.assertEqual(data["subagents"], "cursor-small")
@@ -144,7 +144,7 @@ class TestModelsConfig(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"setup-models.sh --defaults failed: {res.stderr}")
         data = validate_models(MODELS_FILE, ALLOWED_FILE)
         self.assertEqual(data["builder"], "gemini-4-hydrogen-high")
-        self.assertEqual(data["auditor"], "grok-4.7")
+        self.assertEqual(data["auditor"], "gemini-3.8-flash-high")
         self.assertEqual(data["subagents"], "cursor-small")
         self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
 

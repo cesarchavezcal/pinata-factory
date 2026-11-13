@@ -12,7 +12,7 @@ OK
 Key Model Suites Verified:
 - tests.test_models (8 tests): PASS
   - Allowed models file check (gemini-4-hydrogen-low/medium/high, grok-4.7, cursor-small): PASS
-  - Default models.yml validation (builder: gemini-4-hydrogen-high, auditor: grok-4.7, scorer: gemini-4-hydrogen-low): PASS
+  - Default models.yml validation (builder: gemini-4-hydrogen-high, auditor: gemini-3.8-flash-high, scorer: gemini-4-hydrogen-low): PASS
   - Auditor != builder enforcement: PASS
   - setup-models.sh CLI and interactive flags: PASS
 - tests.test_score_pr (10 tests): PASS
