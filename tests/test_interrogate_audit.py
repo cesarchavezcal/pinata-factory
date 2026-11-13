@@ -105,6 +105,8 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             repo_root=self.repo_dir,
             models_path=self.models_path,
             artifacts_dir=self.artifacts_dir,
+            can_spawn_agents=True,
+            model_available=True,
             reviewers_evidence=None,
         )
         self.assertEqual(result["status"], "NOT RUN")
@@ -467,7 +469,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
                 m.stdout = "{}"
             return m
 
-        with patch("scripts.run_audit.find_t3_binary", return_value="/mock/t3"), \
+        with patch.object(run_audit, "find_t3_binary", return_value="/mock/t3"), \
              patch("subprocess.run", side_effect=fake_run):
             rev, err = run_audit.launch_t3_reviewer_thread("grok-4.7", 195)
             self.assertIsNone(err)
