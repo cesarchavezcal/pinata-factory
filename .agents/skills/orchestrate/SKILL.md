@@ -72,9 +72,8 @@ Use when building a single discrete feature or task.
 - **Rules**:
   - **STEP 0 Hard Gate**: Reads `poteto-mode` and `verify-<app>` first; stops and asks if `verify-<app>` is missing.
   - **Plan-Then-Build Protocol**: Thread plan first. If questions, stops and asks. If no questions, writes `"No questions, starting build"` and proceeds immediately.
-  - Follows `poteto-mode` `autopilot-full` with TDD.
   - Autonomous Reviewer Agent gate (`scripts/review_pr.py`) + 3-tier risk policy (`scripts/classify_pr_risk.py`).
-  - **Separate Audit Thread Invariant**: A Gemini builder thread cannot be treated as its own auditor (`auditor != builder`). `$orchestrate` launches the audit as a separate read-only T3 thread with `grok-4.7` using the prompt from [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md).
+  - **Independent Adversarial Audit Gate (Phase 4b)**: A Gemini builder thread cannot be treated as its own auditor (`auditor != builder`). `$orchestrate` launches the audit as a separate read-only T3 thread with `grok-4.7` using [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md), running the pstack `interrogate` skill after poteto-mode builds (`python3 scripts/run_audit.py --issue <id>`), configuring `interrogate reviewers: grok-4.7` (auditor model from `models.yml`). Reviewer agents try to break the PR diff; findings count only when proven by a real run (command + output). Reports and never fixes. Findings are saved as a proof artifact (`artifacts/<id>/audit.json`), and the merge verdict counts the audit as RUN only when that artifact exists. If reviewer agents cannot start (e.g. T3 thread cannot spawn sub-agents or model unavailable), the audit is marked `NOT RUN: <exact reason>`, never faked.
   - **Required Proof Files**: Every phase ends with a required proof file path:
     - Context scout: `artifacts/<id>/context.md`
     - Plan specification: `artifacts/<id>/plan.md`
@@ -141,7 +140,7 @@ The `$orchestrate` final report in the thread MUST include a step checklist show
 | **Phase 2: Planning & Grilling** | Plan specification generation | `artifacts/<id>/plan.md` |
 | **Phase 3: Build (`poteto-mode` + `tdd`)** | `python3 -m unittest ...` | `artifacts/<id>/test-evidence.txt` |
 | **Phase 4a: Verification** | Look for `.agents/skills/verify-<app>/SKILL.md` in target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy) | `artifacts/<id>/verify.md` (or NOT RUN: no verify-<app> skill in target repo) |
-| **Phase 4b: Adversarial Audit** | Read-only grok-4.7 T3 thread | `artifacts/<id>/audit.json` (or NOT RUN) |
+| **Phase 4b: Adversarial Audit** | Run pstack `interrogate` skill (`interrogate reviewers: grok-4.7`) via `python3 scripts/run_audit.py --issue <id>` (or mark `NOT RUN: <exact reason>`) | `artifacts/<id>/audit.json` (findings with command + output, or "no verified findings") |
 | **Phase 5: PR & Lint Gate** | `python3 scripts/review_pr.py` | PR #`<number>` |
 
 ---

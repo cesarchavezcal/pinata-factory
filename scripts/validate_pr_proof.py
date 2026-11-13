@@ -162,6 +162,13 @@ def validate_pr_proof(
         if verdict != "PASS":
             raise ProofValidationError(f"audit.json verdict in {af} is '{verdict}'; PASS required.")
 
+        # Check: findings must be consistent with verdict
+        findings = audit_json.get("findings")
+        if isinstance(findings, list) and len(findings) > 0 and verdict == "PASS":
+            raise ProofValidationError(
+                f"audit.json in {af} claims PASS but contains {len(findings)} verified finding(s)."
+            )
+
     return {
         "valid": True,
         "referenced_proof_files": referenced_paths,

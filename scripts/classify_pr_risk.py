@@ -349,6 +349,7 @@ def compute_merge_verdict(
     checks_run: Optional[List[str]] = None,
     checks_not_run: Optional[List[str]] = None,
     merge_order: Optional[str] = None,
+    audit_proof_artifact: Optional[str | Path] = None,
 ) -> Dict[str, Any]:
     """Compute explicit Merge verdict from risk classification, CI status, and audit proof.
 
@@ -371,6 +372,39 @@ def compute_merge_verdict(
     checks_run_list = list(checks_run) if checks_run else []
     checks_not_run_list = list(checks_not_run) if checks_not_run else []
     order_str = merge_order.strip() if merge_order else "None (direct on main)"
+
+    # Audit proof artifact check (#195):
+    # Audit counts as RUN only when the proof artifact physically exists.
+    if audit_proof_artifact is not None:
+        art_path = Path(audit_proof_artifact)
+        if not art_path.is_file():
+            audit_passed = False
+            missing_msg = f"audit: NOT RUN (missing audit proof artifact {audit_proof_artifact})"
+            if not any("missing audit proof" in c.lower() for c in checks_not_run_list):
+                checks_not_run_list.append(missing_msg)
+        else:
+            try:
+                content = json.loads(art_path.read_text(encoding="utf-8"))
+                art_verdict = str(content.get("verdict", "")).strip().upper()
+                art_model = str(content.get("model") or content.get("auditor", "")).strip()
+                if art_model and not auditor_model:
+                    auditor_model = art_model
+                if art_verdict != "PASS":
+                    audit_passed = False
+                    fail_msg = f"audit: FAIL ({art_verdict} in {audit_proof_artifact})"
+                    if not any("audit: fail" in c.lower() for c in checks_not_run_list):
+                        checks_not_run_list.append(fail_msg)
+                else:
+                    audit_passed = True
+                    run_msg = f"audit: PASS ({auditor_model or art_model} - {audit_proof_artifact})"
+                    if not any("audit: pass" in c.lower() for c in checks_run_list):
+                        checks_run_list.append(run_msg)
+            except Exception:
+                text_content = art_path.read_text(encoding="utf-8")
+                if "no verified findings" in text_content or "verdict: pass" in text_content.lower():
+                    audit_passed = True
+                else:
+                    audit_passed = False
 
     # Invariant 1: Builder cannot audit itself
     if auditor_model and builder_model and auditor_model.strip().lower() == builder_model.strip().lower():
@@ -561,6 +595,7 @@ def main() -> int:
     parser.add_argument('--check-run', action='append', default=[], help='Check executed with proof (can be repeated)')
     parser.add_argument('--check-not-run', action='append', default=[], help='Check NOT RUN with reason (can be repeated)')
     parser.add_argument('--merge-order', type=str, default=None, help='Merge order for stacked PRs')
+    parser.add_argument('--audit-proof-file', '--audit-proof-artifact', dest='audit_proof_artifact', type=str, default=None, help='Path to audit proof artifact (artifacts/<id>/audit.json)')
 
     args = parser.parse_args()
 
@@ -589,6 +624,7 @@ def main() -> int:
             checks_run=args.check_run,
             checks_not_run=args.check_not_run,
             merge_order=args.merge_order,
+            audit_proof_artifact=args.audit_proof_artifact,
         )
         print(format_merge_verdict_block(verdict_res))
         return 0

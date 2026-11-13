@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Added
+- Run pstack interrogate skill as independent Phase 4b adversarial audit ([#195](https://github.com/cesarchavezcal/subzero-agent-factory/issues/195)).
 - Auto-sync and auto-close parent epics upon sub-issue PR merge when all checklist sub-issues are closed ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Changed

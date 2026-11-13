@@ -1,0 +1,38 @@
+$ python3 -m unittest -v tests/test_interrogate_audit.py tests/test_merge_verdict.py tests/test_validate_pr_proof.py
+test_cli_classify_pr_risk_with_audit_proof_file (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_cli_classify_pr_risk_with_audit_proof_file) ... ok
+test_cli_run_audit_not_run_path (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_cli_run_audit_not_run_path) ... ok
+test_merge_verdict_counts_audit_as_run_only_when_artifact_exists (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_merge_verdict_counts_audit_as_run_only_when_artifact_exists) ... ok
+test_model_resolution_enforces_auditor_differs_from_builder (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_model_resolution_enforces_auditor_differs_from_builder) ... ok
+test_model_resolution_fails_if_auditor_equals_builder (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_model_resolution_fails_if_auditor_equals_builder) ... ok
+test_not_run_when_auditor_model_unavailable (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_not_run_when_auditor_model_unavailable) ... ok
+test_not_run_when_reviewer_agents_cannot_start (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_not_run_when_reviewer_agents_cannot_start) ... ok
+test_run_path_produces_proof_artifact_with_no_findings (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_run_path_produces_proof_artifact_with_no_findings) ... ok
+test_run_path_produces_proof_artifact_with_verified_findings (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_run_path_produces_proof_artifact_with_verified_findings) ... ok
+test_auto_merge_for_low_risk_green_ci_independent_audit (tests.test_merge_verdict.TestMergeVerdictComputation.test_auto_merge_for_low_risk_green_ci_independent_audit) ... ok
+test_builder_cannot_self_review_as_reviewer (tests.test_merge_verdict.TestMergeVerdictComputation.test_builder_cannot_self_review_as_reviewer) ... ok
+test_builder_forbidden_from_marking_own_work_as_reviewed (tests.test_merge_verdict.TestMergeVerdictComputation.test_builder_forbidden_from_marking_own_work_as_reviewed) ... ok
+test_checks_run_vs_not_run_and_merge_order_formatting (tests.test_merge_verdict.TestMergeVerdictComputation.test_checks_run_vs_not_run_and_merge_order_formatting) ... ok
+test_cli_verdict_output (tests.test_merge_verdict.TestMergeVerdictComputation.test_cli_verdict_output) ... ok
+test_do_not_merge_when_ci_fails (tests.test_merge_verdict.TestMergeVerdictComputation.test_do_not_merge_when_ci_fails) ... ok
+test_do_not_merge_when_missing_checks (tests.test_merge_verdict.TestMergeVerdictComputation.test_do_not_merge_when_missing_checks) ... ok
+test_poteto_mode_tests_are_not_a_review (tests.test_merge_verdict.TestMergeVerdictComputation.test_poteto_mode_tests_are_not_a_review) ... ok
+test_wait_for_cesar_for_high_risk_tier (tests.test_merge_verdict.TestMergeVerdictComputation.test_wait_for_cesar_for_high_risk_tier) ... ok
+test_wait_for_cesar_for_normal_risk_tier (tests.test_merge_verdict.TestMergeVerdictComputation.test_wait_for_cesar_for_normal_risk_tier) ... ok
+test_fix_bug_skill_requires_merge_verdict (tests.test_merge_verdict.TestSkillsAndPRTemplateEnforceMergeVerdict.test_fix_bug_skill_requires_merge_verdict) ... ok
+test_implement_ticket_skill_requires_merge_verdict (tests.test_merge_verdict.TestSkillsAndPRTemplateEnforceMergeVerdict.test_implement_ticket_skill_requires_merge_verdict) ... ok
+test_orchestrate_skill_requires_merge_verdict (tests.test_merge_verdict.TestSkillsAndPRTemplateEnforceMergeVerdict.test_orchestrate_skill_requires_merge_verdict) ... ok
+test_pr_skill_requires_merge_verdict (tests.test_merge_verdict.TestSkillsAndPRTemplateEnforceMergeVerdict.test_pr_skill_requires_merge_verdict) ... ok
+test_pr_template_requires_merge_verdict (tests.test_merge_verdict.TestSkillsAndPRTemplateEnforceMergeVerdict.test_pr_template_requires_merge_verdict) ... ok
+test_ci_workflow_has_proof_gate (tests.test_validate_pr_proof.TestValidatePrProof.test_ci_workflow_has_proof_gate) ... ok
+test_fails_when_audit_json_lists_same_model_as_builder (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_lists_same_model_as_builder) ... ok
+test_fails_when_gemini_audits_gemini (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_gemini_audits_gemini) ... ok
+test_fails_when_referenced_proof_file_is_missing (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_referenced_proof_file_is_missing) ... ok
+test_orchestrate_and_implement_ticket_skills_specify_separate_grok_thread (tests.test_validate_pr_proof.TestValidatePrProof.test_orchestrate_and_implement_ticket_skills_specify_separate_grok_thread) ... ok
+test_passes_when_audit_marked_not_run (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_audit_marked_not_run) ... ok
+test_passes_when_valid_proof_files_exist (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_valid_proof_files_exist) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.131s
+
+OK
+exitCode: 0
