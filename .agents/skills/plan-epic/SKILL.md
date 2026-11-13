@@ -93,6 +93,11 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
     Closes #<SUB_ISSUE_NUMBER>
     Closes #<EPIC_NUMBER>
     ```
+- **Epic Auto-Close Protocol**:
+  - Every sub-issue must specify `Part of #<EPIC_NUMBER>` in its body.
+  - When the PR for a sub-issue merges, the factory automatically ticks that sub-issue (`- [ ] #SUB` -> `- [x] #SUB`) in the parent epic's checklist via `scripts/evaluate_run.py`.
+  - When the PR for the last open sub-issue merges and every sub-issue in its checklist is closed, the factory automatically closes the epic as completed.
+  - **Invariant**: Never close an epic that still has an open sub-issue.
 
 ---
 

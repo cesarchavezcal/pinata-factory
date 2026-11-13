@@ -1,5 +1,8 @@
 import json
+import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -105,6 +108,90 @@ class TestEvaluateRun(unittest.TestCase):
         self.assertEqual(len(runs), 2)
         for r in runs:
             validate_run_record(r)
+
+    def test_evaluate_run_cli_help_without_pythonpath(self):
+        # Item 5: python3 scripts/evaluate_run.py --help must work without PYTHONPATH=.
+        repo_root = Path(__file__).resolve().parent.parent
+        clean_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        res = subprocess.run(
+            [sys.executable, "scripts/evaluate_run.py", "--help"],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            env=clean_env,
+        )
+        self.assertEqual(res.returncode, 0, f"evaluate_run.py --help failed with stderr:\n{res.stderr}")
+        self.assertIn("--pr-number", res.stdout)
+
+    def test_epic_auto_close_when_last_sub_issue_closes(self):
+        # Item 6: Epic auto-close when last sub-issue closes, and stays open while any sub-issue is open
+        from scripts.evaluate_run import sync_epic_for_sub_issue
+
+        # Setup mock state for an epic with two sub-issues (#101 and #102)
+        issues_db = {
+            100: {
+                "number": 100,
+                "title": "epic: Big Initiative",
+                "state": "OPEN",
+                "body": (
+                    "## Requirements\n"
+                    "- [ ] #101 First feature\n"
+                    "- [ ] #102 Second feature\n"
+                    "\n"
+                    "## Done when\n"
+                    "- [ ] #101 is done\n"
+                    "- [ ] #102 is done\n"
+                ),
+            },
+            101: {
+                "number": 101,
+                "title": "feat: First feature",
+                "state": "CLOSED",
+                "body": "Part of #100.\nImplement part 1.",
+            },
+            102: {
+                "number": 102,
+                "title": "feat: Second feature",
+                "state": "OPEN",
+                "body": "Part of #100.\nImplement part 2.",
+            },
+        }
+
+        # Mock runner implementing gh issue view, gh issue edit, gh issue close
+        def mock_runner(cmd):
+            if cmd[:3] == ["gh", "issue", "view"]:
+                num = int(cmd[3])
+                if num in issues_db:
+                    return json.dumps(issues_db[num])
+                raise RuntimeError(f"Issue {num} not found")
+            elif cmd[:3] == ["gh", "issue", "edit"]:
+                num = int(cmd[3])
+                body_idx = cmd.index("--body") + 1
+                issues_db[num]["body"] = cmd[body_idx]
+                return ""
+            elif cmd[:3] == ["gh", "issue", "close"]:
+                num = int(cmd[3])
+                issues_db[num]["state"] = "CLOSED"
+                return ""
+            raise RuntimeError(f"Unexpected command: {cmd}")
+
+        # 1. First sub-issue #101 closes. #102 is still OPEN.
+        res1 = sync_epic_for_sub_issue(101, runner=mock_runner)
+        self.assertEqual(res1["status"], "epic_kept_open")
+        self.assertEqual(res1["epic"], 100)
+        self.assertIn(102, res1["open_sub_issues"])
+        self.assertEqual(issues_db[100]["state"], "OPEN")
+        # Ensure #101 was ticked in epic checklist
+        self.assertIn("- [x] #101 First feature", issues_db[100]["body"])
+        self.assertIn("- [ ] #102 Second feature", issues_db[100]["body"])
+
+        # 2. Now #102 closes.
+        issues_db[102]["state"] = "CLOSED"
+        res2 = sync_epic_for_sub_issue(102, runner=mock_runner)
+        self.assertEqual(res2["status"], "epic_closed")
+        self.assertEqual(res2["epic"], 100)
+        self.assertEqual(issues_db[100]["state"], "CLOSED")
+        self.assertIn("- [x] #102 Second feature", issues_db[100]["body"])
 
 
 if __name__ == "__main__":
