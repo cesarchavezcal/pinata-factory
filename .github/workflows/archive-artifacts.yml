@@ -1,0 +1,45 @@
+name: Archive Merged Artifacts
+
+on:
+  pull_request:
+    types: [closed]
+    branches: ["main"]
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+jobs:
+  archive-artifacts:
+    name: archive-artifacts
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+
+      - name: Archive closed issue artifacts into artifacts/archive/<id>/
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          if [ -f scripts/archive_artifacts.py ]; then
+            python3 scripts/archive_artifacts.py --pr-body "$PR_BODY" --sweep-closed --repo "$REPO_SLUG"
+          fi
+
+      - name: Commit and push archived artifacts if changed
+        run: |
+          git status --porcelain artifacts/
+          if [ -n "$(git status --porcelain artifacts/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A artifacts/
+            git commit -m "chore(artifacts): archive closed issue artifacts after PR #${{ github.event.pull_request.number }}"
+            git pull --rebase origin "${{ github.base_ref }}"
+            git push origin "HEAD:${{ github.base_ref }}"
+          fi

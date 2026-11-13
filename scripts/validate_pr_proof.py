@@ -58,6 +58,8 @@ def extract_proof_file_paths(text: str) -> List[str]:
     md_links = re.findall(r"\[[^\]]*\]\(([^)]+)\)", text)
     for target in md_links:
         clean = target.strip().split("#")[0].split("?")[0]
+        if clean.endswith("/") or "<" in clean or ">" in clean:
+            continue
         if "artifacts/" in clean or clean.endswith((".md", ".json", ".txt", ".png")):
             paths.append(clean)
 
@@ -65,6 +67,8 @@ def extract_proof_file_paths(text: str) -> List[str]:
     raw_paths = re.findall(r"(?:^|[\s`])(artifacts/[a-zA-Z0-9_\-\./]+)(?:[\s`]|$) ", text + " ")
     for rp in raw_paths:
         clean = rp.strip()
+        if clean.endswith("/") or "<" in clean or ">" in clean:
+            continue
         if clean not in paths:
             paths.append(clean)
 
@@ -106,11 +110,26 @@ def validate_pr_proof(
     # Extract proof paths referenced in PR body
     referenced_paths = extract_proof_file_paths(body_text)
 
-    # Verify every referenced proof file exists on disk
+    def _resolve_proof_file(ref_str: str) -> Path:
+        cand = Path(ref_str)
+        if not cand.is_absolute():
+            cand = repo_root / ref_str
+        if cand.is_file():
+            return cand
+        norm = ref_str.strip().lstrip("./")
+        if norm.startswith("artifacts/") and not norm.startswith("artifacts/archive/"):
+            rel_after = norm[len("artifacts/"):]
+            arch_cand = artifacts_dir / "archive" / rel_after
+            if arch_cand.is_file():
+                return arch_cand
+            repo_arch_cand = repo_root / "artifacts" / "archive" / rel_after
+            if repo_arch_cand.is_file():
+                return repo_arch_cand
+        return cand
+
+    # Verify every referenced proof file exists on disk (or in artifacts/archive/<id>/)
     for ref in referenced_paths:
-        resolved = Path(ref)
-        if not resolved.is_absolute():
-            resolved = repo_root / ref
+        resolved = _resolve_proof_file(ref)
         if not resolved.is_file():
             raise ProofValidationError(f"Missing required proof file: {ref}")
 
@@ -119,7 +138,7 @@ def validate_pr_proof(
     if not audit_not_run:
         for ref in referenced_paths:
             if ref.endswith("audit.json") or "audit" in Path(ref).name.lower():
-                resolved = Path(ref) if Path(ref).is_absolute() else repo_root / ref
+                resolved = _resolve_proof_file(ref)
                 if resolved.is_file() and resolved not in audit_files:
                     audit_files.append(resolved)
 
@@ -131,14 +150,26 @@ def validate_pr_proof(
                 issue_id = issue_match.group(1)
             else:
                 for rp in referenced_paths:
-                    m = re.search(r"artifacts/(\d+)/", rp)
+                    m = re.search(r"artifacts/(?:archive/)?(\d+)/", rp)
                     if m:
                         issue_id = m.group(1)
                         break
 
-            search_dirs = [artifacts_dir / issue_id] if issue_id and (artifacts_dir / issue_id).is_dir() else [artifacts_dir]
+            if issue_id and (artifacts_dir / issue_id).is_dir():
+                search_dirs = [artifacts_dir / issue_id]
+            elif issue_id and (artifacts_dir / "archive" / issue_id).is_dir():
+                search_dirs = [artifacts_dir / "archive" / issue_id]
+            else:
+                search_dirs = [artifacts_dir]
+
+            archive_root = (artifacts_dir / "archive").resolve()
             for sdir in search_dirs:
+                sdir_resolved = sdir.resolve()
                 for p in sdir.rglob("*.json"):
+                    p_resolved = p.resolve()
+                    # Skip archived audits unless explicitly searching a single archived issue dir
+                    if sdir_resolved == artifacts_dir.resolve() and archive_root in p_resolved.parents:
+                        continue
                     if "audit" in p.name.lower() and p.is_file() and p not in audit_files:
                         audit_files.append(p)
 
@@ -291,11 +322,20 @@ def main() -> int:
     parser.add_argument("--pr", type=int, help="Target pull request number")
     parser.add_argument("--repo", "-R", type=str, default=None, help="Repository owner/repo")
     parser.add_argument("--pr-body", type=str, default=None, help="PR body content or path to body file")
+    parser.add_argument("--repo-root", type=str, default=None, help="Target repository/worktree root path")
     parser.add_argument("--models-file", type=str, default="models.yml", help="Path to models.yml")
     parser.add_argument("--artifacts-dir", type=str, default="artifacts", help="Path to artifacts directory")
     args = parser.parse_args()
 
-    repo_root = Path(__file__).resolve().parent.parent
+    hub_root = Path(__file__).resolve().parent.parent
+    if args.repo_root:
+        repo_root = Path(args.repo_root).resolve()
+    else:
+        try:
+            from scripts.factory_runner import resolve_target_repo_root
+            repo_root = resolve_target_repo_root()
+        except Exception:
+            repo_root = hub_root
 
     pr_body_content = ""
     if args.pr_body:
@@ -320,7 +360,8 @@ def main() -> int:
 
     models_path = Path(args.models_file)
     if not models_path.is_absolute():
-        models_path = repo_root / models_path
+        cand_models = repo_root / models_path
+        models_path = cand_models if cand_models.is_file() else (hub_root / models_path)
 
     artifacts_path = Path(args.artifacts_dir)
     if not artifacts_path.is_absolute():

@@ -51,6 +51,7 @@ Use when you want to analyze an initiative, synthesize a spec, and break it down
   - **Required Planning Artifacts**: As soon as `grill-with-docs` finishes and decisions are crystallized, `$orchestrate plan` MUST persist the reconnaissance brief and `to-spec` specification into `<target_repo_root>/artifacts/<id>/` (i.e. `artifacts/<id>/` inside the active target project's repository or worktree; never write client project artifacts into the Factory Hub root):
     - Context scout brief: `artifacts/<id>/context.md`
     - Synthesized plan specification (`to-spec` output): `artifacts/<id>/plan.md`
+  - **Automatic Post-Merge Archiving (`artifacts/archive/<id>/`)**: Once an issue/PR is merged and closed, completed `artifacts/<id>/` directories are automatically moved into `<target_repo_root>/artifacts/archive/<id>/` via `.github/workflows/archive-artifacts.yml` and `scripts/archive_artifacts.py --sweep-closed` during `factory_runner.py` pre-flight.
   - Every created sub-issue MUST receive the `agent` label.
   - Exactly one final sub-issue receives the `deploy` label.
   - Enforces mandatory post-creation verification gate before exiting.
