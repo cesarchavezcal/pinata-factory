@@ -60,6 +60,13 @@ class TestReviewerSetupDocs(unittest.TestCase):
             self.assertNotIn(forbidden, content_setup)
             self.assertNotIn(forbidden, content_merge)
 
+    def test_readme_adr_link_and_docs_tree(self):
+        readme = (self.repo_root / "README.md").read_text(encoding="utf-8")
+        self.assertIn("docs/adr/0001-hitl-delivery-gate-for-skill-evolution.md", readme)
+        self.assertNotIn("0001-two-tier-memory-and-outer-loop.md", readme)
+        self.assertIn("external-factory-guide.md", readme)
+        self.assertIn("merge-policy.md", readme)
+
 
 if __name__ == "__main__":
     unittest.main()

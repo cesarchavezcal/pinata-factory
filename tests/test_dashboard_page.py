@@ -10,7 +10,8 @@ class TestDashboardPage(unittest.TestCase):
         self.docs_dir = self.repo_root / "docs"
         self.index_html = self.docs_dir / "index.html"
         self.metrics_js = self.docs_dir / "metrics.js"
-        self.setup_docs = self.docs_dir / "pages-setup.md"
+        self.setup_docs = self.docs_dir / "setup.md"
+        self.legacy_pages_setup = self.docs_dir / "pages-setup.md"
 
     def test_metrics_script_exists(self):
         self.assertTrue(self.metrics_js.exists(), "docs/metrics.js must exist")
@@ -19,9 +20,12 @@ class TestDashboardPage(unittest.TestCase):
         self.assertTrue(self.index_html.exists(), "docs/index.html must exist")
         html = self.index_html.read_text(encoding="utf-8")
 
-        # Must be static HTML with no build requirements
+        # Must be static HTML with no build requirements and updated Subzero branding
         self.assertIn("<!DOCTYPE html>", html)
+        self.assertIn("Subzero Agent Factory — Operational Dashboard", html)
         self.assertIn("metrics.js", html)
+        self.assertIn("setup.md#github-pages-dashboard-setup", html)
+        self.assertNotIn("pages-setup.md", html)
 
         # Must declare elements/containers for all required metrics:
         # PRs opened and merged, kickoff -> PR time, PR -> first review, review -> merge, human interventions
@@ -37,17 +41,19 @@ class TestDashboardPage(unittest.TestCase):
             self.assertIn(indicator, html, f"docs/index.html must contain indicator element '{indicator}'")
 
     def test_pages_setup_documentation(self):
-        self.assertTrue(self.setup_docs.exists(), "docs/pages-setup.md must exist")
+        self.assertFalse(self.legacy_pages_setup.exists(), "docs/pages-setup.md must be consolidated into docs/setup.md")
+        self.assertTrue(self.setup_docs.exists(), "docs/setup.md must exist")
         docs_content = self.setup_docs.read_text(encoding="utf-8")
 
         # Must mention docs/ directory deployment
+        self.assertIn("GitHub Pages Dashboard Setup", docs_content)
         self.assertIn("/docs", docs_content)
         self.assertIn("main", docs_content)
 
         # Must explicitly mention that César does this by hand
         self.assertTrue(
-            "César does this by hand" in docs_content or "César turns on Pages in repo settings by hand" in docs_content or "by hand" in docs_content,
-            "docs/pages-setup.md must document that César turns on Pages in repo settings by hand",
+            "César does this by hand" in docs_content or "César turns on Pages in repo settings by hand" in docs_content,
+            "docs/setup.md must document that César turns on Pages in repo settings by hand",
         )
 
     def test_no_secrets_in_docs(self):

@@ -86,7 +86,7 @@ Inside any working repository derived from this template (or from a template che
    - Follows official [`poteto-mode`](.agents/skills/poteto-mode/SKILL.md) under the [`Autopilot-full`](.agents/skills/poteto-mode/playbooks/autopilot-full.md) playbook + [`tdd`](.agents/skills/tdd/SKILL.md).
    - Every PR body uses `Closes #N` (never `Refs #N`). For epics, the final deploy sub-issue PR also includes `Closes #EPIC`.
    - Merges via **squash merge** (`gh pr merge <PR_NUMBER> --squash` without `--delete-branch`) only when **`ci` is green** AND **independent verification + Grok audit** pass. Branches are never deleted.
-6. **Outer-Loop Retrospectives & Self-Improvement ([ADR 0001](docs/adr/0001-two-tier-memory-and-outer-loop.md))**:
+6. **Outer-Loop Retrospectives & Self-Improvement ([ADR 0001](docs/adr/0001-hitl-delivery-gate-for-skill-evolution.md))**:
    - **Outer-Loop Evaluator ([`scripts/evaluator.py`](scripts/evaluator.py))**: Post-run quality evaluator extracting structured lessons into the atomic Memory Store (`.factory/memory/lessons.jsonl`). Evaluates against quality rubrics: `rework_frequency`, `reproduction_failure`, `diff_economy`, `template_integrity` (verifying `.github/ISSUE_TEMPLATE/` and `PULL_REQUEST_TEMPLATE.md` via `--project-path`), and `task_card_schema_drift` (enforcing `Goal`, `Requirements`, `Done when`, and `Don't touch` sections).
    - **Routine Maker ([`scripts/routine_maker.py`](scripts/routine_maker.py))**: Aggregates recurring patterns across worktrees. When failure patterns hit the repetition threshold (default: 3), generates a mandatory **Receipt of Causality** and proposes focused skill evolution PRs for human approval (auto-merge strictly prohibited).
 
@@ -168,8 +168,12 @@ Committed defaults: `builder: gemini-4-hydrogen-high`, `auditor: gemini-3.8-flas
 │       ├── evaluate-run.yml                     # Outer loop post-merge evaluation workflow
 │       └── notify-grok.yml                      # Dispatches `agent`-labeled issues to Grok Bot webhook
 ├── docs/
-│   ├── adr/                                     # Architecture Decision Records (ADR 0001)
-│   └── setup.md                                 # Setup, models, branch protection, auto-merge & sync guide
+│   ├── adr/                                     # Architecture Decision Records (ADRs 0001–0003)
+│   ├── external-factory-guide.md                # Hub-and-Spoke CLI runner, adapter & daemon guide
+│   ├── index.html                               # Static GitHub Pages operational dashboard
+│   ├── merge-policy.md                          # Three-tier PR risk classification & merge policy
+│   ├── metrics.js                               # Run log parser and metric calculation engine
+│   └── setup.md                                 # Setup, models, branch protection, Pages & sync guide
 ├── scripts/
 │   ├── classify_pr_risk.py                      # Three-tier PR diff risk classifier
 │   ├── evaluate_run.py                          # Post-merge evaluation runner
