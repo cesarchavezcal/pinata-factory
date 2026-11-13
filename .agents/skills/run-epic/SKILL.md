@@ -195,7 +195,7 @@ When operating in an environment where Grok Bot may also be listening for `agent
    - `planner`: used for sub-issue planning and spec authoring.
    - `builder`: used for TDD implementation and runtime verification.
    - `auditor`: used for independent adversarial interrogation.
-   - `scorer`: cheap model role (default `gemini-3.8-flash-low`) used by T3 during runs to score PR diffs (1–10 scale) without paid API keys.
+   - `scorer`: cheap model role (default `gemini-4-hydrogen-low`) used by T3 during runs to score PR diffs (1–10 scale) without paid API keys.
 2. **Strict Invariants**:
    - **Auditor Must Differ from Builder**: Enforce `auditor != builder`.
    - **Model Availability Check**:

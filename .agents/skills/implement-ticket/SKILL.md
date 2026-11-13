@@ -135,7 +135,7 @@ Before running any phase or modifying any repository file, the orchestrator MUST
    - Commit changes following Conventional Commits ([`conventionalcommits.org`](https://www.conventionalcommits.org/)): `<type>(<scope>): <summary> (#<issue>)` as `cesarchavezcal` (`cesarchavezcal@gmail.com`).
    - Open a PR targeting `main` with title conforming to Conventional Commits.
    - **T3 PR Scoring Rule (`scripts/score_pr.py`)**:
-     - T3 scores each opened PR diff using the configured `scorer` model from `models.yml` (default `gemini-3.8-flash-low`, signed-in model session, zero paid API keys).
+     - T3 scores each opened PR diff using the configured `scorer` model from `models.yml` (default `gemini-4-hydrogen-low`, signed-in model session, zero paid API keys).
      - If the scorer model is unavailable, stop immediately and report in thread final message with zero fallback or retries.
      - The PR score (1–10 + concise rationale) is placed in the PR body under `## How it was tested` (`- **PR Score**: <score>/10 — <short reason> (scorer: <model>)`).
    - **PR Template & Proof Links Mandate**: PR body MUST strictly follow the short 4-section template (`.github/PULL_REQUEST_TEMPLATE.md`): `Why`, `What changed`, `How it was tested` (linking `artifacts/<id>/verify.md` and `artifacts/<id>/audit.json`), and `Closes #N`. Every claimed step MUST link its proof file. A step without a proof file counts as NOT DONE and cannot be claimed.

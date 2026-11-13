@@ -41,12 +41,12 @@ def load_models_config(root: Optional[Path] = None) -> Dict[str, str]:
         except Exception:
             pass
     return {
-        "builder": "gemini-3.8-flash-high",
+        "builder": "gemini-4-hydrogen-high",
         "auditor": "grok-4.7",
-        "planner": "gemini-3.8-flash-high",
-        "epic_planner": "gemini-3.8-flash-high",
-        "subagents": "gemini-3.8-flash-high",
-        "scorer": "gemini-3.8-flash-low",
+        "planner": "gemini-4-hydrogen-high",
+        "epic_planner": "gemini-4-hydrogen-high",
+        "subagents": "cursor-small",
+        "scorer": "gemini-4-hydrogen-low",
     }
 
 
@@ -67,7 +67,7 @@ def record_run_outcome(
     models = load_models_config(root)
     wi = work_item or {}
 
-    builder_model = builder or wi.get("builderModel") or models.get("builder", "gemini-3.8-flash-high")
+    builder_model = builder or wi.get("builderModel") or models.get("builder", "gemini-4-hydrogen-high")
     auditor_model = auditor or wi.get("auditorModel") or models.get("auditor", "grok-4.7")
 
     now_iso = datetime.now(timezone.utc).isoformat()

@@ -104,13 +104,16 @@ The template lets users pick their models at setup via [`./scripts/setup-models.
 
 ### Allowed Models List (`models.allowed.yml`)
 The setup script and CI checks only permit models declared in [`models.allowed.yml`](models.allowed.yml):
+- `gemini-4-hydrogen-low`
+- `gemini-4-hydrogen-medium`
+- `gemini-4-hydrogen-high`
 - `gemini-3.8-flash-low`
 - `gemini-3.8-flash-medium`
 - `gemini-3.8-flash-high`
 - `grok-4.7`
 - `cursor-small`
 
-Committed defaults: `builder: gemini-3.8-flash-high`, `auditor: grok-4.7`, `subagents: cursor-small`, `scorer: gemini-3.8-flash-low`, and `planner`, `epic_planner` defaulting to `gemini-3.8-flash-high`.
+Committed defaults: `builder: gemini-4-hydrogen-high`, `auditor: grok-4.7`, `subagents: cursor-small`, `scorer: gemini-4-hydrogen-low`, and `planner`, `epic_planner` defaulting to `gemini-4-hydrogen-high`.
 
 ### Strict Invariants
 - **Auditor Must Differ from Builder**: The script refuses identical models, and CI check fails on it.

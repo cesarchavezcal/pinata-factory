@@ -84,7 +84,7 @@ Run the interactive model setup script (also executed during `./scripts/init.sh`
 - **Re-running**: To change models at any time, simply **re-run `./scripts/setup-models.sh`**.
 - **CLI Flags**: For automation or scripts, flags are supported:
   ```bash
-  ./scripts/setup-models.sh --builder gemini-3.8-flash-high --auditor grok-4.7
+  ./scripts/setup-models.sh --builder gemini-4-hydrogen-high --auditor grok-4.7
   ./scripts/setup-models.sh --defaults
   ```
 
@@ -98,6 +98,9 @@ The answers are written to [`models.yml`](../models.yml) at the repository root:
 
 ### Allowed Models List (`models.allowed.yml`)
 The setup script and CI checks only permit models declared in [`models.allowed.yml`](../models.allowed.yml):
+- `gemini-4-hydrogen-low`
+- `gemini-4-hydrogen-medium`
+- `gemini-4-hydrogen-high`
 - `gemini-3.8-flash-low`
 - `gemini-3.8-flash-medium`
 - `gemini-3.8-flash-high`

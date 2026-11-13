@@ -1,8 +1,8 @@
 # Model configuration for Grok Bot Agent Factory
 # Run ./scripts/setup-models.sh to change these models.
-builder: gemini-3.8-flash-high
+builder: gemini-4-hydrogen-high
 auditor: grok-4.7
-planner: gemini-3.8-flash-high
-epic_planner: gemini-3.8-flash-high
+planner: gemini-4-hydrogen-high
+epic_planner: gemini-4-hydrogen-high
 subagents: cursor-small
-scorer: gemini-3.8-flash-low
+scorer: gemini-4-hydrogen-low

@@ -1,0 +1,27 @@
+======================================================================
+TEST EXECUTION EVIDENCE: Issue #198
+======================================================================
+Command: python3 -m unittest discover tests
+Working Directory: /Users/cesaradalbertochavezcalderon/.t3/worktrees/grok-bot-agent-factory/t3-20d41e87-d4798c02640c068e
+Timestamp: 2026-11-13T19:27:31Z
+
+Ran 313 tests in 20.043s
+
+OK
+
+Key Model Suites Verified:
+- tests.test_models (8 tests): PASS
+  - Allowed models file check (gemini-4-hydrogen-low/medium/high, grok-4.7, cursor-small): PASS
+  - Default models.yml validation (builder: gemini-4-hydrogen-high, auditor: grok-4.7, scorer: gemini-4-hydrogen-low): PASS
+  - Auditor != builder enforcement: PASS
+  - setup-models.sh CLI and interactive flags: PASS
+- tests.test_score_pr (10 tests): PASS
+  - Scorer default resolution: gemini-4-hydrogen-low
+  - Unavailability halt check: PASS
+  - Formatting markdown snippet: PASS
+- tests.test_evaluate_run: PASS
+- tests.test_merge_verdict: PASS
+- tests.test_run_log: PASS
+- tests.test_validate_pr_proof: PASS
+- tests.test_dashboard_metrics: PASS
+======================================================================

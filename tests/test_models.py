@@ -25,6 +25,9 @@ class TestModelsConfig(unittest.TestCase):
     def test_allowed_models_file_exists_and_valid(self):
         self.assertTrue(os.path.exists(ALLOWED_FILE), "models.allowed.yml must exist")
         allowed = get_allowed_models(ALLOWED_FILE)
+        self.assertIn("gemini-4-hydrogen-high", allowed)
+        self.assertIn("gemini-4-hydrogen-medium", allowed)
+        self.assertIn("gemini-4-hydrogen-low", allowed)
         self.assertIn("gemini-3.8-flash-high", allowed)
         self.assertIn("gemini-3.8-flash-medium", allowed)
         self.assertIn("gemini-3.8-flash-low", allowed)
@@ -44,12 +47,12 @@ class TestModelsConfig(unittest.TestCase):
         data = validate_models(MODELS_FILE, ALLOWED_FILE)
         for role in REQUIRED_ROLES:
             self.assertIn(role, data)
-        self.assertEqual(data["builder"], "gemini-3.8-flash-high")
+        self.assertEqual(data["builder"], "gemini-4-hydrogen-high")
         self.assertEqual(data["auditor"], "grok-4.7")
-        self.assertEqual(data["planner"], "gemini-3.8-flash-high")
-        self.assertEqual(data["epic_planner"], "gemini-3.8-flash-high")
+        self.assertEqual(data["planner"], "gemini-4-hydrogen-high")
+        self.assertEqual(data["epic_planner"], "gemini-4-hydrogen-high")
         self.assertEqual(data["subagents"], "cursor-small")
-        self.assertEqual(data["scorer"], "gemini-3.8-flash-low")
+        self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
         self.assertNotEqual(data["builder"], data["auditor"])
 
     def test_validation_rejects_auditor_equal_builder(self):
@@ -140,10 +143,10 @@ class TestModelsConfig(unittest.TestCase):
         res = subprocess.run([SETUP_SCRIPT, "--defaults"], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, f"setup-models.sh --defaults failed: {res.stderr}")
         data = validate_models(MODELS_FILE, ALLOWED_FILE)
-        self.assertEqual(data["builder"], "gemini-3.8-flash-high")
+        self.assertEqual(data["builder"], "gemini-4-hydrogen-high")
         self.assertEqual(data["auditor"], "grok-4.7")
         self.assertEqual(data["subagents"], "cursor-small")
-        self.assertEqual(data["scorer"], "gemini-3.8-flash-low")
+        self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
 
         # 2. Reject auditor == builder
         res = subprocess.run(
@@ -165,7 +168,7 @@ class TestModelsConfig(unittest.TestCase):
 
         # Reject invalid scorer model
         res = subprocess.run(
-            [SETUP_SCRIPT, "--builder", "gemini-3.8-flash-high", "--auditor", "grok-4.7", "--scorer", "gpt-4o"],
+            [SETUP_SCRIPT, "--builder", "gemini-4-hydrogen-high", "--auditor", "grok-4.7", "--scorer", "gpt-4o"],
             capture_output=True,
             text=True,
         )
@@ -176,22 +179,22 @@ class TestModelsConfig(unittest.TestCase):
         res = subprocess.run(
             [
                 SETUP_SCRIPT,
-                "--builder", "gemini-3.8-flash-low",
+                "--builder", "gemini-4-hydrogen-low",
                 "--auditor", "grok-4.7",
                 "--subagents", "cursor-small",
-                "--scorer", "gemini-3.8-flash-medium",
+                "--scorer", "gemini-4-hydrogen-medium",
             ],
             capture_output=True,
             text=True,
         )
         self.assertEqual(res.returncode, 0)
         custom_data = validate_models(MODELS_FILE, ALLOWED_FILE)
-        self.assertEqual(custom_data["builder"], "gemini-3.8-flash-low")
+        self.assertEqual(custom_data["builder"], "gemini-4-hydrogen-low")
         self.assertEqual(custom_data["auditor"], "grok-4.7")
-        self.assertEqual(custom_data["planner"], "gemini-3.8-flash-low")
-        self.assertEqual(custom_data["epic_planner"], "gemini-3.8-flash-low")
+        self.assertEqual(custom_data["planner"], "gemini-4-hydrogen-low")
+        self.assertEqual(custom_data["epic_planner"], "gemini-4-hydrogen-low")
         self.assertEqual(custom_data["subagents"], "cursor-small")
-        self.assertEqual(custom_data["scorer"], "gemini-3.8-flash-medium")
+        self.assertEqual(custom_data["scorer"], "gemini-4-hydrogen-medium")
 
         # Reset back to template defaults
         subprocess.run([SETUP_SCRIPT, "--defaults"], check=True)
@@ -207,16 +210,16 @@ class TestModelsConfig(unittest.TestCase):
             close_fds=True,
         )
         os.close(slave)
-        # Choice 1 for builder (gemini-3.8-flash-low), choice 4 for auditor (grok-4.7), Y for all roles
-        os.write(master, b"1\n4\nY\n")
+        # Choice 1 for builder (gemini-4-hydrogen-low), choice 7 for auditor (grok-4.7), Y for all roles
+        os.write(master, b"1\n7\nY\n")
         stdout, stderr = proc.communicate()
         os.close(master)
         self.assertEqual(proc.returncode, 0, f"Interactive setup failed: {stderr.decode()}")
         data = validate_models(MODELS_FILE, ALLOWED_FILE)
-        self.assertEqual(data["builder"], "gemini-3.8-flash-low")
+        self.assertEqual(data["builder"], "gemini-4-hydrogen-low")
         self.assertEqual(data["auditor"], "grok-4.7")
-        self.assertEqual(data["planner"], "gemini-3.8-flash-low")
-        self.assertEqual(data["scorer"], "gemini-3.8-flash-low")
+        self.assertEqual(data["planner"], "gemini-4-hydrogen-low")
+        self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
 
         # Reset back to template defaults
         subprocess.run([SETUP_SCRIPT, "--defaults"], check=True)
