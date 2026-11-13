@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fix `scripts/factory_doctor.py` reading tool-call arguments from `args` (with `arguments` fallback) to eliminate false loops ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+- Resolve real session UUID folder names instead of `.system_generated` in `scripts/factory_doctor.py` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+- Prevent double-counting transcripts in `find_transcripts` when compact and full versions exist ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+- Reset `in_plan_mode` after planning phase completes so implementation writes are not flagged as violations ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+- Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
+### Added
+- Auto-sync and auto-close parent epics upon sub-issue PR merge when all checklist sub-issues are closed ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Changed
 - Fix doc and code drift from factory briefing (fallback models, stale reviewer setup links, repo rename, daemon dry-run flag) ([#180](https://github.com/cesarchavezcal/subzero-agent-factory/issues/180)).

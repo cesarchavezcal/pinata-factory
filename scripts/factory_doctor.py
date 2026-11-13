@@ -39,7 +39,7 @@ class TranscriptScorer:
         self.path = Path(transcript_path)
 
     def parse(self) -> SessionMetrics:
-        session_id = self.path.parent.parent.name if self.path.parent.name == "logs" else self.path.stem
+        session_id = self.path.parent.parent.parent.name if self.path.parent.name == "logs" else self.path.stem
         metrics = SessionMetrics(session_id=session_id)
 
         if not self.path.exists():
@@ -62,18 +62,31 @@ class TranscriptScorer:
 
                     metrics.total_steps += 1
                     content = str(step.get("content", ""))
+                    src = step.get("source")
+                    tp = step.get("type")
+                    tool_calls = step.get("tool_calls", [])
 
-                    # Track planning mode intent
-                    if "/plan" in content.lower() or "/builtinslashcommandname.plan" in content.lower():
-                        in_plan_mode = True
+                    # Track planning mode intent (only user prompts trigger or clear plan mode)
+                    is_user_turn = (
+                        src in ("USER_EXPLICIT", "USER")
+                        or tp == "USER_INPUT"
+                        or (src is None and tp is None and not tool_calls)
+                    )
+                    if is_user_turn:
+                        if "/plan" in content.lower() or "/builtinslashcommandname.plan" in content.lower():
+                            in_plan_mode = True
+                        elif in_plan_mode:
+                            in_plan_mode = False
 
                     # Check tool calls
-                    tool_calls = step.get("tool_calls", [])
                     if isinstance(tool_calls, list):
                         for call in tool_calls:
                             metrics.total_tool_calls += 1
                             name = call.get("name", "unknown")
-                            args = call.get("arguments", {})
+                            raw_args = call.get("args")
+                            if raw_args is None:
+                                raw_args = call.get("arguments", {})
+                            args = raw_args if isinstance(raw_args, dict) else {}
                             metrics.tools_used[name] += 1
 
                             # Check plan-mode write violations
@@ -120,14 +133,17 @@ class TranscriptScorer:
 
 
 def find_transcripts(base_dir: Path) -> List[Path]:
-    """Finds available transcript JSONL files in local runtime directories."""
-    paths: List[Path] = []
-    # Antigravity/T3 Code logs path
-    t3_pattern = Path(base_dir).glob("**/transcript*.jsonl")
-    for p in t3_pattern:
-        if p.is_file():
-            paths.append(p)
-    return paths
+    """Finds available transcript JSONL files in local runtime directories without duplicates."""
+    candidates: Dict[Path, Path] = {}
+    for p in Path(base_dir).glob("**/transcript*.jsonl"):
+        if not p.is_file():
+            continue
+        parent = p.parent
+        if parent not in candidates:
+            candidates[parent] = p
+        elif p.name == "transcript.jsonl":
+            candidates[parent] = p
+    return sorted(candidates.values())
 
 
 def format_report_markdown(metrics_list: List[SessionMetrics]) -> str:

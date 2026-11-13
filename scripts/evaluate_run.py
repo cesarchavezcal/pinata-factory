@@ -11,11 +11,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.evaluator import evaluate_work_item
 from scripts.memory_store import get_ready_patterns, resolve_memory_dir
@@ -97,6 +102,105 @@ def record_run_outcome(
     )
 
 
+def sync_epic_for_sub_issue(
+    sub_issue_number: int,
+    repo_root: Optional[Path] = None,
+    runner: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """Ticks sub-issue in parent epic's checklist and auto-closes epic if all sub-issues are closed.
+
+    Sub-issues specify 'Part of #N' in their body.
+    Never closes an epic while any sub-issue remains open.
+    """
+    cmd_runner = runner
+    if cmd_runner is None:
+        def _exec(cmd: List[str]) -> str:
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            return res.stdout
+        cmd_runner = _exec
+
+    # 1. Fetch sub-issue details
+    try:
+        raw_sub = cmd_runner(["gh", "issue", "view", str(sub_issue_number), "--json", "number,body,state,title"])
+        sub_data = json.loads(raw_sub)
+    except Exception as e:
+        return {"status": "error", "error": f"Failed to fetch sub-issue #{sub_issue_number}: {e}"}
+
+    sub_body = sub_data.get("body") or ""
+    match = re.search(r"Part of #(\d+)", sub_body, re.IGNORECASE)
+    if not match:
+        return {"status": "no_epic", "sub_issue": sub_issue_number}
+
+    epic_num = int(match.group(1))
+
+    # 2. Fetch parent epic details
+    try:
+        raw_epic = cmd_runner(["gh", "issue", "view", str(epic_num), "--json", "number,body,state,title"])
+        epic_data = json.loads(raw_epic)
+    except Exception as e:
+        return {"status": "error", "error": f"Failed to fetch epic #{epic_num}: {e}"}
+
+    epic_body = epic_data.get("body") or ""
+    epic_state = epic_data.get("state") or "OPEN"
+
+    if epic_state == "CLOSED":
+        return {"status": "already_closed", "epic": epic_num}
+
+    # 3. Tick sub-issue in epic's checklist if not already ticked
+    pattern = rf"^(\s*[-*]\s+)\[ \](\s+.*#{sub_issue_number}\b.*)$"
+    new_epic_body = re.sub(pattern, r"\g<1>[x]\g<2>", epic_body, flags=re.MULTILINE)
+    if new_epic_body != epic_body:
+        try:
+            cmd_runner(["gh", "issue", "edit", str(epic_num), "--body", new_epic_body])
+            epic_body = new_epic_body
+        except Exception as e:
+            return {"status": "error", "error": f"Failed to update epic #{epic_num} body: {e}"}
+
+    # 4. Check whether every sub-issue in its checklist is closed
+    checklist_matches = re.findall(r"^\s*[-*]\s+\[([ xX])\]\s+.*#(\d+)\b", epic_body, flags=re.MULTILINE)
+    if not checklist_matches:
+        return {"status": "no_sub_issues_in_checklist", "epic": epic_num}
+
+    sub_issues_in_checklist = {int(num_str) for _, num_str in checklist_matches}
+    open_sub_issues = set()
+
+    for state_char, num_str in checklist_matches:
+        num = int(num_str)
+        if state_char == " ":
+            open_sub_issues.add(num)
+
+    # Also verify GitHub state for all sub-issues in checklist
+    for num in sub_issues_in_checklist:
+        if num == sub_issue_number and sub_data.get("state") == "CLOSED":
+            continue
+        try:
+            raw_check = cmd_runner(["gh", "issue", "view", str(num), "--json", "state"])
+            check_data = json.loads(raw_check)
+            if check_data.get("state") != "CLOSED":
+                open_sub_issues.add(num)
+        except Exception:
+            open_sub_issues.add(num)
+
+    # 5. Never close an epic that still has an open sub-issue
+    if open_sub_issues:
+        return {
+            "status": "epic_kept_open",
+            "epic": epic_num,
+            "open_sub_issues": sorted(open_sub_issues),
+        }
+
+    # 6. All sub-issues in checklist are closed -> close epic
+    try:
+        cmd_runner(["gh", "issue", "close", str(epic_num), "--reason", "completed"])
+    except Exception as e:
+        return {"status": "error", "error": f"Failed to close epic #{epic_num}: {e}"}
+
+    return {
+        "status": "epic_closed",
+        "epic": epic_num,
+    }
+
+
 def evaluate_merged_pr(
     *,
     pr_number: int,
@@ -105,6 +209,7 @@ def evaluate_merged_pr(
     runs_dir: Optional[Path] = None,
     repo_root: Optional[Path] = None,
     tier: Optional[str] = None,
+    runner: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Evaluates a merged PR against factory rubrics, updates memory store, and records run log."""
     root = repo_root or Path.cwd()
@@ -175,12 +280,20 @@ def evaluate_merged_pr(
         repo_root=root,
     )
 
+    # 6. Auto-sync parent epic if this issue is a sub-issue of an epic
+    epic_sync = None
+    try:
+        epic_sync = sync_epic_for_sub_issue(int(issue_id), repo_root=root, runner=runner)
+    except Exception:
+        pass
+
     return {
         "prNumber": pr_number,
         "lessonsRecorded": len(lessons),
         "lessons": [l["lesson"] for l in lessons],
         "readyPatterns": ready_patterns,
         "runLog": run_log_entry,
+        "epicSync": epic_sync,
     }
 
 
