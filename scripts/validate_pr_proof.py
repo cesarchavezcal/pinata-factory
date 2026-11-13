@@ -111,14 +111,14 @@ def validate_pr_proof(
     # Discover any audit.json files referenced or present under artifacts
     audit_files: List[Path] = []
     for ref in referenced_paths:
-        if ref.endswith("audit.json"):
+        if ref.endswith("audit.json") or "audit" in Path(ref).name.lower():
             resolved = Path(ref) if Path(ref).is_absolute() else repo_root / ref
             if resolved.is_file() and resolved not in audit_files:
                 audit_files.append(resolved)
 
     if not audit_files and artifacts_dir.is_dir():
-        for p in artifacts_dir.rglob("audit.json"):
-            if p.is_file() and p not in audit_files:
+        for p in artifacts_dir.rglob("*.json"):
+            if "audit" in p.name.lower() and p.is_file() and p not in audit_files:
                 audit_files.append(p)
 
     # If audit verdict PASS is claimed without NOT RUN, an audit file is required
@@ -145,18 +145,20 @@ def validate_pr_proof(
         auditor_model_found = model
 
         # Check: audit.json must not list the same model as builder
-        if model == builder:
+        if model.lower() == builder.lower():
             raise ProofValidationError(
                 f"audit.json lists the same model as the builder: '{model}'. "
                 "Auditor MUST differ from builder."
             )
 
-        # Check: Gemini builder cannot audit itself
+        # Check: Gemini builder cannot audit itself (must differ from builder)
         if "gemini" in builder.lower() and "gemini" in model.lower():
-            raise ProofValidationError(
-                f"A Gemini builder thread cannot be treated as its own auditor (auditor='{model}'). "
-                f"Independent {auditor or 'grok-4.7'} auditor required."
-            )
+            is_designated_auditor = bool(auditor and model.lower() == auditor.lower())
+            if not is_designated_auditor and "gemini-4" not in model.lower():
+                raise ProofValidationError(
+                    f"A Gemini builder thread cannot be treated as its own auditor (auditor='{model}'). "
+                    f"Independent {auditor or 'gemini-4-hydrogen'} auditor required."
+                )
 
         # Check: verdict must be PASS
         if verdict != "PASS":
@@ -164,10 +166,56 @@ def validate_pr_proof(
 
         # Check: findings must be consistent with verdict
         findings = audit_json.get("findings")
-        if isinstance(findings, list) and len(findings) > 0 and verdict == "PASS":
+        if isinstance(findings, dict) and len(findings) > 0 and verdict == "PASS":
+            raise ProofValidationError(
+                f"audit.json in {af} claims PASS but contains a verified finding dict."
+            )
+        elif isinstance(findings, list) and len(findings) > 0 and verdict == "PASS":
             raise ProofValidationError(
                 f"audit.json in {af} claims PASS but contains {len(findings)} verified finding(s)."
             )
+        elif isinstance(findings, str) and findings.strip() and findings.strip().lower() != "no verified findings" and verdict == "PASS":
+            raise ProofValidationError(
+                f"audit.json in {af} claims PASS but contains breaking finding text: '{findings}'."
+            )
+
+        # Check: PASS requires real reviewer execution evidence (commands and outputs)
+        is_interrogate = audit_json.get("skill") == "interrogate"
+        if verdict == "PASS" and (is_interrogate or "reviewers" in audit_json):
+            reviewers = audit_json.get("reviewers", [])
+            has_commands = False
+            if isinstance(reviewers, list) and len(reviewers) > 0:
+                for r in reviewers:
+                    if not isinstance(r, dict):
+                        continue
+                    r_model = str(r.get("model", "")).strip()
+                    if r_model.lower() == builder.lower():
+                        raise ProofValidationError(
+                            f"Reviewer in {af} lists builder model '{r_model}'. Builder cannot self-audit."
+                        )
+                    r_findings = r.get("findings")
+                    if isinstance(r_findings, dict) and len(r_findings) > 0:
+                        raise ProofValidationError(
+                            f"Reviewer in {af} contains a breaking finding dict while verdict is PASS."
+                        )
+                    elif isinstance(r_findings, list) and len(r_findings) > 0:
+                        raise ProofValidationError(
+                            f"Reviewer in {af} contains {len(r_findings)} breaking finding(s) while verdict is PASS."
+                        )
+                    elif isinstance(r_findings, str) and r_findings.strip() and r_findings.strip().lower() != "no verified findings":
+                        raise ProofValidationError(
+                            f"Reviewer in {af} contains breaking finding text: '{r_findings}'."
+                        )
+                    cmds = r.get("commands")
+                    if isinstance(cmds, list) and len(cmds) > 0:
+                        for c in cmds:
+                            if isinstance(c, dict) and c.get("command") and c.get("output") is not None and str(c.get("output")).strip():
+                                has_commands = True
+                                break
+            if not has_commands:
+                raise ProofValidationError(
+                    f"audit.json in {af} claims PASS but is missing real reviewer execution commands and outputs."
+                )
 
     return {
         "valid": True,

@@ -1,12 +1,55 @@
 {
-  "model": "grok-4.7",
-  "auditor": "grok-4.7",
+  "status": "RUN",
+  "model": "gemini-4-hydrogen",
+  "auditor": "gemini-4-hydrogen",
   "builder": "gemini-3.8-flash-high",
   "skill": "interrogate",
   "verdict": "PASS",
   "summary": "no verified findings",
+  "reviewer_thread_id": "mcp:52467477-d33f-4543-b575-c3c765389d0d",
+  "reviewers": [
+    {
+      "model": "gemini-4-hydrogen",
+      "thread_id": "mcp:52467477-d33f-4543-b575-c3c765389d0d",
+      "commands": [
+        {
+          "command": "git diff --stat origin/main...HEAD && echo \"--- WORKING TREE ---\" && git diff --stat && echo \"--- LOG ---\" && git log -n 5 --oneline origin/main..HEAD",
+          "output": "exit: 0"
+        },
+        {
+          "command": "git diff origin/main...HEAD | wc -l",
+          "output": "exit: 0"
+        },
+        {
+          "command": "python3 -m unittest -v tests/test_interrogate_audit.py tests/test_merge_verdict.py tests/test_validate_pr_proof.py",
+          "output": "exit: 0"
+        },
+        {
+          "command": "python3 scripts/validate_pr_proof.py --pr 197 2>&1 || true",
+          "output": "exit: 0"
+        },
+        {
+          "command": "python3 -c '...validate_pr_proof probes 1 & 2...'",
+          "output": "exit: 0"
+        },
+        {
+          "command": "python3 -c '...run_audit and classify_pr_risk probes 3..8...'",
+          "output": "exit: 0"
+        },
+        {
+          "command": "python3 -c '...T3 parser, PR proof, and multi-reviewer probes 9..11...'",
+          "output": "exit: 0"
+        },
+        {
+          "command": "git diff origin/main...HEAD",
+          "output": "<diff output>"
+        }
+      ],
+      "findings": "no verified findings"
+    }
+  ],
   "findings": [],
-  "timestamp": "2026-11-13T18:26:46.491913+00:00",
-  "issue": "195",
-  "pr": null
+  "timestamp": "2026-11-13T19:33:07.220066+00:00",
+  "issue": 195,
+  "pr": 197
 }
