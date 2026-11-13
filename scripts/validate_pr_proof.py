@@ -58,6 +58,8 @@ def extract_proof_file_paths(text: str) -> List[str]:
     md_links = re.findall(r"\[[^\]]*\]\(([^)]+)\)", text)
     for target in md_links:
         clean = target.strip().split("#")[0].split("?")[0]
+        if clean.endswith("/") or "<" in clean or ">" in clean:
+            continue
         if "artifacts/" in clean or clean.endswith((".md", ".json", ".txt", ".png")):
             paths.append(clean)
 
@@ -65,6 +67,8 @@ def extract_proof_file_paths(text: str) -> List[str]:
     raw_paths = re.findall(r"(?:^|[\s`])(artifacts/[a-zA-Z0-9_\-\./]+)(?:[\s`]|$) ", text + " ")
     for rp in raw_paths:
         clean = rp.strip()
+        if clean.endswith("/") or "<" in clean or ">" in clean:
+            continue
         if clean not in paths:
             paths.append(clean)
 
