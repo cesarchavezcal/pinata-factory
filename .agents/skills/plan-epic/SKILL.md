@@ -52,7 +52,7 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
   - When running in an interactive session with César, `plan-epic` MUST activate `grill-with-docs`:
     1. Strictly forbidden from generating the entire decomposition or architecture tree in its first response.
     2. Explores the codebase and `CONTEXT.md`, finds terminology conflicts or open dependencies, and asks **ONE question at a time with a recommended answer**, waiting for user confirmation before proceeding.
-- **Required Proof File**: Write the reconnaissance context brief (`<2KB`) to `artifacts/<id>/context.md`.
+- **Required Proof File**: Write the reconnaissance context brief (`<2KB`) to `<target_repo_root>/artifacts/<id>/context.md` (i.e. `artifacts/<id>/context.md` inside the target project's repository or worktree; never write client project artifacts in the Factory Hub root).
 - If genuine scope ambiguities exist during non-interactive autonomous runs:
   - **NEVER comment on the issue or PR**.
   - Stop execution immediately and write questions in the **thread final message** for César via Grok Bot.
@@ -61,7 +61,7 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
 
 ## Phase 2: Spec Synthesis & Ticket Decomposition (`to-spec` + `to-tickets`)
 
-- As soon as `grill-with-docs` finishes and all scope decisions are crystallized, synthesize the specification using [`to-spec`](../to-spec/SKILL.md) and save it to **`artifacts/<id>/plan.md`**.
+- As soon as `grill-with-docs` finishes and all scope decisions are crystallized, synthesize the specification using [`to-spec`](../to-spec/SKILL.md) and save it to **`<target_repo_root>/artifacts/<id>/plan.md`** (`artifacts/<id>/plan.md` inside the target repository).
 - Break the epic down into sequential, vertical tracer-bullet sub-issues using [`to-tickets`](../to-tickets/SKILL.md).
 - Each sub-issue must be independently testable, deliverable in a single PR, and strictly adhere to the Subzero Task Card schema:
   - **Title**: `feat(<epic>): <tracer-bullet summary>` or `fix(<epic>): ...`

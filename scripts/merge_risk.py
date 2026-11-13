@@ -220,7 +220,14 @@ def evaluate_merge_risk(
             "checks_not_run_line": f"merge-risk: NOT RUN: {reason}",
         }
 
-    root = Path(repo_root or ROOT_DIR).resolve()
+    if repo_root is not None:
+        root = Path(repo_root).resolve()
+    else:
+        try:
+            from scripts.factory_runner import resolve_target_repo_root
+            root = resolve_target_repo_root()
+        except Exception:
+            root = Path(ROOT_DIR).resolve()
     target_artifacts = Path(
         artifacts_dir or (root / "artifacts" / str(issue_id))
     ).resolve()
@@ -393,6 +400,7 @@ def evaluate_merge_risk(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate PR merge-risk scoring.")
     parser.add_argument("--issue", required=True, help="Issue number or identifier")
+    parser.add_argument("--repo-root", default=None, help="Target repository/worktree root path")
     parser.add_argument("--artifacts-dir", default=None, help="Path to artifacts directory")
     parser.add_argument("--stdin", action="store_true", help="Read numstat from standard input")
     parser.add_argument("--title", default=None, help="PR title")
@@ -408,6 +416,7 @@ def main() -> int:
         issue_id=args.issue,
         stats=stats,
         artifacts_dir=args.artifacts_dir,
+        repo_root=args.repo_root,
         title=args.title,
         description=args.description,
         dry_run=args.dry_run,

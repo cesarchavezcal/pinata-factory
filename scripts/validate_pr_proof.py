@@ -78,11 +78,17 @@ def validate_pr_proof(
     artifacts_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Validate PR body against proof files and model invariants."""
+    hub_root = Path(__file__).resolve().parent.parent
     if repo_root is None:
-        repo_root = Path(__file__).resolve().parent.parent
+        try:
+            from scripts.factory_runner import resolve_target_repo_root
+            repo_root = resolve_target_repo_root()
+        except Exception:
+            repo_root = hub_root
 
     if models_path is None:
-        models_path = repo_root / "models.yml"
+        candidate_models = repo_root / "models.yml"
+        models_path = candidate_models if candidate_models.is_file() else (hub_root / "models.yml")
 
     if artifacts_dir is None:
         artifacts_dir = repo_root / "artifacts"

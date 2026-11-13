@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Added
+- Route plan and build artifacts to target project repository and carry planning artifacts into worktrees ([#208](https://github.com/cesarchavezcal/subzero-agent-factory/issues/208)).
 - Persist context.md and plan.md in artifacts/<id>/ during $orchestrate plan and enable wayfinder, to-spec, and to-tickets skills ([#203](https://github.com/cesarchavezcal/subzero-agent-factory/issues/203)).
 - Consolidate docs/pages-setup.md into docs/setup.md, trim setup duplication, and fix README/dashboard links ([#204](https://github.com/cesarchavezcal/subzero-agent-factory/issues/204)).
 - Add merge-risk scoring (alignment, impact, verification, rollback, monitoring) to merge verdict ([#196](https://github.com/cesarchavezcal/subzero-agent-factory/issues/196)).

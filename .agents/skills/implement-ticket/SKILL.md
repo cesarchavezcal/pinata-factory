@@ -55,7 +55,7 @@ Before running any phase or modifying any repository file, the orchestrator MUST
   - Maintain git email `cesarchavezcal@gmail.com` via `includeIf`, never changing the global git email.
 - Parse issue number `#N`, title, description, and attached labels.
 - Perform targeted read-only reconnaissance across the codebase.
-- **Required Proof File**: Produce a tight context brief (`<2KB`) and write to `artifacts/<id>/context.md`.
+- **Required Proof File**: Produce a tight context brief (`<2KB`) and write to `artifacts/<id>/context.md` inside `<target_repo_root>/artifacts/<id>/` (the active target project's repository or worktree; never write client project artifacts in the Factory Hub root).
 
 ---
 

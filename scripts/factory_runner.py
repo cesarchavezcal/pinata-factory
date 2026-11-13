@@ -24,6 +24,57 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 logger = logging.getLogger("factory_runner")
 
 
+def resolve_target_repo_root(
+    repo_root: Optional[Path | str] = None,
+    cwd: Optional[Path | str] = None,
+    active_project_file: Optional[Path | str] = None,
+) -> Path:
+    """Resolve the target project repository/worktree root in priority order:
+    1. Explicit repo_root argument
+    2. Current working directory's git toplevel (when distinct from Factory Hub ROOT_DIR)
+    3. Active project path in .factory/active_project.json
+    4. Factory Hub ROOT_DIR fallback
+    """
+    if repo_root is not None and str(repo_root).strip():
+        return Path(repo_root).resolve()
+
+    hub_resolved = ROOT_DIR.resolve()
+    effective_cwd = Path(cwd).resolve() if cwd is not None else Path.cwd().resolve()
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=effective_cwd,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            git_top = Path(res.stdout.strip()).resolve()
+            if git_top != hub_resolved:
+                return git_top
+    except Exception:
+        pass
+
+    proj_file = (
+        Path(active_project_file).resolve()
+        if active_project_file is not None
+        else hub_resolved / ".factory" / "active_project.json"
+    )
+    if proj_file.is_file():
+        try:
+            import json
+            data = json.loads(proj_file.read_text(encoding="utf-8"))
+            proj_path = data.get("path") if isinstance(data, dict) else None
+            if proj_path and str(proj_path).strip():
+                candidate = Path(str(proj_path).strip()).resolve()
+                if candidate.is_dir():
+                    return candidate
+        except Exception:
+            pass
+
+    return hub_resolved
+
+
 class WorktreeManager:
     """Manages isolated git worktree environments for target projects."""
 
@@ -139,6 +190,26 @@ class WorktreeManager:
 
         return True
 
+    def _sync_planning_artifacts(
+        self,
+        repo_p: Path,
+        target_path: Path,
+        issue_id: str | int,
+    ) -> None:
+        """Copy uncommitted planning artifacts (<target_repo>/artifacts/<id>/*) into the issue worktree."""
+        src_dir = repo_p / "artifacts" / str(issue_id)
+        if not src_dir.is_dir():
+            return
+        dst_dir = target_path / "artifacts" / str(issue_id)
+        if src_dir.resolve() == dst_dir.resolve():
+            return
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        for item in src_dir.iterdir():
+            if item.is_file():
+                dst_file = dst_dir / item.name
+                if not dst_file.exists():
+                    shutil.copy2(item, dst_file)
+
     def create_worktree(
         self,
         repo_path: Path | str,
@@ -160,6 +231,7 @@ class WorktreeManager:
         if target_path.exists():
             if (target_path / ".git").exists():
                 logger.info("Reusing existing worktree at %s", target_path)
+                self._sync_planning_artifacts(repo_p, target_path, issue_id)
                 self.register_active_worktree(target_path, repo_p)
                 if expected_repo_url:
                     self.validate_worktree_remote(target_path, expected_repo_url=expected_repo_url)
@@ -187,6 +259,7 @@ class WorktreeManager:
         if res.returncode != 0:
             raise RuntimeError(f"git worktree add failed: {res.stderr.strip()}")
 
+        self._sync_planning_artifacts(repo_p, target_path, issue_id)
         self.register_active_worktree(target_path, repo_p)
         if expected_repo_url:
             self.validate_worktree_remote(target_path, expected_repo_url=expected_repo_url)
