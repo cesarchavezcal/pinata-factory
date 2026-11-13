@@ -185,3 +185,19 @@ Enforce root-cause engineering discipline directly in the fix:
     - Execute deployment steps ONLY AFTER the PR has cleanly merged to `main` with green CI.
   - If the issue does NOT carry the `deploy` label:
     - **No deploy**. Complete the ticket without deploying.
+
+---
+
+## Final Merge Verdict Requirement
+
+Every `fix-bug` final report in the thread and PR body MUST end with an explicit Merge verdict line, one of:
+- `AUTO-MERGE (low-risk + CI green + independent audit passed)`
+- `WAIT FOR CÉSAR (high-risk or normal tier, with the reason)`
+- `DO NOT MERGE (failing or missing checks)`
+
+Requirements:
+- The verdict is computed from `scripts/classify_pr_risk.py` output + CI status + audit proof, not self-asserted by the builder.
+- The builder may NOT mark its own work as reviewed (`builder != auditor`, `builder != reviewer`).
+- `poteto-mode` tests are NOT a review; passing tests alone do not grant review approval.
+- Must explicitly list which checks ran vs `NOT RUN` (with real proof files or commands).
+- Must explicitly state the merge order for stacked PRs (e.g. `PR #188 -> PR #189` or `None (direct on main)`).

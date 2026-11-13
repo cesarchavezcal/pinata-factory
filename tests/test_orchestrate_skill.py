@@ -68,6 +68,18 @@ class TestOrchestrateSkill(unittest.TestCase):
         self.assertIn("$orchestrate", content)
         self.assertIn(".agents/skills/orchestrate/SKILL.md", content)
 
+    def test_orchestrate_skill_requires_merge_verdict(self):
+        with open(self.skill_path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        self.assertIn("## Final Merge Verdict Requirement", content)
+        self.assertIn("AUTO-MERGE", content)
+        self.assertIn("WAIT FOR CÉSAR", content)
+        self.assertIn("DO NOT MERGE", content)
+        self.assertIn("classify_pr_risk.py", content)
+        self.assertIn("The builder may NOT mark its own work as reviewed", content)
+
 
 if __name__ == "__main__":
     unittest.main()
+

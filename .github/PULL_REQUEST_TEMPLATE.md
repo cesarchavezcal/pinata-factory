@@ -23,3 +23,21 @@ verdict: PASS
 ```
 
 Closes #<!-- number (never use Refs #N; for final deploy sub-issue of an epic, also add Closes #EPIC) -->
+
+## Merge verdict
+
+<!--
+Explicit Merge verdict line, one of:
+- AUTO-MERGE (low-risk + CI green + independent audit passed)
+- WAIT FOR CÉSAR (high-risk or normal tier, with the reason)
+- DO NOT MERGE (failing or missing checks)
+
+The verdict is computed from classify_pr_risk.py output + CI + audit proof, not self-asserted by the builder. The builder may not mark its own work as reviewed. poteto-mode tests are not a review.
+-->
+
+- **Verdict**: <AUTO-MERGE | WAIT FOR CÉSAR (<reason>) | DO NOT MERGE (<reason>)>
+- **Checks Run**:
+  - <check / command>: <proof / exitCode>
+- **Checks NOT RUN**:
+  - <check>: NOT RUN: <reason>
+- **Merge Order**: <PR stack merge order, e.g. PR #188 -> PR #189, or "None / direct on main">

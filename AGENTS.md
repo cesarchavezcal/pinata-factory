@@ -189,12 +189,13 @@ Execution follows the official pstack [`poteto-mode`](.agents/skills/poteto-mode
 3. **Rework Escalation (Up to 2 Attempts)**:
    - If Phase 4a or Phase 4b fails, increment `retryCount` and escalate the rework pass using the configured `planner` or `builder` model (ensuring it differs from the `auditor`, `maxRetries: 2`).
    - If the ticket still fails after 2 rework attempts, set `status: "blocked"`, `waitingOn: "blocked"`, and stop for human intervention.
-4. **Mandatory Short 4-Section PR Template (`.github/PULL_REQUEST_TEMPLATE.md`)**:
-   - Every opened PR MUST strictly adhere to the concise 4-section pull request template:
+4. **Mandatory Short PR Template (`.github/PULL_REQUEST_TEMPLATE.md`)**:
+   - Every opened PR MUST strictly adhere to the concise pull request template:
      - `## Why`: Brief explanation of the problem, motivation, and approach (1–3 sentences).
      - `## What changed`: Concise summary or diff-sketch of the modifications.
      - `## How it was tested`: Combined runtime verification proof (e.g. `verify-app` or test suite command with `exitCode: 0`) and independent Grok audit verdict (`verdict: PASS`), alongside PR score evaluated by T3 (`- **PR Score**: <score>/10 — <short reason>`) and models used (`builder: <model>`, `auditor: <model>`, `scorer: <model>`) dynamically read from `models.yml` (never an obsolete static table).
      - `Closes #N`: Mandatory issue closing directive (never `Refs #N`). For the designated final deploy sub-issue of an epic, also include `Closes #<EPIC_NUMBER>`.
+     - `## Merge verdict`: Explicit Merge verdict line (`AUTO-MERGE`, `WAIT FOR CÉSAR`, or `DO NOT MERGE`) computed from `scripts/classify_pr_risk.py` output + CI status + audit proof, listing checks run vs `NOT RUN` (with proof) and the merge order for stacked PRs. Builder may not mark its own work as reviewed. poteto-mode tests are not a review.
 5. **Merge Policy & Risk Classification Gate (`docs/merge-policy.md`)**:
    - **Three-Tier Governance (`scripts/classify_pr_risk.py`)**:
      - **`low-risk`**: Docs only, tests only, or a small fix under 50 changed lines touching zero high-risk paths. Auto-merges upon green `ci` and passing audit/review.
