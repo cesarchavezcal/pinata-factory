@@ -227,6 +227,12 @@ class WorktreeManager:
             logger.info("[dry-run] Would create worktree at %s (branch: %s)", target_path, branch)
             return target_path
 
+        try:
+            from scripts.archive_artifacts import sweep_closed_artifacts
+            sweep_closed_artifacts(repo_root=repo_p, repo_slug=slug, dry_run=self.dry_run)
+        except Exception as e:
+            logger.debug("Pre-flight artifact sweep skipped: %s", e)
+
         # If already exists and valid, return it; otherwise prune stale worktree
         if target_path.exists():
             if (target_path / ".git").exists():

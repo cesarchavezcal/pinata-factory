@@ -1,0 +1,46 @@
+{
+  "issue": "209",
+  "rating": "medium",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Code changes align directly with ticket scope: feat(artifacts): auto-archive merged artifacts/<id>/ into artifacts/archive/<id>/ (#209)"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Touches protected skill evolution path: .agents/skills/orchestrate/SKILL.md (ADR 0001)",
+        "Touches protected workflow path: .github/workflows/archive-artifacts.yml",
+        "Touches protected script automation path: scripts/archive_artifacts.py",
+        "Touches protected script automation path: scripts/factory_runner.py",
+        "Touches protected script automation path: scripts/validate_pr_proof.py"
+      ]
+    },
+    "verification": {
+      "verdict": "poor",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Step 2 independent interrogate audit did not run or is missing proof (artifacts/<id>/audit.json)"
+      ]
+    },
+    "rollback": {
+      "verdict": "low",
+      "emoji": "\u2705",
+      "reasons": [
+        "Standard code changes with clean git revert path (two-way door)"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Exceptions and failure modes are explicitly caught and surfaced"
+      ]
+    }
+  },
+  "timestamp": "2026-11-13T22:19:29.004389+00:00"
+}
