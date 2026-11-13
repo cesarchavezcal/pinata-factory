@@ -1,0 +1,35 @@
+test_agents_md_documentation (tests.test_orchestrate_skill.TestOrchestrateSkill.test_agents_md_documentation) ... ok
+test_backward_compatibility_aliases (tests.test_orchestrate_skill.TestOrchestrateSkill.test_backward_compatibility_aliases) ... ok
+test_frontmatter (tests.test_orchestrate_skill.TestOrchestrateSkill.test_frontmatter) ... ok
+test_orchestrate_skill_exists (tests.test_orchestrate_skill.TestOrchestrateSkill.test_orchestrate_skill_exists) ... ok
+test_orchestrate_skill_requires_merge_verdict (tests.test_orchestrate_skill.TestOrchestrateSkill.test_orchestrate_skill_requires_merge_verdict) ... ok
+test_plan_mode_persists_context_and_plan_artifacts (tests.test_orchestrate_skill.TestOrchestrateSkill.test_plan_mode_persists_context_and_plan_artifacts) ... ok
+test_planning_skills_enabled_for_model_invocation (tests.test_orchestrate_skill.TestOrchestrateSkill.test_planning_skills_enabled_for_model_invocation) ... ok
+test_readme_md_documentation (tests.test_orchestrate_skill.TestOrchestrateSkill.test_readme_md_documentation) ... ok
+test_routing_matrix_subcommands (tests.test_orchestrate_skill.TestOrchestrateSkill.test_routing_matrix_subcommands) ... ok
+test_implement_ticket_has_step_0_and_proof_files (tests.test_proof_backed_workflow.TestProofBackedWorkflow.test_implement_ticket_has_step_0_and_proof_files) ... ok
+test_orchestrate_has_step_0_and_proof_files (tests.test_proof_backed_workflow.TestProofBackedWorkflow.test_orchestrate_has_step_0_and_proof_files) ... ok
+test_pr_template_and_pr_skill_require_proof_files (tests.test_proof_backed_workflow.TestProofBackedWorkflow.test_pr_template_and_pr_skill_require_proof_files) ... ok
+test_review_pr_one_auditor_rule_no_gemini_auditor_allowance (tests.test_proof_backed_workflow.TestProofBackedWorkflow.test_review_pr_one_auditor_rule_no_gemini_auditor_allowance) ... ok
+test_ci_workflow_has_proof_gate (tests.test_validate_pr_proof.TestValidatePrProof.test_ci_workflow_has_proof_gate) ... ok
+test_fails_when_audit_json_has_not_run_status_and_pass_verdict (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_has_not_run_status_and_pass_verdict) ... ok
+test_fails_when_audit_json_lists_same_model_as_builder (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_lists_same_model_as_builder) ... ok
+test_fails_when_audit_json_omits_skill_and_reviewers (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_omits_skill_and_reviewers) ... ok
+test_fails_when_gemini_audits_gemini (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_gemini_audits_gemini) ... ok
+test_fails_when_pr_body_claims_audit_pass_without_audit_file (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_pr_body_claims_audit_pass_without_audit_file) ... ok
+test_fails_when_referenced_proof_file_is_missing (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_referenced_proof_file_is_missing) ... ok
+test_fails_when_reviewer_entry_has_blank_thread_id_or_gemini_on_gemini (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_reviewer_entry_has_blank_thread_id_or_gemini_on_gemini) ... ok
+test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread (tests.test_validate_pr_proof.TestValidatePrProof.test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread) ... ok
+test_passes_when_audit_marked_not_run (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_audit_marked_not_run) ... ok
+test_passes_when_audit_marked_not_run_even_if_other_audit_json_in_artifacts (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_audit_marked_not_run_even_if_other_audit_json_in_artifacts) ... ok
+test_passes_when_valid_proof_files_exist (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_valid_proof_files_exist) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.023s
+
+OK
+
+=== Full Unit Test Suite (python3 -m unittest discover -s tests -p "test_*.py") ===
+Ran 361 tests in 16.616s
+
+OK
