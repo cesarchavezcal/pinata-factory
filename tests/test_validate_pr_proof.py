@@ -22,7 +22,22 @@ class TestValidatePrProof(unittest.TestCase):
             verify_file = artifacts_dir / "verify.md"
             verify_file.write_text("# Verification\nScreenshots and tests passed.\n", encoding="utf-8")
             audit_file = artifacts_dir / "audit.json"
-            audit_file.write_text(json.dumps({"model": "grok-4.7", "verdict": "PASS"}), encoding="utf-8")
+            audit_file.write_text(
+                json.dumps({
+                    "status": "RUN",
+                    "model": "grok-4.7",
+                    "builder": "gemini-3.8-flash-high",
+                    "verdict": "PASS",
+                    "reviewers": [{
+                        "model": "grok-4.7",
+                        "thread_id": "thread:audit-184",
+                        "commands": [{"command": "git diff", "output": "clean"}],
+                        "findings": "no verified findings",
+                    }],
+                    "findings": [],
+                }),
+                encoding="utf-8",
+            )
 
             body = (
                 "## Why\nTest\n\n## What changed\nTest\n\n## How it was tested\n"
@@ -72,6 +87,100 @@ class TestValidatePrProof(unittest.TestCase):
             with self.assertRaises(ProofValidationError) as ctx:
                 validate_pr_proof(pr_body=body, repo_root=tmp, models_path=models_file)
             self.assertIn("Gemini builder thread cannot be treated as its own auditor", str(ctx.exception))
+
+    def test_fails_when_audit_json_omits_skill_and_reviewers(self):
+        from scripts.validate_pr_proof import ProofValidationError, validate_pr_proof
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            models_file = tmp / "models.yml"
+            models_file.write_text("builder: gemini-3.8-flash-high\nauditor: grok-4.7\n", encoding="utf-8")
+
+            artifacts_dir = tmp / "artifacts" / "201"
+            artifacts_dir.mkdir(parents=True)
+            audit_file = artifacts_dir / "audit.json"
+            audit_file.write_text(json.dumps({"model": "grok-4.7", "verdict": "PASS"}), encoding="utf-8")
+
+            body = f"- Audit Verdict: [audit.json]({audit_file})\n\nCloses #201"
+            with self.assertRaises(ProofValidationError):
+                validate_pr_proof(pr_body=body, repo_root=tmp, models_path=models_file, artifacts_dir=tmp / "artifacts")
+
+    def test_fails_when_pr_body_claims_audit_pass_without_audit_file(self):
+        from scripts.validate_pr_proof import ProofValidationError, validate_pr_proof
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            models_file = tmp / "models.yml"
+            models_file.write_text("builder: gemini-3.8-flash-high\nauditor: grok-4.7\n", encoding="utf-8")
+            (tmp / "artifacts").mkdir()
+
+            body = "## How it was tested\n- Audit: PASS\n\nCloses #201"
+            with self.assertRaises(ProofValidationError):
+                validate_pr_proof(pr_body=body, repo_root=tmp, models_path=models_file, artifacts_dir=tmp / "artifacts")
+
+    def test_fails_when_audit_json_has_not_run_status_and_pass_verdict(self):
+        from scripts.validate_pr_proof import ProofValidationError, validate_pr_proof
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            models_file = tmp / "models.yml"
+            models_file.write_text("builder: gemini-3.8-flash-high\nauditor: grok-4.7\n", encoding="utf-8")
+
+            artifacts_dir = tmp / "artifacts" / "201"
+            artifacts_dir.mkdir(parents=True)
+            audit_file = artifacts_dir / "audit.json"
+            audit_file.write_text(
+                json.dumps({
+                    "status": "NOT RUN",
+                    "model": "grok-4.7",
+                    "verdict": "PASS",
+                    "reviewers": [{
+                        "model": "grok-4.7",
+                        "thread_id": "thread:201",
+                        "commands": [{"command": "git diff", "output": "ok"}],
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ProofValidationError):
+                validate_pr_proof(
+                    pr_body=f"- [audit.json]({audit_file})",
+                    repo_root=tmp,
+                    models_path=models_file,
+                    artifacts_dir=tmp / "artifacts",
+                )
+
+    def test_fails_when_reviewer_entry_has_blank_thread_id_or_gemini_on_gemini(self):
+        from scripts.validate_pr_proof import ProofValidationError, validate_pr_proof
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            models_file = tmp / "models.yml"
+            models_file.write_text("builder: gemini-3.8-flash-high\nauditor: grok-4.7\n", encoding="utf-8")
+
+            artifacts_dir = tmp / "artifacts" / "201"
+            artifacts_dir.mkdir(parents=True)
+            audit_file = artifacts_dir / "audit.json"
+            audit_file.write_text(
+                json.dumps({
+                    "status": "RUN",
+                    "model": "grok-4.7",
+                    "verdict": "PASS",
+                    "reviewers": [{
+                        "model": "gemini-3.8-flash-medium",
+                        "thread_id": "",
+                        "commands": [{"command": "git diff", "output": "ok"}],
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ProofValidationError):
+                validate_pr_proof(
+                    pr_body=f"- [audit.json]({audit_file})",
+                    repo_root=tmp,
+                    models_path=models_file,
+                    artifacts_dir=tmp / "artifacts",
+                )
 
     def test_fails_when_referenced_proof_file_is_missing(self):
         from scripts.validate_pr_proof import ProofValidationError, validate_pr_proof

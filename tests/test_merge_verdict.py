@@ -238,6 +238,105 @@ class TestMergeVerdictComputation(unittest.TestCase):
         finally:
             Path(art_path).unlink(missing_ok=True)
 
+    def test_reviewer_approved_cannot_override_failing_audit(self):
+        import tempfile
+        stats = [{"path": "README.md", "additions": 2, "deletions": 1}]
+        with tempfile.NamedTemporaryFile("w+", suffix=".json", delete=False) as tf:
+            json.dump({
+                "status": "RUN",
+                "model": "grok-4.7",
+                "builder": "gemini-3.8-flash-high",
+                "verdict": "FAIL",
+                "reviewers": [{
+                    "model": "grok-4.7",
+                    "thread_id": "thread:201",
+                    "commands": [{"command": "pytest", "output": "FAILED"}],
+                    "findings": [{"title": "Crash", "command": "pytest", "output": "FAILED"}],
+                }],
+                "findings": [{"title": "Crash", "command": "pytest", "output": "FAILED"}],
+            }, tf)
+            tf.flush()
+            art_path = tf.name
+
+        try:
+            verdict_data = classify_pr_risk.compute_merge_verdict(
+                stats=stats,
+                ci_passed=True,
+                audit_passed=True,
+                auditor_model="grok-4.7",
+                builder_model="gemini-3.8-flash-high",
+                reviewer_approved=True,
+                reviewer_model="grok-4.7",
+                audit_proof_artifact=art_path,
+            )
+            self.assertEqual(verdict_data["status"], "DO NOT MERGE")
+        finally:
+            Path(art_path).unlink(missing_ok=True)
+
+    def test_rejects_blank_reviewer_metadata_and_whitespace_command(self):
+        import tempfile
+        stats = [{"path": "README.md", "additions": 2, "deletions": 1}]
+        with tempfile.NamedTemporaryFile("w+", suffix=".json", delete=False) as tf:
+            json.dump({
+                "status": "RUN",
+                "model": "grok-4.7",
+                "builder": "gemini-3.8-flash-high",
+                "verdict": "PASS",
+                "reviewers": [{
+                    "model": "",
+                    "thread_id": "",
+                    "commands": [{"command": "   ", "output": "ok"}],
+                    "findings": [],
+                }],
+                "findings": [],
+            }, tf)
+            tf.flush()
+            art_path = tf.name
+
+        try:
+            verdict_data = classify_pr_risk.compute_merge_verdict(
+                stats=stats,
+                ci_passed=True,
+                audit_passed=True,
+                auditor_model="grok-4.7",
+                builder_model="gemini-3.8-flash-high",
+                audit_proof_artifact=art_path,
+            )
+            self.assertEqual(verdict_data["status"], "DO NOT MERGE")
+        finally:
+            Path(art_path).unlink(missing_ok=True)
+
+    def test_rejects_self_audit_from_artifact_builder_when_arg_omitted(self):
+        import tempfile
+        stats = [{"path": "README.md", "additions": 2, "deletions": 1}]
+        with tempfile.NamedTemporaryFile("w+", suffix=".json", delete=False) as tf:
+            json.dump({
+                "status": "RUN",
+                "model": "gemini-3.8-flash-high",
+                "builder": "gemini-3.8-flash-high",
+                "verdict": "PASS",
+                "reviewers": [{
+                    "model": "gemini-3.8-flash-high",
+                    "thread_id": "thread:self",
+                    "commands": [{"command": "ls", "output": "ok"}],
+                    "findings": [],
+                }],
+                "findings": [],
+            }, tf)
+            tf.flush()
+            art_path = tf.name
+
+        try:
+            verdict_data = classify_pr_risk.compute_merge_verdict(
+                stats=stats,
+                ci_passed=True,
+                audit_passed=True,
+                audit_proof_artifact=art_path,
+            )
+            self.assertEqual(verdict_data["status"], "DO NOT MERGE")
+        finally:
+            Path(art_path).unlink(missing_ok=True)
+
 
 class TestSkillsAndPRTemplateEnforceMergeVerdict(unittest.TestCase):
     def test_orchestrate_skill_requires_merge_verdict(self):

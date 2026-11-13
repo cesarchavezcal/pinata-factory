@@ -480,6 +480,118 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             self.assertEqual(rev["commands"][0]["command"], "git diff")
             self.assertEqual(rev["findings"], "no verified findings")
 
+    def test_unverified_dict_finding_never_passes(self):
+        res = run_audit.run_interrogate_audit(
+            issue_id=201,
+            repo_root=self.repo_dir,
+            models_path=self.models_path,
+            artifacts_dir=self.artifacts_dir,
+            reviewers_evidence=[{
+                "model": "grok-4.7",
+                "thread_id": "thread:201",
+                "commands": [{"command": "git diff", "output": "diff"}],
+                "findings": [{"title": "Auth bypass", "command": "", "output": ""}],
+            }],
+        )
+        self.assertNotEqual(res["verdict"], "PASS")
+        self.assertEqual(res["status"], "NOT RUN")
+        self.assertIsNone(res["proof_artifact"])
+
+    def test_string_list_finding_never_passes(self):
+        res = run_audit.run_interrogate_audit(
+            issue_id=201,
+            repo_root=self.repo_dir,
+            models_path=self.models_path,
+            artifacts_dir=self.artifacts_dir,
+            reviewers_evidence=[{
+                "model": "grok-4.7",
+                "thread_id": "thread:201",
+                "commands": [{"command": "git diff", "output": "diff"}],
+                "findings": ["CRITICAL: drops all findings"],
+            }],
+        )
+        self.assertNotEqual(res["verdict"], "PASS")
+        self.assertEqual(res["status"], "NOT RUN")
+        self.assertIsNone(res["proof_artifact"])
+
+    def test_whitespace_command_or_output_produces_not_run(self):
+        res = run_audit.run_interrogate_audit(
+            issue_id=201,
+            repo_root=self.repo_dir,
+            models_path=self.models_path,
+            artifacts_dir=self.artifacts_dir,
+            reviewers_evidence=[{
+                "model": "grok-4.7",
+                "thread_id": "thread:201",
+                "commands": [{"command": "   ", "output": "   "}],
+                "findings": "no verified findings",
+            }],
+        )
+        self.assertEqual(res["status"], "NOT RUN")
+        self.assertIsNone(res["verdict"])
+
+    def test_builder_in_reviewers_evidence_rejected(self):
+        with self.assertRaises(run_audit.AuditConfigurationError):
+            run_audit.run_interrogate_audit(
+                issue_id=201,
+                repo_root=self.repo_dir,
+                models_path=self.models_path,
+                artifacts_dir=self.artifacts_dir,
+                reviewers_evidence=[
+                    {"model": "grok-4.7", "thread_id": "t1", "commands": [{"command": "git diff", "output": "ok"}], "findings": "no verified findings"},
+                    {"model": "gemini-3.8-flash-high", "thread_id": "t2", "commands": [{"command": "ls", "output": "ok"}], "findings": "no verified findings"},
+                ],
+            )
+
+    def test_launch_t3_reviewer_thread_ignores_prompt_and_negated_phrase(self):
+        from unittest.mock import patch, MagicMock
+
+        def fake_run(cmd, *args, **kwargs):
+            m = MagicMock()
+            m.returncode = 0
+            if len(cmd) > 2 and cmd[1] == "thread" and cmd[2] == "start":
+                m.stdout = '{"threadId": "thread:t-break"}'
+            elif len(cmd) > 2 and cmd[1] == "thread" and cmd[2] == "show":
+                m.stdout = json.dumps({"messages": [
+                    {"role": "user", "text": "$ git diff origin/main...HEAD\n<diff output>\nConclude with either specific breaking findings or 'no verified findings'."},
+                    {"role": "assistant", "text": "$ python3 repro.py\nTraceback: Boom! Definitely NOT no verified findings!"},
+                ]})
+            else:
+                m.stdout = "{}"
+            return m
+
+        with patch.object(run_audit, "find_t3_binary", return_value="/mock/t3"), \
+             patch("subprocess.run", side_effect=fake_run):
+            rev, err = run_audit.launch_t3_reviewer_thread("grok-4.7", 201)
+            self.assertIsNone(err)
+            self.assertEqual(len(rev["commands"]), 1)
+            self.assertEqual(rev["commands"][0]["command"], "python3 repro.py")
+            self.assertIsInstance(rev["findings"], list)
+            self.assertEqual(len(rev["findings"]), 1)
+
+    def test_launch_t3_reviewer_thread_captures_fenced_output(self):
+        from unittest.mock import patch, MagicMock
+
+        def fake_run(cmd, *args, **kwargs):
+            m = MagicMock()
+            m.returncode = 0
+            if len(cmd) > 2 and cmd[1] == "thread" and cmd[2] == "start":
+                m.stdout = '{"threadId": "thread:t-fence"}'
+            elif len(cmd) > 2 and cmd[1] == "thread" and cmd[2] == "show":
+                m.stdout = json.dumps({"messages": [
+                    {"role": "assistant", "text": "$ python3 -m unittest\n```text\nRan 38 tests\nOK\n```\n\nno verified findings"},
+                ]})
+            else:
+                m.stdout = "{}"
+            return m
+
+        with patch.object(run_audit, "find_t3_binary", return_value="/mock/t3"), \
+             patch("subprocess.run", side_effect=fake_run):
+            rev, err = run_audit.launch_t3_reviewer_thread("grok-4.7", 201)
+            self.assertIsNone(err)
+            self.assertIn("Ran 38 tests", rev["commands"][0]["output"])
+            self.assertEqual(rev["findings"], "no verified findings")
+
 
 if __name__ == "__main__":
     unittest.main()
