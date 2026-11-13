@@ -26,21 +26,44 @@ import classify_pr_risk
 class TestMergeVerdictComputation(unittest.TestCase):
     def test_auto_merge_for_low_risk_green_ci_independent_audit(self):
         stats = [{"path": "README.md", "additions": 5, "deletions": 1}]
-        verdict_data = classify_pr_risk.compute_merge_verdict(
-            stats=stats,
-            ci_passed=True,
-            audit_passed=True,
-            auditor_model="grok-4.7",
-            builder_model="gemini-3.8-flash-high",
-            checks_run=["python3 -m unittest discover tests: PASS"],
-            checks_not_run=[],
-            merge_order="direct on main",
-        )
-        self.assertEqual(verdict_data["status"], "AUTO-MERGE")
-        self.assertTrue(verdict_data["verdict_line"].startswith("AUTO-MERGE"))
-        self.assertIn("low-risk", verdict_data["verdict_line"].lower())
-        self.assertIn("ci green", verdict_data["verdict_line"].lower())
-        self.assertIn("direct on main", verdict_data["merge_order"])
+        import tempfile
+        with tempfile.NamedTemporaryFile("w+", suffix=".json", delete=False) as tf:
+            json.dump({
+                "status": "RUN",
+                "model": "grok-4.7",
+                "builder": "gemini-3.8-flash-high",
+                "verdict": "PASS",
+                "summary": "no verified findings",
+                "reviewers": [{
+                    "model": "grok-4.7",
+                    "thread_id": "thread:audit-valid",
+                    "commands": [{"command": "git diff", "output": "ok"}],
+                    "findings": [],
+                }],
+                "findings": [],
+            }, tf)
+            tf.flush()
+            art_path = tf.name
+
+        try:
+            verdict_data = classify_pr_risk.compute_merge_verdict(
+                stats=stats,
+                ci_passed=True,
+                audit_passed=True,
+                auditor_model="grok-4.7",
+                builder_model="gemini-3.8-flash-high",
+                checks_run=["python3 -m unittest discover tests: PASS"],
+                checks_not_run=[],
+                merge_order="direct on main",
+                audit_proof_artifact=art_path,
+            )
+            self.assertEqual(verdict_data["status"], "AUTO-MERGE")
+            self.assertTrue(verdict_data["verdict_line"].startswith("AUTO-MERGE"))
+            self.assertIn("low-risk", verdict_data["verdict_line"].lower())
+            self.assertIn("ci green", verdict_data["verdict_line"].lower())
+            self.assertIn("direct on main", verdict_data["merge_order"])
+        finally:
+            Path(art_path).unlink(missing_ok=True)
 
     def test_wait_for_cesar_for_high_risk_tier(self):
         stats = [{"path": ".agents/skills/orchestrate/SKILL.md", "additions": 10, "deletions": 2}]
@@ -171,25 +194,49 @@ class TestMergeVerdictComputation(unittest.TestCase):
 
     def test_cli_verdict_output(self):
         numstat_input = "\t".join(["5", "2", "README.md"]) + "\n"
-        proc = subprocess.run(
-            [
-                sys.executable,
-                str(REPO_ROOT / "scripts" / "classify_pr_risk.py"),
-                "--stdin",
-                "--verdict",
-                "--ci-passed",
-                "--audit-passed",
-                "--auditor-model",
-                "grok-4.7",
-                "--builder-model",
-                "gemini-3.8-flash-high",
-            ],
-            input=numstat_input,
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        self.assertIn("AUTO-MERGE", proc.stdout)
+        import tempfile
+        with tempfile.NamedTemporaryFile("w+", suffix=".json", delete=False) as tf:
+            json.dump({
+                "status": "RUN",
+                "model": "grok-4.7",
+                "builder": "gemini-3.8-flash-high",
+                "verdict": "PASS",
+                "summary": "no verified findings",
+                "reviewers": [{
+                    "model": "grok-4.7",
+                    "thread_id": "thread:audit-valid",
+                    "commands": [{"command": "git diff", "output": "ok"}],
+                    "findings": [],
+                }],
+                "findings": [],
+            }, tf)
+            tf.flush()
+            art_path = tf.name
+
+        try:
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(REPO_ROOT / "scripts" / "classify_pr_risk.py"),
+                    "--stdin",
+                    "--verdict",
+                    "--ci-passed",
+                    "--audit-passed",
+                    "--auditor-model",
+                    "grok-4.7",
+                    "--builder-model",
+                    "gemini-3.8-flash-high",
+                    "--audit-proof-file",
+                    art_path,
+                ],
+                input=numstat_input,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn("AUTO-MERGE", proc.stdout)
+        finally:
+            Path(art_path).unlink(missing_ok=True)
 
 
 class TestSkillsAndPRTemplateEnforceMergeVerdict(unittest.TestCase):

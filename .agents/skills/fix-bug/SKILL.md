@@ -116,10 +116,13 @@ Enforce root-cause engineering discipline directly in the fix:
 
 ## Phase 6: Independent Audit & Rework
 
-1. **Independent Audit**:
-   - Model: Read `auditor` from [`models.yml`](../../../models.yml).
-   - Invariant: Auditor MUST differ from the builder model.
-   - Audit verifies that the fix addresses the true root cause rather than applying a symptom patch, and that the reproduction test proves correctness.
+1. **Independent Adversarial Audit (`interrogate` skill with grok-4.7)**:
+   - Model: Read `auditor` from [`models.yml`](../../../models.yml) (configured `grok-4.7`).
+   - Invariant: Auditor MUST differ from builder (`auditor != builder`).
+   - Runs pstack `interrogate` skill (`interrogate reviewers: grok-4.7`) via `python3 scripts/run_audit.py --issue <id>`.
+   - Adversaries attempt to break the fix; findings count only when proven by a real run (command + output).
+   - Findings saved to proof artifact `artifacts/<id>/audit.json` with command + output per verified finding, or "no verified findings". The merge verdict counts the audit as RUN only when this artifact exists.
+   - If reviewer agents cannot start (e.g. T3 thread cannot spawn sub-agents or model unavailable), marked `NOT RUN: <exact reason>`, never faked.
 2. **Rework Rule**:
    - If audit fails, rework is assigned to the configured `planner` or `builder` model, strictly distinct from the `auditor`.
    - **Max Retries**: Exactly **2 rework attempts** (`maxRetries: 2`). If still unresolved after 2 attempts, stop immediately and report the blocker in the thread final message.

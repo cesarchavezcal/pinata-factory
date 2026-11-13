@@ -349,6 +349,7 @@ def compute_merge_verdict(
     checks_run: Optional[List[str]] = None,
     checks_not_run: Optional[List[str]] = None,
     merge_order: Optional[str] = None,
+    audit_proof_artifact: Optional[str | Path] = None,
 ) -> Dict[str, Any]:
     """Compute explicit Merge verdict from risk classification, CI status, and audit proof.
 
@@ -371,6 +372,98 @@ def compute_merge_verdict(
     checks_run_list = list(checks_run) if checks_run else []
     checks_not_run_list = list(checks_not_run) if checks_not_run else []
     order_str = merge_order.strip() if merge_order else "None (direct on main)"
+
+    # Audit proof artifact check (#195):
+    # Audit counts as RUN only when the proof artifact physically exists.
+    if audit_passed and not audit_proof_artifact:
+        audit_passed = False
+        if not any("missing audit proof" in c.lower() for c in checks_not_run_list):
+            checks_not_run_list.append("audit: NOT RUN (missing audit proof artifact: proof artifact required to count as RUN)")
+
+    if audit_proof_artifact is not None:
+        art_path = Path(audit_proof_artifact)
+        if not art_path.is_file():
+            audit_passed = False
+            missing_msg = f"audit: NOT RUN (missing audit proof artifact {audit_proof_artifact})"
+            if not any("missing audit proof" in c.lower() for c in checks_not_run_list):
+                checks_not_run_list.append(missing_msg)
+        else:
+            try:
+                content = json.loads(art_path.read_text(encoding="utf-8"))
+                art_status = str(content.get("status", "")).strip().upper()
+                art_verdict = str(content.get("verdict", "")).strip().upper()
+                art_model = str(content.get("model") or content.get("auditor", "")).strip()
+                reviewers = content.get("reviewers", [])
+
+                has_valid_commands = False
+                builder_as_reviewer = False
+                if isinstance(reviewers, list) and len(reviewers) > 0:
+                    for r in reviewers:
+                        if not isinstance(r, dict):
+                            continue
+                        r_model = str(r.get("model", "")).strip()
+                        if builder_model and r_model.lower() == builder_model.strip().lower():
+                            builder_as_reviewer = True
+                        cmds = r.get("commands")
+                        if isinstance(cmds, list) and len(cmds) > 0:
+                            for c in cmds:
+                                if isinstance(c, dict) and c.get("command") and c.get("output") is not None and str(c.get("output")).strip():
+                                    has_valid_commands = True
+                                    break
+
+                # Check breaking findings at top-level and inside reviewers
+                has_breaking_findings = False
+                top_findings = content.get("findings")
+                if isinstance(top_findings, dict) and len(top_findings) > 0:
+                    has_breaking_findings = True
+                elif isinstance(top_findings, list) and len(top_findings) > 0:
+                    has_breaking_findings = True
+                elif isinstance(top_findings, str) and top_findings.strip() and top_findings.strip().lower() != "no verified findings":
+                    has_breaking_findings = True
+
+                if isinstance(reviewers, list):
+                    for r in reviewers:
+                        if isinstance(r, dict):
+                            r_findings = r.get("findings")
+                            if isinstance(r_findings, dict) and len(r_findings) > 0:
+                                has_breaking_findings = True
+                            elif isinstance(r_findings, list) and len(r_findings) > 0:
+                                has_breaking_findings = True
+                            elif isinstance(r_findings, str) and r_findings.strip() and r_findings.strip().lower() != "no verified findings":
+                                has_breaking_findings = True
+
+                artifact_model_is_builder = bool(builder_model and art_model and art_model.lower() == builder_model.strip().lower())
+
+                missing_evidence = (art_status == "NOT RUN") or not has_valid_commands
+
+                if missing_evidence:
+                    audit_passed = False
+                    not_run_reason = content.get("reason") or "missing reviewer commands and execution evidence"
+                    not_run_msg = f"audit: NOT RUN ({not_run_reason})"
+                    if not any("audit: not run" in c.lower() for c in checks_not_run_list):
+                        checks_not_run_list.append(not_run_msg)
+                elif builder_as_reviewer or artifact_model_is_builder:
+                    audit_passed = False
+                    self_audit_msg = f"audit: DO NOT MERGE (builder cannot self-audit as reviewer in {audit_proof_artifact})"
+                    if not any("builder cannot self-audit" in c.lower() for c in checks_not_run_list):
+                        checks_not_run_list.append(self_audit_msg)
+                elif has_breaking_findings or art_verdict != "PASS":
+                    audit_passed = False
+                    fail_msg = f"audit: FAIL (breaking finding(s) in {audit_proof_artifact})" if has_breaking_findings else f"audit: FAIL ({art_verdict} in {audit_proof_artifact})"
+                    if not any("audit: fail" in c.lower() for c in checks_not_run_list):
+                        checks_not_run_list.append(fail_msg)
+                else:
+                    if art_model and not auditor_model:
+                        auditor_model = art_model
+                    audit_passed = True
+                    run_msg = f"audit: PASS ({auditor_model or art_model} - {audit_proof_artifact})"
+                    if not any("audit: pass" in c.lower() for c in checks_run_list):
+                        checks_run_list.append(run_msg)
+            except Exception as exc:
+                audit_passed = False
+                corrupt_msg = f"audit: NOT RUN (invalid JSON proof artifact in {audit_proof_artifact}: {exc})"
+                if not any("audit: not run" in c.lower() for c in checks_not_run_list):
+                    checks_not_run_list.append(corrupt_msg)
 
     # Invariant 1: Builder cannot audit itself
     if auditor_model and builder_model and auditor_model.strip().lower() == builder_model.strip().lower():
@@ -561,6 +654,7 @@ def main() -> int:
     parser.add_argument('--check-run', action='append', default=[], help='Check executed with proof (can be repeated)')
     parser.add_argument('--check-not-run', action='append', default=[], help='Check NOT RUN with reason (can be repeated)')
     parser.add_argument('--merge-order', type=str, default=None, help='Merge order for stacked PRs')
+    parser.add_argument('--audit-proof-file', '--audit-proof-artifact', dest='audit_proof_artifact', type=str, default=None, help='Path to audit proof artifact (artifacts/<id>/audit.json)')
 
     args = parser.parse_args()
 
@@ -589,6 +683,7 @@ def main() -> int:
             checks_run=args.check_run,
             checks_not_run=args.check_not_run,
             merge_order=args.merge_order,
+            audit_proof_artifact=args.audit_proof_artifact,
         )
         print(format_merge_verdict_block(verdict_res))
         return 0

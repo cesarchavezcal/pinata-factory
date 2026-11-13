@@ -10,7 +10,14 @@ coverage/
 .env.production*
 .worktrees/
 .factory/worktrees/
-artifacts/
+# Proof artifacts under artifacts/<id>/ are tracked for CI verification (#195)
+artifacts/**
+!artifacts/*/
+!artifacts/**/
+!artifacts/**/*.txt
+!artifacts/**/*.md
+!artifacts/**/*.json
+!artifacts/**/*.png
 .factory/work-items/*.json
 !.factory/WORK-ITEM.example.json
 .DS_Store

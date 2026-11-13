@@ -166,6 +166,13 @@
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "computedHash": "f768cb44209e0d30e3449b8f95ea3dc8293093f73cfe02127d530db43412cf76"
     },
+    "interrogate": {
+      "source": "cursor/plugins",
+      "ref": "0f77cd5dab1e006de02d6ad221d5620de026473a",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/interrogate/SKILL.md",
+      "computedHash": "45b67702b12e70485937b5efb0f1217d198ee2bbc8393b70877a3fb496102bdd"
+    },
     "keyboard": {
       "source": "raphaelsalaja/skills",
       "sourceType": "github",
