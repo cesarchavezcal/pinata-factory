@@ -42,48 +42,46 @@
     "scout": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-3.8-flash-low",
+      "model": "gemini-4-hydrogen-low",
       "role": "context-scout"
     },
     "planner": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-3.8-flash-high",
+      "model": "gemini-4-hydrogen-high",
       "role": "spec-and-plan"
     },
     "builderStandard": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-3.8-flash-high",
+      "model": "gemini-4-hydrogen-high",
       "scope": ["ui", "crud", "frontend", "docs", "chore"],
       "role": "implementation"
     },
     "builderComplex": {
-      "pool": "GROK_WORK",
-      "providerInstanceId": "grok",
-      "model": "grok-4.7-build-fast",
-      "options": { "reasoningEffort": "medium" },
+      "pool": "AGY_FAST",
+      "providerInstanceId": "antigravity",
+      "model": "gemini-4-hydrogen-high",
       "scope": ["backend", "db", "database", "sql", "concurrency", "security", "algorithm", "state-machine", "architecture"],
       "role": "implementation"
     },
     "rework": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-3.8-flash-high",
+      "model": "gemini-4-hydrogen-high",
       "maxRetries": 2,
       "role": "rework-escalation"
     },
     "verifier": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-3.8-flash-medium",
+      "model": "gemini-4-hydrogen-medium",
       "role": "runtime-verify"
     },
     "interrogator": {
-      "pool": "GROK_AUDIT",
-      "providerInstanceId": "grok",
-      "model": "grok-4.7",
-      "options": { "reasoningEffort": "high" },
+      "pool": "AGY_FAST",
+      "providerInstanceId": "antigravity",
+      "model": "gemini-3.8-flash-high",
       "role": "adversarial-audit"
     }
   },

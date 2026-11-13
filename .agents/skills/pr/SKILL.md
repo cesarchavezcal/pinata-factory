@@ -180,7 +180,7 @@ Concrete evidence and verification that the change works.
 - Proof files are required: every step must link its proof file (e.g. `artifacts/<id>/verify.md` with screenshots or `artifacts/<id>/audit.json` with model name and verdict). No file means the step did NOT run.
 - Include models dynamically read from `models.yml` (`builder` and `auditor`).
 - Include runtime verification proof (Phase 4a `verify-app` / `verify-<app>` or test run output with `exitCode: 0` linking `artifacts/<id>/verify.md`).
-- Include independent adversarial interrogation verdict (Phase 4b Grok audit `verdict: PASS` linking `artifacts/<id>/audit.json`).
+- Include independent adversarial interrogation verdict (Phase 4b audit `verdict: PASS` linking `artifacts/<id>/audit.json`).
 
 Screenshots are S-tier for visual changes.
 Execution-based evidence is A-tier: test results, console output showing exact tests passing.

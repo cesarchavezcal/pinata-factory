@@ -146,7 +146,7 @@ Enforce root-cause engineering discipline directly in the fix:
    - Commit changes conforming to Conventional Commits ([`conventionalcommits.org`](https://www.conventionalcommits.org/)): `fix(<scope>): <summary> (#<issue>)` as `cesarchavezcal` (`cesarchavezcal@gmail.com`).
    - Open a PR targeting `main` with title conforming to Conventional Commits.
    - **T3 PR Scoring Rule (`scripts/score_pr.py`)**:
-     - T3 scores each opened PR diff using the configured `scorer` model from `models.yml` (default `gemini-3.8-flash-low`, signed-in model session, zero paid API keys).
+     - T3 scores each opened PR diff using the configured `scorer` model from `models.yml` (default `gemini-4-hydrogen-low`, signed-in model session, zero paid API keys).
      - If the scorer model is unavailable, stop immediately and report in thread final message with zero fallback or retries.
      - The PR score (1–10 + concise rationale) is placed in the PR body under `## How it was tested` (`- **PR Score**: <score>/10 — <short reason> (scorer: <model>)`).
    - **PR Template Mandate**: PR body MUST strictly follow the short 4-section template (`.github/PULL_REQUEST_TEMPLATE.md`): `Why`, `What changed`, `How it was tested` (combining root-cause reproduction evidence, runtime verification, Grok audit verdict, and PR score, with models used read dynamically from `models.yml`), and `Closes #N`.

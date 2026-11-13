@@ -140,17 +140,20 @@ Models are not hard-coded in the factory. They are configured at the repository 
 - **`planner`**: Handles architecture discovery, spec creation, and ticket planning (`wayfinder`, `to-spec`, `grill-with-docs`). Defaults to `builder`.
 - **`epic_planner`**: Decomposes initiative-level epics into vertical sub-issues (`plan-epic`). Defaults to `builder`.
 - **`subagents`**: Powers background task subagents and auxiliary workers (default: `cursor-small`).
-- **`scorer`**: Cheap model role (default: `gemini-3.8-flash-low`) used by T3 during runs to score PR diffs (1–10 scale) without paid API keys.
+- **`scorer`**: Cheap model role (default: `gemini-4-hydrogen-low`) used by T3 during runs to score PR diffs (1–10 scale) without paid API keys.
 
 ### Allowed Models (`models.allowed.yml`)
 The factory enforces a curated allowed list in [`models.allowed.yml`](models.allowed.yml):
+- `gemini-4-hydrogen-low`
+- `gemini-4-hydrogen-medium`
+- `gemini-4-hydrogen-high`
 - `gemini-3.8-flash-low`
 - `gemini-3.8-flash-medium`
 - `gemini-3.8-flash-high`
 - `grok-4.7`
 - `cursor-small`
 
-Default committed configuration: `builder: gemini-3.8-flash-high`, `auditor: grok-4.7`, `subagents: cursor-small`, `scorer: gemini-3.8-flash-low`, with `planner` and `epic_planner` defaulting to `gemini-3.8-flash-high`.
+Default committed configuration: `builder: gemini-4-hydrogen-high`, `auditor: gemini-3.8-flash-high`, `subagents: cursor-small`, `scorer: gemini-4-hydrogen-low`, with `planner` and `epic_planner` defaulting to `gemini-4-hydrogen-high`.
 
 ### Strict Invariants & Rules
 - **Auditor Must Differ from Builder**: The setup script refuses any configuration where `auditor == builder`, and CI fails on it.
@@ -185,7 +188,7 @@ Execution follows the official pstack [`poteto-mode`](.agents/skills/poteto-mode
    - Before merging, every PR must pass:
      - **Green CI check (`ci`)** on the current head rebased onto `main`.
      - **Phase 4a Runtime Verification**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy). When present, run `verify-<app>` with `exitCode === 0` using the configured `builder` model.
-     - **Phase 4b Independent Interrogation** using the configured `auditor` model from `models.yml` (e.g., `grok-4.7`, `reasoningEffort: high`, [`.cursor/agents/interrogator-grok.md`](.cursor/agents/interrogator-grok.md)) auditing the diff, spec, and verification evidence (`verdict: PASS`).
+     - **Phase 4b Independent Interrogation** using the configured `auditor` model from `models.yml` (e.g., `gemini-3.8-flash-high`, `reasoningEffort: high`, [`.cursor/agents/interrogator-grok.md`](.cursor/agents/interrogator-grok.md)) auditing the diff, spec, and verification evidence (`verdict: PASS`).
 3. **Rework Escalation (Up to 2 Attempts)**:
    - If Phase 4a or Phase 4b fails, increment `retryCount` and escalate the rework pass using the configured `planner` or `builder` model (ensuring it differs from the `auditor`, `maxRetries: 2`).
    - If the ticket still fails after 2 rework attempts, set `status: "blocked"`, `waitingOn: "blocked"`, and stop for human intervention.
@@ -224,7 +227,7 @@ Beyond the inner task execution loop, the factory runs an asynchronous evaluativ
    - Atomically appends lessons to `.factory/memory/lessons.jsonl` and updates the aggregated pattern index in `.factory/memory/patterns.json`.
    - Uses POSIX `fcntl.flock(LOCK_EX)` on `.factory/memory/.memory.lock` across concurrent worktrees (`git rev-parse --git-common-dir`).
    - `.gitattributes` enforces `merge=union` on `lessons.jsonl` to ensure parallel branch merges preserve all lesson records without merge conflicts.
-3. **Threshold-Triggered Routine Maker (`gemini-3.8-flash-high`)**:
+3. **Threshold-Triggered Routine Maker (`gemini-4-hydrogen-high`)**:
    - When a failure pattern accumulates $\ge 3$ occurrences, `patterns.json` flags `readyForRoutineMaker: true`.
    - The Routine Maker ([`.cursor/agents/routine-maker.md`](.cursor/agents/routine-maker.md)) authors a minimal diff modifying the target skill or rule.
 4. **HITL Delivery Gate (ADR 0001)**:
@@ -284,7 +287,7 @@ Used during `verify-app` to capture concrete runtime proof before PR opening:
 - **`animation-performance`**: Ensure 60fps frame budgets, GPU compositing (`transform`, `opacity`), and zero main-thread jank.
 
 ### Phase 4b: Independent Audit & Interrogation (Audit)
-Used by the independent auditor (`grok-4.7`) to enforce restraint and prevent visual churn:
+Used by the independent auditor (`gemini-3.8-flash-high`) to enforce restraint and prevent visual churn:
 - **`restraint`**: Identify visual clutter, decorative noise, and unnecessary elements that add friction.
 - **`review-animations`**: Critique motion timing, spring overshoots, and awkward transitions against Emil Kowalski's standards.
 - **`remove-animations`**: Strip unnecessary animations that slow user interaction down.

@@ -104,20 +104,46 @@ class TestValidatePrProof(unittest.TestCase):
             self.assertTrue(res["valid"])
             self.assertTrue(res["audit_not_run"])
 
+    def test_passes_when_audit_marked_not_run_even_if_other_audit_json_in_artifacts(self):
+        from scripts.validate_pr_proof import validate_pr_proof
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            models_file = tmp / "models.yml"
+            models_file.write_text("builder: gemini-4-hydrogen-high\nauditor: gemini-3.8-flash-high\n", encoding="utf-8")
+
+            # Historical artifacts from a previous issue
+            old_artifacts_dir = tmp / "artifacts" / "195"
+            old_artifacts_dir.mkdir(parents=True)
+            old_audit_file = old_artifacts_dir / "audit.json"
+            # Old audit used gemini-4-hydrogen which is now the builder, so checking it would fail if discovered
+            old_audit_file.write_text(json.dumps({"model": "gemini-4-hydrogen", "verdict": "PASS"}), encoding="utf-8")
+
+            body = (
+                "## How it was tested\n"
+                "- Runtime Proof: pasted test output\n"
+                "- Audit Verdict: NOT RUN: Grok models removed\n\n"
+                "Closes #198"
+            )
+            res = validate_pr_proof(pr_body=body, repo_root=tmp, models_path=models_file, artifacts_dir=tmp / "artifacts")
+            self.assertTrue(res["valid"])
+            self.assertTrue(res["audit_not_run"])
+            self.assertEqual(res["audit_files"], [])
+
     def test_ci_workflow_has_proof_gate(self):
         ci_path = self.repo_root / ".github" / "workflows" / "ci.yml"
         ci_content = ci_path.read_text(encoding="utf-8")
         self.assertIn("validate_pr_proof.py", ci_content)
 
-    def test_orchestrate_and_implement_ticket_skills_specify_separate_grok_thread(self):
+    def test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread(self):
         impl_skill = (self.repo_root / ".agents" / "skills" / "implement-ticket" / "SKILL.md").read_text(encoding="utf-8")
         orch_skill = (self.repo_root / ".agents" / "skills" / "orchestrate" / "SKILL.md").read_text(encoding="utf-8")
 
         for content in [impl_skill, orch_skill]:
             self.assertIn("interrogator-grok", content)
             self.assertRegex(content, r"(?i)separate.*(t3 thread|read-only)")
-            self.assertRegex(content, r"(?i)grok-4\.7")
-            self.assertRegex(content, r"(?i)gemini.*cannot.*audit")
+            self.assertRegex(content, r"(?i)gemini-3\.8-flash-high")
+            self.assertRegex(content, r"(?i)auditor.*!=.*builder")
 
 
 if __name__ == "__main__":
