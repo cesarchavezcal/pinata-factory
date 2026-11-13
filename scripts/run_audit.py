@@ -341,6 +341,9 @@ def run_interrogate_audit(
     elif model_available is False:
         able_to_start = False
         reason = spawn_error_reason or f"Model '{auditor_model}' unavailable in current environment"
+    elif can_spawn_agents is True:
+        able_to_start = True
+        reason = ""
     else:
         able_to_start, reason = check_reviewer_agent_capability(auditor_model)
         if not able_to_start and spawn_error_reason:
