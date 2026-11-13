@@ -48,15 +48,25 @@ exitCode: 0
 ```bash
 $ python3 scripts/validate_conventions.py branch feat/195-interrogate-audit
 Branch 'feat/195-interrogate-audit' conforms to Conventional Branch.
-$ python3 scripts/validate_conventions.py commit "feat(orchestrate): run $interrogate as the independent Phase 4b audit (#195)"
-Commit subject 'feat(orchestrate): run $interrogate as the independent Phase 4b audit (#195)' conforms to Conventional Commits.
+$ python3 scripts/validate_conventions.py commit "fix(ci): allow proof artifacts to be tracked in gitignore (#195)"
+Commit subject 'fix(ci): allow proof artifacts to be tracked in gitignore (#195)' conforms to Conventional Commits.
 exitCode: 0
 ```
 
 ## 5. Unit & Integration Test Suite
 ```bash
-$ python3 -m unittest -v tests/test_interrogate_audit.py tests/test_merge_verdict.py tests/test_validate_pr_proof.py
-Ran 31 tests in 0.131s
+$ python3 -m unittest -v tests.test_interrogate_audit tests.test_merge_verdict tests.test_validate_pr_proof
+Ran 33 tests in 0.156s
 OK
 exitCode: 0
+```
+
+## 6. Gitignore Proof Files Verification
+```bash
+$ git check-ignore artifacts/195/test-evidence.txt artifacts/195/audit.json artifacts/195/verify.md
+exitCode: 1 (not ignored; tracked)
+$ git check-ignore artifacts/scratch.bin artifacts/195/temp.tmp
+artifacts/scratch.bin
+artifacts/195/temp.tmp
+exitCode: 0 (correctly ignored)
 ```

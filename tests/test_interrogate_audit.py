@@ -246,8 +246,44 @@ class TestInterrogateAuditRunner(unittest.TestCase):
         self.assertIn("AUTO-MERGE", proc.stdout)
         self.assertIn("audit: PASS", proc.stdout)
 
+    def test_gitignore_allows_proof_files_to_be_committed(self):
+        # Verification that proof files under artifacts/<id>/ are not ignored (#195)
+        proof_files = [
+            "artifacts/195/test-evidence.txt",
+            "artifacts/195/audit.json",
+            "artifacts/195/verify.md",
+            "artifacts/195/plan.md",
+            "artifacts/195/context.md",
+            "artifacts/195/screenshot.png",
+        ]
+        res = subprocess.run(
+            ["git", "check-ignore"] + proof_files,
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+        )
+        # returncode != 0 means none of the proof files are ignored
+        self.assertEqual(res.returncode, 1, f"Proof files unexpectedly ignored: {res.stdout}")
+        self.assertEqual(res.stdout.strip(), "")
+
+    def test_gitignore_still_ignores_non_proof_artifacts(self):
+        non_proof_files = [
+            "artifacts/scratch.bin",
+            "artifacts/195/temp.tmp",
+            "artifacts/195/debug.log",
+        ]
+        res = subprocess.run(
+            ["git", "check-ignore"] + non_proof_files,
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0)
+        for f in non_proof_files:
+            self.assertIn(f, res.stdout)
+
 
 if __name__ == "__main__":
-    import subprocess
     unittest.main()
+
 
