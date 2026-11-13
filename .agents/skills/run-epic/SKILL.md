@@ -49,7 +49,7 @@ $run-epic <#N | plain text request>
   │      ├─ Label issue: 'in-progress'
   │      ├─ Execute implement-ticket (or fix-bug for bug tickets)
   │      ├─ TDD & runtime app verification (verify-app)
-  │      ├─ Independent adversarial audit (grok-4.7)
+  │      ├─ Independent adversarial audit (gemini-3.8-flash-high)
   │      └─ Open PR (Closes #<SUB_ISSUE>)
   ├─ 4. Reviewer Agent Gate (review-pr):
   │      ├─ Execute review_pr.py --pr <PR> --issue <SUB_ISSUE>
@@ -195,7 +195,7 @@ When operating in an environment where Grok Bot may also be listening for `agent
    - `planner`: used for sub-issue planning and spec authoring.
    - `builder`: used for TDD implementation and runtime verification.
    - `auditor`: used for independent adversarial interrogation.
-   - `scorer`: cheap model role (default `gemini-3.8-flash-low`) used by T3 during runs to score PR diffs (1–10 scale) without paid API keys.
+   - `scorer`: cheap model role (default `gemini-4-hydrogen-low`) used by T3 during runs to score PR diffs (1–10 scale) without paid API keys.
 2. **Strict Invariants**:
    - **Auditor Must Differ from Builder**: Enforce `auditor != builder`.
    - **Model Availability Check**:
@@ -266,7 +266,7 @@ for SUB_NUM in "${SUB_ISSUES[@]}"; do
 
   # Step 5: Verification & Audit Gates
   # A. Runtime verification: verify-app must pass (exitCode 0)
-  # B. Independent adversarial audit (grok-4.7): verdict MUST be PASS
+  # B. Independent adversarial audit (gemini-3.8-flash-high): verdict MUST be PASS
   # Rework rule: up to 2 rework attempts if audit or verification fails
 
   # Step 6: PR creation and T3 PR scoring

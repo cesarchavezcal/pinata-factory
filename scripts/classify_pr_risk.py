@@ -30,11 +30,20 @@ Risk Classification Model (#28 / #56):
 
 import argparse
 import json
+from pathlib import Path
 import re
 import subprocess
 import sys
-from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+try:
+    import merge_risk
+except ImportError:
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import merge_risk
+    except ImportError:
+        merge_risk = None
 
 
 DOC_EXTENSIONS = {".md", ".txt", ".rst", ".adoc"}
@@ -350,17 +359,23 @@ def compute_merge_verdict(
     checks_not_run: Optional[List[str]] = None,
     merge_order: Optional[str] = None,
     audit_proof_artifact: Optional[str | Path] = None,
+    merge_risk_rating: Optional[str] = None,
+    merge_risk_proof_artifact: Optional[str | Path] = None,
+    merge_risk_categories: Optional[Dict[str, Any]] = None,
+    merge_risk_not_run: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Compute explicit Merge verdict from risk classification, CI status, and audit proof.
+    """Compute explicit Merge verdict from risk classification, CI status, audit proof, and merge-risk score.
 
-    Verdicts (#189 / #182):
-    - AUTO-MERGE: low-risk + CI green + independent audit passed
-    - WAIT FOR CÉSAR: high-risk or normal tier, with the reason
-    - DO NOT MERGE: failing or missing checks, or builder self-review violation
+    Verdicts (#189 / #182 / #196):
+    - AUTO-MERGE: merge-risk low + CI green + independent audit passed
+    - WAIT FOR CÉSAR: merge-risk medium or high, or high-risk tier, with reason
+    - DO NOT MERGE: failing or missing checks, missing merge-risk run, or builder self-review violation
 
     Invariants:
     - The builder may NOT mark its own work as reviewed.
     - poteto-mode tests are not a review; passing tests alone do not grant review approval.
+    - merge-risk rating replaces the '< 50 lines' rule as the sole low-risk test.
+    - Missing merge-risk is marked NOT RUN with reason; never faked and never treated as low.
     """
     if classification is None:
         classification = classify_file_stats(stats if stats is not None else [])
@@ -493,6 +508,80 @@ def compute_merge_verdict(
                 if not any("audit: not run" in c.lower() for c in checks_not_run_list):
                     checks_not_run_list.append(corrupt_msg)
 
+    # Merge-risk scoring evaluation (#196):
+    resolved_rating = merge_risk_rating.lower() if merge_risk_rating else None
+    resolved_categories = merge_risk_categories
+    resolved_not_run = merge_risk_not_run
+
+    if merge_risk_proof_artifact is not None:
+        mr_art_path = Path(merge_risk_proof_artifact)
+        if not mr_art_path.is_file():
+            resolved_not_run = f"missing merge-risk proof artifact {merge_risk_proof_artifact}"
+            resolved_rating = None
+            not_run_msg = f"merge-risk: NOT RUN ({resolved_not_run})"
+            if not any("merge-risk: not run" in c.lower() for c in checks_not_run_list):
+                checks_not_run_list.append(not_run_msg)
+        else:
+            try:
+                mr_content = json.loads(mr_art_path.read_text(encoding="utf-8"))
+                resolved_rating = str(mr_content.get("rating", "")).lower()
+                resolved_categories = mr_content.get("categories")
+                run_msg = f"merge-risk: PASS ({resolved_rating} - {merge_risk_proof_artifact})"
+                if not any("merge-risk: pass" in c.lower() for c in checks_run_list):
+                    checks_run_list.append(run_msg)
+            except Exception as e:
+                resolved_not_run = f"unreadable merge-risk proof artifact: {e}"
+                resolved_rating = None
+                checks_not_run_list.append(f"merge-risk: NOT RUN ({resolved_not_run})")
+    elif resolved_rating:
+        run_msg = f"merge-risk: PASS ({resolved_rating})"
+        if not any("merge-risk: pass" in c.lower() for c in checks_run_list):
+            checks_run_list.append(run_msg)
+    elif resolved_not_run:
+        not_run_msg = f"merge-risk: NOT RUN ({resolved_not_run})"
+        if not any("merge-risk: not run" in c.lower() for c in checks_not_run_list):
+            checks_not_run_list.append(not_run_msg)
+    else:
+        # Check sibling merge-risk.json if audit_proof_artifact was passed
+        sibling_loaded = False
+        if audit_proof_artifact is not None:
+            sibling = Path(audit_proof_artifact).parent / "merge-risk.json"
+            if sibling.is_file():
+                try:
+                    s_data = json.loads(sibling.read_text(encoding="utf-8"))
+                    resolved_rating = str(s_data.get("rating", "")).lower()
+                    resolved_categories = s_data.get("categories")
+                    merge_risk_proof_artifact = str(sibling)
+                    run_msg = f"merge-risk: PASS ({resolved_rating} - {sibling})"
+                    if not any("merge-risk: pass" in c.lower() for c in checks_run_list):
+                        checks_run_list.append(run_msg)
+                    sibling_loaded = True
+                except Exception:
+                    pass
+
+        if not sibling_loaded and not resolved_rating:
+            if stats is not None and merge_risk is not None:
+                eval_res = merge_risk.evaluate_merge_risk(
+                    issue_id="dynamic",
+                    stats=stats,
+                    can_run=True,
+                    dry_run=True,
+                    audit_passed=audit_passed,
+                    audit_proof_artifact=audit_proof_artifact,
+                )
+                if eval_res.get("status") == "RUN":
+                    resolved_rating = eval_res.get("rating")
+                    resolved_categories = eval_res.get("categories")
+                    run_msg = f"merge-risk: PASS ({resolved_rating})"
+                    if not any("merge-risk: pass" in c.lower() for c in checks_run_list):
+                        checks_run_list.append(run_msg)
+                else:
+                    resolved_not_run = eval_res.get("reason", "evaluation failed")
+                    checks_not_run_list.append(f"merge-risk: NOT RUN ({resolved_not_run})")
+            else:
+                resolved_not_run = "merge-risk step did not run"
+                checks_not_run_list.append(f"merge-risk: NOT RUN ({resolved_not_run})")
+
     # Invariant 1: Builder cannot audit itself
     if auditor_model and builder_model and auditor_model.strip().lower() == builder_model.strip().lower():
         reason = "Builder may not mark its own work as reviewed (auditor model equals builder model)"
@@ -501,6 +590,9 @@ def compute_merge_verdict(
             "verdict_line": f"DO NOT MERGE ({reason})",
             "reason": reason,
             "risk_tier": tier,
+            "merge_risk_rating": resolved_rating,
+            "merge_risk_categories": resolved_categories,
+            "merge_risk_not_run": resolved_not_run,
             "checks_run": checks_run_list,
             "checks_not_run": checks_not_run_list,
             "merge_order": order_str,
@@ -515,6 +607,9 @@ def compute_merge_verdict(
             "verdict_line": f"DO NOT MERGE ({reason})",
             "reason": reason,
             "risk_tier": tier,
+            "merge_risk_rating": resolved_rating,
+            "merge_risk_categories": resolved_categories,
+            "merge_risk_not_run": resolved_not_run,
             "checks_run": checks_run_list,
             "checks_not_run": checks_not_run_list,
             "merge_order": order_str,
@@ -529,13 +624,16 @@ def compute_merge_verdict(
             "verdict_line": f"DO NOT MERGE ({reason})",
             "reason": reason,
             "risk_tier": tier,
+            "merge_risk_rating": resolved_rating,
+            "merge_risk_categories": resolved_categories,
+            "merge_risk_not_run": resolved_not_run,
             "checks_run": checks_run_list,
             "checks_not_run": checks_not_run_list,
             "merge_order": order_str,
             "classification": classification,
         }
 
-    # Invariant 4: High-Risk tier always halts and waits for César
+    # Invariant 4: High-Risk path / sensitive area always halts and waits for César
     if classification.get("is_high_risk", False) or tier == "high-risk":
         reason = f"High-risk tier: {reason_str}"
         return {
@@ -543,6 +641,9 @@ def compute_merge_verdict(
             "verdict_line": f"WAIT FOR CÉSAR ({reason})",
             "reason": reason,
             "risk_tier": tier,
+            "merge_risk_rating": resolved_rating or "high",
+            "merge_risk_categories": resolved_categories,
+            "merge_risk_not_run": resolved_not_run,
             "checks_run": checks_run_list,
             "checks_not_run": checks_not_run_list,
             "merge_order": order_str,
@@ -560,17 +661,18 @@ def compute_merge_verdict(
             "verdict_line": f"WAIT FOR CÉSAR ({reason})",
             "reason": reason,
             "risk_tier": tier,
+            "merge_risk_rating": resolved_rating or "medium",
+            "merge_risk_categories": resolved_categories,
+            "merge_risk_not_run": resolved_not_run,
             "checks_run": checks_run_list,
             "checks_not_run": checks_not_run_list,
             "merge_order": order_str,
             "classification": classification,
         }
 
-    # Invariant 6: Low-risk tier requires independent audit or reviewer approval.
-    # Note: poteto-mode tests are not a review.
+    # Invariant 6: Independent audit must be run and passed
     has_audit = audit_passed and bool(auditor_model)
     has_review = reviewer_approved and bool(reviewer_model)
-
     if not (has_audit or has_review):
         reason = "Failing or missing checks: independent audit not passed or missing proof (poteto-mode tests are not a review)"
         return {
@@ -578,18 +680,60 @@ def compute_merge_verdict(
             "verdict_line": f"DO NOT MERGE ({reason})",
             "reason": reason,
             "risk_tier": tier,
+            "merge_risk_rating": resolved_rating,
+            "merge_risk_categories": resolved_categories,
+            "merge_risk_not_run": resolved_not_run,
             "checks_run": checks_run_list,
             "checks_not_run": checks_not_run_list,
             "merge_order": order_str,
             "classification": classification,
         }
 
-    reason = "Low-risk + CI green + independent audit passed"
+    # Invariant 7: Merge-risk check (#196)
+    # Never treat a missing merge-risk run as low.
+    if resolved_not_run or not resolved_rating:
+        reason = f"Failing or missing checks: merge-risk: NOT RUN ({resolved_not_run or 'missing run or proof'})"
+        return {
+            "status": "DO NOT MERGE",
+            "verdict_line": f"DO NOT MERGE ({reason})",
+            "reason": reason,
+            "risk_tier": tier,
+            "merge_risk_rating": None,
+            "merge_risk_categories": resolved_categories,
+            "merge_risk_not_run": resolved_not_run or "missing run or proof",
+            "checks_run": checks_run_list,
+            "checks_not_run": checks_not_run_list,
+            "merge_order": order_str,
+            "classification": classification,
+        }
+
+    # Mapping: merge-risk medium or high -> WAIT FOR CÉSAR
+    if resolved_rating in ("medium", "high"):
+        reason = f"Merge-risk is {resolved_rating} ({tier} tier: {reason_str})"
+        return {
+            "status": "WAIT FOR CÉSAR",
+            "verdict_line": f"WAIT FOR CÉSAR ({reason})",
+            "reason": reason,
+            "risk_tier": tier,
+            "merge_risk_rating": resolved_rating,
+            "merge_risk_categories": resolved_categories,
+            "merge_risk_not_run": resolved_not_run,
+            "checks_run": checks_run_list,
+            "checks_not_run": checks_not_run_list,
+            "merge_order": order_str,
+            "classification": classification,
+        }
+
+    # Mapping: merge-risk low + no proven interrogate findings + green CI -> AUTO-MERGE
+    reason = "Low-risk (merge-risk: low) + CI green + independent audit passed"
     return {
         "status": "AUTO-MERGE",
         "verdict_line": f"AUTO-MERGE ({reason})",
         "reason": reason,
         "risk_tier": tier,
+        "merge_risk_rating": resolved_rating,
+        "merge_risk_categories": resolved_categories,
+        "merge_risk_not_run": resolved_not_run,
         "checks_run": checks_run_list,
         "checks_not_run": checks_not_run_list,
         "merge_order": order_str,
@@ -603,8 +747,32 @@ def format_merge_verdict_block(verdict_data: Dict[str, Any]) -> str:
         "## Merge verdict",
         "",
         f"- **Verdict**: {verdict_data['verdict_line']}",
-        "- **Checks Run**:",
     ]
+
+    rating = verdict_data.get("merge_risk_rating")
+    categories = verdict_data.get("merge_risk_categories")
+
+    if rating:
+        lines.append(f"- **Merge Risk**: {rating}")
+        if categories:
+            cat_order = [
+                ("alignment", "Alignment"),
+                ("impact", "Impact"),
+                ("verification", "Verification"),
+                ("rollback", "Rollback cost"),
+                ("error_detection", "Error detection"),
+            ]
+            for key, label in cat_order:
+                cat = categories.get(key, {})
+                verdict = cat.get("verdict", "")
+                emoji = cat.get("emoji", "")
+                reasons = cat.get("reasons", [])
+                reason_summary = "; ".join(reasons) if reasons else "No details"
+                lines.append(f"  - **{label}**: {verdict} {emoji} ({reason_summary})")
+    elif verdict_data.get("merge_risk_not_run"):
+        lines.append(f"- **Merge Risk**: NOT RUN ({verdict_data['merge_risk_not_run']})")
+
+    lines.append("- **Checks Run**:")
     if verdict_data.get("checks_run"):
         for c in verdict_data["checks_run"]:
             lines.append(f"  - {c}")
@@ -675,7 +843,7 @@ def main() -> int:
     parser.add_argument('--ci-passed', action='store_true', default=False, help='Indicate that CI checks are green')
     parser.add_argument('--ci-failed', action='store_true', default=False, help='Indicate that CI checks failed')
     parser.add_argument('--audit-passed', action='store_true', default=False, help='Indicate that independent audit passed')
-    parser.add_argument('--auditor-model', type=str, default=None, help='Model used for independent audit (e.g. grok-4.7)')
+    parser.add_argument('--auditor-model', type=str, default=None, help='Model used for independent audit (e.g. gemini-3.8-flash-high)')
     parser.add_argument('--builder-model', type=str, default=None, help='Model used by builder (from models.yml)')
     parser.add_argument('--reviewer-approved', action='store_true', default=False, help='Indicate reviewer agent approved')
     parser.add_argument('--reviewer-model', type=str, default=None, help='Model used by reviewer agent')
@@ -683,6 +851,9 @@ def main() -> int:
     parser.add_argument('--check-not-run', action='append', default=[], help='Check NOT RUN with reason (can be repeated)')
     parser.add_argument('--merge-order', type=str, default=None, help='Merge order for stacked PRs')
     parser.add_argument('--audit-proof-file', '--audit-proof-artifact', dest='audit_proof_artifact', type=str, default=None, help='Path to audit proof artifact (artifacts/<id>/audit.json)')
+    parser.add_argument('--merge-risk-proof-file', '--merge-risk-proof-artifact', dest='merge_risk_proof_artifact', type=str, default=None, help='Path to merge-risk proof artifact (artifacts/<id>/merge-risk.json)')
+    parser.add_argument('--merge-risk-rating', type=str, default=None, help='Merge-risk rating (low, medium, high)')
+    parser.add_argument('--merge-risk-not-run', type=str, default=None, help='Indicate merge-risk was NOT RUN with reason')
 
     args = parser.parse_args()
 
@@ -712,6 +883,9 @@ def main() -> int:
             checks_not_run=args.check_not_run,
             merge_order=args.merge_order,
             audit_proof_artifact=args.audit_proof_artifact,
+            merge_risk_rating=args.merge_risk_rating,
+            merge_risk_proof_artifact=args.merge_risk_proof_artifact,
+            merge_risk_not_run=args.merge_risk_not_run,
         )
         print(format_merge_verdict_block(verdict_res))
         return 0

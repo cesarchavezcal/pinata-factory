@@ -20,17 +20,17 @@ class TestScorePR(unittest.TestCase):
 
     def test_default_scorer_model_is_gemini_flash_low(self):
         model = get_configured_scorer_model()
-        self.assertEqual(model, "gemini-3.8-flash-low")
+        self.assertEqual(model, "gemini-4-hydrogen-low")
 
     def test_check_scorer_availability_success(self):
-        model = check_scorer_availability("gemini-3.8-flash-low")
-        self.assertEqual(model, "gemini-3.8-flash-low")
+        model = check_scorer_availability("gemini-4-hydrogen-low")
+        self.assertEqual(model, "gemini-4-hydrogen-low")
 
     def test_check_scorer_availability_halts_on_unavailability(self):
         os.environ["SCORER_MODEL_UNAVAILABLE"] = "1"
         try:
             with self.assertRaises(ScorerModelUnavailableError) as ctx:
-                check_scorer_availability("gemini-3.8-flash-low")
+                check_scorer_availability("gemini-4-hydrogen-low")
             self.assertIn("unavailable", str(ctx.exception).lower())
             self.assertIn("no fallback", str(ctx.exception).lower())
         finally:
@@ -63,7 +63,7 @@ index 0000000..7654321
 """
         result = score_pr_diff(clean_diff, summary="feat: sample tracer-bullet\n\nCloses #42")
         self.assertGreaterEqual(result["score"], 9.0)
-        self.assertEqual(result["model"], "gemini-3.8-flash-low")
+        self.assertEqual(result["model"], "gemini-4-hydrogen-low")
         self.assertIn("tracer-bullet", result["reason"].lower())
         self.assertIn("test coverage", result["reason"].lower())
 
@@ -79,11 +79,11 @@ index 0000000..7654321
         result = {
             "score": 9.5,
             "reason": "Concise tracer-bullet slice, comprehensive unit test coverage included",
-            "model": "gemini-3.8-flash-low",
+            "model": "gemini-4-hydrogen-low",
         }
         md = format_pr_score_markdown(result)
         self.assertIn("- **PR Score**: 9.5/10", md)
-        self.assertIn("gemini-3.8-flash-low", md)
+        self.assertIn("gemini-4-hydrogen-low", md)
 
     def test_score_pr_cli_check_model(self):
         cmd = [sys.executable, str(self.repo_root / "scripts" / "score_pr.py"), "--check-model"]
@@ -104,7 +104,7 @@ index 0000000..7654321
         res = subprocess.run(cmd, capture_output=True, text=True)
         self.assertEqual(res.returncode, 0)
         self.assertIn('"score"', res.stdout)
-        self.assertIn("gemini-3.8-flash-low", res.stdout)
+        self.assertIn("gemini-4-hydrogen-low", res.stdout)
 
 
 if __name__ == "__main__":

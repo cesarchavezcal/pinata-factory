@@ -17,10 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Added
+- Add merge-risk scoring (alignment, impact, verification, rollback, monitoring) to merge verdict ([#196](https://github.com/cesarchavezcal/subzero-agent-factory/issues/196)).
 - Run pstack interrogate skill as independent Phase 4b adversarial audit ([#195](https://github.com/cesarchavezcal/subzero-agent-factory/issues/195)).
 - Auto-sync and auto-close parent epics upon sub-issue PR merge when all checklist sub-issues are closed ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Changed
+- Switch factory Gemini roles to Gemini 4 Hydrogen (builder/planners `gemini-4-hydrogen-high`, scorer `gemini-4-hydrogen-low`), remove hardcoded Grok defaults, and configure auditor as `gemini-3.8-flash-high` ([#198](https://github.com/cesarchavezcal/subzero-agent-factory/issues/198)).
 - Fix doc and code drift from factory briefing (fallback models, stale reviewer setup links, repo rename, daemon dry-run flag) ([#180](https://github.com/cesarchavezcal/subzero-agent-factory/issues/180)).
 - Wire project selection intake, workspace boundary guards, and active project fallback into runner and documentation ([#150](https://github.com/cesarchavezcal/subzero-agent-factory/issues/150)).
 - Implement interactive project selector module, skill, and workspace boundary guard ([#149](https://github.com/cesarchavezcal/subzero-agent-factory/issues/149)).

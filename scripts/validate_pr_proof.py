@@ -6,8 +6,8 @@ Enforces:
 1. Proof file existence: Any proof file referenced in the PR body (e.g. artifacts/<id>/verify.md,
    artifacts/<id>/audit.json) must physically exist in the repository.
 2. Independent auditor isolation: audit.json must NOT list the same model as the builder.
-3. No self-auditing Gemini threads: A Gemini builder thread cannot be treated as its own auditor;
-   an independent grok-4.7 auditor is strictly required.
+3. No self-auditing threads: A builder thread cannot be treated as its own auditor;
+   an independent auditor (distinct from builder) is strictly required.
 4. Pass verdict requirement: audit.json must contain verdict "PASS".
 5. Unverified claims prevention: Steps not run must be explicitly labeled "NOT RUN: <reason>".
 """
@@ -110,16 +110,31 @@ def validate_pr_proof(
 
     # Discover any audit.json files referenced or present under artifacts
     audit_files: List[Path] = []
-    for ref in referenced_paths:
-        if ref.endswith("audit.json") or "audit" in Path(ref).name.lower():
-            resolved = Path(ref) if Path(ref).is_absolute() else repo_root / ref
-            if resolved.is_file() and resolved not in audit_files:
-                audit_files.append(resolved)
+    if not audit_not_run:
+        for ref in referenced_paths:
+            if ref.endswith("audit.json") or "audit" in Path(ref).name.lower():
+                resolved = Path(ref) if Path(ref).is_absolute() else repo_root / ref
+                if resolved.is_file() and resolved not in audit_files:
+                    audit_files.append(resolved)
 
-    if not audit_files and artifacts_dir.is_dir():
-        for p in artifacts_dir.rglob("*.json"):
-            if "audit" in p.name.lower() and p.is_file() and p not in audit_files:
-                audit_files.append(p)
+        if not audit_files and artifacts_dir.is_dir():
+            # Check issue-specific artifact dir if detectable
+            issue_id = None
+            issue_match = re.search(r"(?:closes|fixes|issue)\s*[:#]\s*#?(\d+)", body_text, re.IGNORECASE)
+            if issue_match:
+                issue_id = issue_match.group(1)
+            else:
+                for rp in referenced_paths:
+                    m = re.search(r"artifacts/(\d+)/", rp)
+                    if m:
+                        issue_id = m.group(1)
+                        break
+
+            search_dirs = [artifacts_dir / issue_id] if issue_id and (artifacts_dir / issue_id).is_dir() else [artifacts_dir]
+            for sdir in search_dirs:
+                for p in sdir.rglob("*.json"):
+                    if "audit" in p.name.lower() and p.is_file() and p not in audit_files:
+                        audit_files.append(p)
 
     # If audit PASS is claimed without NOT RUN, an audit file is required
     claims_audit_pass = bool(
@@ -164,11 +179,18 @@ def validate_pr_proof(
         # Check: Gemini builder cannot audit itself (must differ from builder)
         if "gemini" in effective_builder.lower() and "gemini" in model.lower():
             is_designated_auditor = bool(auditor and model.lower() == auditor.lower())
-            if not is_designated_auditor and "gemini-4" not in model.lower():
+            if not is_designated_auditor:
                 raise ProofValidationError(
                     f"A Gemini builder thread cannot be treated as its own auditor (auditor='{model}'). "
-                    f"Independent {auditor or 'gemini-4-hydrogen'} auditor required."
+                    f"Independent {auditor or 'configured'} auditor required."
                 )
+
+        # Check: auditor in audit.json must match models.yml auditor
+        if auditor and model.lower() != auditor.lower():
+            raise ProofValidationError(
+                f"audit.json specifies auditor '{model}', but models.yml specifies '{auditor}'. "
+                f"Independent {auditor} auditor required."
+            )
 
         # Check: verdict must be PASS
         if verdict != "PASS":
