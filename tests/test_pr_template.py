@@ -60,6 +60,19 @@ class TestPullRequestTemplate(unittest.TestCase):
         cleaned = content.replace("never use Refs #N", "")
         self.assertNotIn("Refs #", cleaned)
 
+    def test_pr_template_requires_merge_verdict(self):
+        with open(self.template_path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        self.assertIn("## Merge verdict", content)
+        self.assertIn("AUTO-MERGE", content)
+        self.assertIn("WAIT FOR CÉSAR", content)
+        self.assertIn("DO NOT MERGE", content)
+        self.assertIn("Checks Run", content)
+        self.assertIn("Checks NOT RUN", content)
+        self.assertIn("Merge Order", content)
+
 
 if __name__ == "__main__":
     unittest.main()
+

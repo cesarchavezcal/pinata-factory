@@ -36,6 +36,15 @@ verdict: PASS
 ```
 
 Closes #<!-- number (never use Refs #N; for final deploy sub-issue of an epic, also add Closes #EPIC) -->
+
+## Merge verdict
+
+- **Verdict**: <AUTO-MERGE | WAIT FOR CÉSAR (<reason>) | DO NOT MERGE (<reason>)>
+- **Checks Run**:
+  - <check>: <proof / exitCode>
+- **Checks NOT RUN**:
+  - <check>: NOT RUN: <reason>
+- **Merge Order**: <PR stack merge order, e.g. PR #188 -> PR #189, or "None / direct on main">
 ```
 
 ## Sections
@@ -179,3 +188,17 @@ Execution-based evidence is A-tier: test results, console output showing exact t
 ### Closes #N
 
 Mandatory issue closing directive. Always use `Closes #N` (never `Refs #N`). For the final deploy sub-issue of an epic, also append `Closes #<EPIC_NUMBER>`.
+
+### Merge verdict
+
+Mandatory explicit Merge verdict line at the end of every PR body, one of:
+- `AUTO-MERGE (low-risk + CI green + independent audit passed)`
+- `WAIT FOR CÉSAR (high-risk or normal tier, with the reason)`
+- `DO NOT MERGE (failing or missing checks)`
+
+Requirements:
+- The verdict is computed from `scripts/classify_pr_risk.py` output + CI status + audit proof, not self-asserted by the builder.
+- The builder may NOT mark its own work as reviewed (`builder != auditor`, `builder != reviewer`).
+- `poteto-mode` tests are NOT a review; passing tests alone do not grant review approval.
+- Must explicitly list checks run vs checks `NOT RUN` (with real proof files or commands).
+- Must explicitly declare the merge order for stacked PRs (e.g. `PR #188 -> PR #189` or `None (direct on main)`).

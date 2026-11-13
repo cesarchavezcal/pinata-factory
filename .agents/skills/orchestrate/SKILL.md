@@ -142,4 +142,20 @@ The `$orchestrate` final report in the thread MUST include a step checklist show
 | **Phase 4b: Adversarial Audit** | Read-only grok-4.7 T3 thread | `artifacts/<id>/audit.json` (or NOT RUN) |
 | **Phase 5: PR & Lint Gate** | `python3 scripts/review_pr.py` | PR #`<number>` |
 
+---
+
+## Final Merge Verdict Requirement
+
+Every `$orchestrate` final report in the thread and PR body MUST end with an explicit Merge verdict line, one of:
+- `AUTO-MERGE (low-risk + CI green + independent audit passed)`
+- `WAIT FOR CÉSAR (high-risk or normal tier, with the reason)`
+- `DO NOT MERGE (failing or missing checks)`
+
+Requirements:
+- The verdict is computed from `scripts/classify_pr_risk.py` output + CI status + audit proof, not self-asserted by the builder.
+- The builder may NOT mark its own work as reviewed (`builder != auditor`, `builder != reviewer`).
+- `poteto-mode` tests are NOT a review; passing tests alone do not grant review approval.
+- Must explicitly list which checks ran vs `NOT RUN` (with real proof files or commands).
+- Must explicitly state the merge order for stacked PRs (e.g. `PR #188 -> PR #189` or `None (direct on main)`).
+
 

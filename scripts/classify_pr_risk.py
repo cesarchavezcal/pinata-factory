@@ -336,8 +336,173 @@ def can_auto_merge(
     return False, 'Auto-merge blocked'
 
 
+def compute_merge_verdict(
+    stats: Optional[List[Dict[str, Any]]] = None,
+    classification: Optional[Dict[str, Any]] = None,
+    ci_passed: bool = True,
+    audit_passed: bool = True,
+    auditor_model: Optional[str] = None,
+    builder_model: Optional[str] = None,
+    reviewer_approved: bool = False,
+    reviewer_model: Optional[str] = None,
+    builder_tests_passed: bool = False,
+    checks_run: Optional[List[str]] = None,
+    checks_not_run: Optional[List[str]] = None,
+    merge_order: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Compute explicit Merge verdict from risk classification, CI status, and audit proof.
+
+    Verdicts (#189 / #182):
+    - AUTO-MERGE: low-risk + CI green + independent audit passed
+    - WAIT FOR CÉSAR: high-risk or normal tier, with the reason
+    - DO NOT MERGE: failing or missing checks, or builder self-review violation
+
+    Invariants:
+    - The builder may NOT mark its own work as reviewed.
+    - poteto-mode tests are not a review; passing tests alone do not grant review approval.
+    """
+    if classification is None:
+        classification = classify_file_stats(stats if stats is not None else [])
+
+    tier = classification.get("risk_tier") or classification.get("classification", "high-risk")
+    reasons = classification.get("reasons", [])
+    reason_str = "; ".join(reasons) if reasons else "No details"
+
+    checks_run_list = list(checks_run) if checks_run else []
+    checks_not_run_list = list(checks_not_run) if checks_not_run else []
+    order_str = merge_order.strip() if merge_order else "None (direct on main)"
+
+    # Invariant 1: Builder cannot audit itself
+    if auditor_model and builder_model and auditor_model.strip().lower() == builder_model.strip().lower():
+        reason = "Builder may not mark its own work as reviewed (auditor model equals builder model)"
+        return {
+            "status": "DO NOT MERGE",
+            "verdict_line": f"DO NOT MERGE ({reason})",
+            "reason": reason,
+            "risk_tier": tier,
+            "checks_run": checks_run_list,
+            "checks_not_run": checks_not_run_list,
+            "merge_order": order_str,
+            "classification": classification,
+        }
+
+    # Invariant 2: Builder cannot review itself
+    if reviewer_approved and reviewer_model and builder_model and reviewer_model.strip().lower() == builder_model.strip().lower():
+        reason = "Builder may not mark its own work as reviewed (reviewer model equals builder model)"
+        return {
+            "status": "DO NOT MERGE",
+            "verdict_line": f"DO NOT MERGE ({reason})",
+            "reason": reason,
+            "risk_tier": tier,
+            "checks_run": checks_run_list,
+            "checks_not_run": checks_not_run_list,
+            "merge_order": order_str,
+            "classification": classification,
+        }
+
+    # Invariant 3: CI check green requirement
+    if not ci_passed:
+        reason = "Failing or missing checks: CI check not green"
+        return {
+            "status": "DO NOT MERGE",
+            "verdict_line": f"DO NOT MERGE ({reason})",
+            "reason": reason,
+            "risk_tier": tier,
+            "checks_run": checks_run_list,
+            "checks_not_run": checks_not_run_list,
+            "merge_order": order_str,
+            "classification": classification,
+        }
+
+    # Invariant 4: High-Risk tier always halts and waits for César
+    if classification.get("is_high_risk", False) or tier == "high-risk":
+        reason = f"High-risk tier: {reason_str}"
+        return {
+            "status": "WAIT FOR CÉSAR",
+            "verdict_line": f"WAIT FOR CÉSAR ({reason})",
+            "reason": reason,
+            "risk_tier": tier,
+            "checks_run": checks_run_list,
+            "checks_not_run": checks_not_run_list,
+            "merge_order": order_str,
+            "classification": classification,
+        }
+
+    # Invariant 5: Normal tier routes to reviewer agent and waits for César
+    if classification.get("is_normal", False) or tier == "normal":
+        if not reviewer_approved:
+            reason = f"Normal risk tier: awaiting reviewer agent approval ({reason_str})"
+        else:
+            reason = f"Normal risk tier: reviewer approved ({reason_str})"
+        return {
+            "status": "WAIT FOR CÉSAR",
+            "verdict_line": f"WAIT FOR CÉSAR ({reason})",
+            "reason": reason,
+            "risk_tier": tier,
+            "checks_run": checks_run_list,
+            "checks_not_run": checks_not_run_list,
+            "merge_order": order_str,
+            "classification": classification,
+        }
+
+    # Invariant 6: Low-risk tier requires independent audit or reviewer approval.
+    # Note: poteto-mode tests are not a review.
+    has_audit = audit_passed and bool(auditor_model)
+    has_review = reviewer_approved and bool(reviewer_model)
+
+    if not (has_audit or has_review):
+        reason = "Failing or missing checks: independent audit not passed or missing proof (poteto-mode tests are not a review)"
+        return {
+            "status": "DO NOT MERGE",
+            "verdict_line": f"DO NOT MERGE ({reason})",
+            "reason": reason,
+            "risk_tier": tier,
+            "checks_run": checks_run_list,
+            "checks_not_run": checks_not_run_list,
+            "merge_order": order_str,
+            "classification": classification,
+        }
+
+    reason = "Low-risk + CI green + independent audit passed"
+    return {
+        "status": "AUTO-MERGE",
+        "verdict_line": f"AUTO-MERGE ({reason})",
+        "reason": reason,
+        "risk_tier": tier,
+        "checks_run": checks_run_list,
+        "checks_not_run": checks_not_run_list,
+        "merge_order": order_str,
+        "classification": classification,
+    }
+
+
+def format_merge_verdict_block(verdict_data: Dict[str, Any]) -> str:
+    """Format verdict dictionary into standardized markdown block."""
+    lines = [
+        "## Merge verdict",
+        "",
+        f"- **Verdict**: {verdict_data['verdict_line']}",
+        "- **Checks Run**:",
+    ]
+    if verdict_data.get("checks_run"):
+        for c in verdict_data["checks_run"]:
+            lines.append(f"  - {c}")
+    else:
+        lines.append("  - None")
+
+    lines.append("- **Checks NOT RUN**:")
+    if verdict_data.get("checks_not_run"):
+        for c in verdict_data["checks_not_run"]:
+            lines.append(f"  - {c}")
+    else:
+        lines.append("  - None")
+
+    lines.append(f"- **Merge Order**: {verdict_data.get('merge_order', 'None (direct on main)')}")
+    return "\n".join(lines)
+
+
 def apply_pr_label(pr_number: int, classification: str) -> None:
-    """Apply the risk label to a GitHub pull request via ."""
+    """Apply the risk label to a GitHub pull request via gh."""
     valid_labels = {'low-risk', 'normal', 'high-risk', 'needs-approval'}
     label_to_apply = 'high-risk' if classification in {'high-risk', 'needs-approval'} else classification
     if label_to_apply not in valid_labels:
@@ -384,6 +549,19 @@ def main() -> int:
     parser.add_argument('--label', action='store_true', help='Output only the label string (low-risk, normal, or high-risk)')
     parser.add_argument('--apply-pr', type=int, default=None, help='PR number to apply the resulting risk label to via gh')
 
+    # Merge verdict arguments (#189)
+    parser.add_argument('--verdict', action='store_true', help='Compute and output the explicit Merge verdict line/block')
+    parser.add_argument('--ci-passed', action='store_true', default=False, help='Indicate that CI checks are green')
+    parser.add_argument('--ci-failed', action='store_true', default=False, help='Indicate that CI checks failed')
+    parser.add_argument('--audit-passed', action='store_true', default=False, help='Indicate that independent audit passed')
+    parser.add_argument('--auditor-model', type=str, default=None, help='Model used for independent audit (e.g. grok-4.7)')
+    parser.add_argument('--builder-model', type=str, default=None, help='Model used by builder (from models.yml)')
+    parser.add_argument('--reviewer-approved', action='store_true', default=False, help='Indicate reviewer agent approved')
+    parser.add_argument('--reviewer-model', type=str, default=None, help='Model used by reviewer agent')
+    parser.add_argument('--check-run', action='append', default=[], help='Check executed with proof (can be repeated)')
+    parser.add_argument('--check-not-run', action='append', default=[], help='Check NOT RUN with reason (can be repeated)')
+    parser.add_argument('--merge-order', type=str, default=None, help='Merge order for stacked PRs')
+
     args = parser.parse_args()
 
     if args.stdin:
@@ -396,6 +574,24 @@ def main() -> int:
 
     if args.apply_pr:
         apply_pr_label(args.apply_pr, result['classification'])
+
+    if args.verdict:
+        ci_status = args.ci_passed and not args.ci_failed
+        verdict_res = compute_merge_verdict(
+            stats=stats,
+            classification=result,
+            ci_passed=ci_status,
+            audit_passed=args.audit_passed,
+            auditor_model=args.auditor_model,
+            builder_model=args.builder_model,
+            reviewer_approved=args.reviewer_approved,
+            reviewer_model=args.reviewer_model,
+            checks_run=args.check_run,
+            checks_not_run=args.check_not_run,
+            merge_order=args.merge_order,
+        )
+        print(format_merge_verdict_block(verdict_res))
+        return 0
 
     if args.label:
         print(result['classification'])
