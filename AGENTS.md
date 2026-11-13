@@ -184,7 +184,7 @@ Execution follows the official pstack [`poteto-mode`](.agents/skills/poteto-mode
    - Green CI (`ci`) alone **never** authorizes a merge.
    - Before merging, every PR must pass:
      - **Green CI check (`ci`)** on the current head rebased onto `main`.
-     - **Phase 4a Runtime Verification** running `.agents/skills/verify-app` (or `verify-<app>`) with `exitCode === 0` using the configured `builder` model.
+     - **Phase 4a Runtime Verification**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy). When present, run `verify-<app>` with `exitCode === 0` using the configured `builder` model.
      - **Phase 4b Independent Interrogation** using the configured `auditor` model from `models.yml` (e.g., `grok-4.7`, `reasoningEffort: high`, [`.cursor/agents/interrogator-grok.md`](.cursor/agents/interrogator-grok.md)) auditing the diff, spec, and verification evidence (`verdict: PASS`).
 3. **Rework Escalation (Up to 2 Attempts)**:
    - If Phase 4a or Phase 4b fails, increment `retryCount` and escalate the rework pass using the configured `planner` or `builder` model (ensuring it differs from the `auditor`, `maxRetries: 2`).
@@ -230,6 +230,13 @@ Beyond the inner task execution loop, the factory runs an asynchronous evaluativ
 4. **HITL Delivery Gate (ADR 0001)**:
    - Self-evolution PRs strictly require human approval (`cesarchavezcal`) and MUST NOT auto-merge.
    - Every self-evolution PR must include a structured **Receipt of Causality** citing the contributing lesson IDs, repetition counts, and expected behavioral changes.
+5. **Skill Placement & Creation Rule (César's Rule 2026-11-13)**:
+   - Before the factory adds or creates any skill, it MUST stop and ask César:
+     > **"Is this skill generic or project-specific?"**
+     and wait for his response.
+   - **Generic skills & templates**: Live in the factory hub (`.agents/skills/`).
+   - **Project-specific skills**: Live in the target project's repo (`.agents/skills/`).
+   - Never put a project-specific skill into the factory hub. Generic templates like `verify-app` stay in the hub and instruct users to copy them into the project's own repository. The factory uses `verify-<app>` from the target repo, and marks verify `NOT RUN: no verify-<app> skill in target repo` if missing (never falling back to a hub copy).
 
 ---
 

@@ -29,3 +29,7 @@ Your responsibility is to turn repeated failure patterns in `.factory/memory/pat
 3. **Safety Gate**:
    - Every self-evolution PR MUST target `main`.
    - Never auto-merge. Await explicit human review and approval from `cesarchavezcal`.
+4. **Skill Placement Rule (César's Rule 2026-11-13)**:
+   - Before adding or creating any skill, stop and ask César: **"Is this skill generic or project-specific?"** and wait.
+   - Generic skills live in the factory hub (`.agents/skills/`); project-specific skills live in the target project's repo (`.agents/skills/`).
+

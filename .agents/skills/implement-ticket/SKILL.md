@@ -33,11 +33,12 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
 
 Before running any phase or modifying any repository file, the orchestrator MUST perform these mandatory prerequisite checks:
 1. **Read `poteto-mode`**: Read [`poteto-mode`](../poteto-mode/SKILL.md) completely. Its TDD discipline, concise reporting, and unslopped execution are non-negotiable hard rules.
-2. **Read `verify-<app>`**: Identify target repository and read its dedicated verification skill `verify-<app>` (e.g. [`verify-app`](../verify-app/SKILL.md) or repo-specific skill like `verify-pinata`).
-3. **Missing Verification Gate**: If `verify-<app>` does not exist for the target repository:
+2. **Read `verify-<app>`**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree. Generic templates like [`verify-app`](../verify-app/SKILL.md) live in the hub, but project-specific verification skills live in the target repository's worktree. Never fall back to a hub copy.
+3. **Missing Verification Gate**: If `verify-<app>` does not exist in the target repo worktree:
+   - Mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy).
    - **STOP execution immediately**.
    - Do NOT edit code, do NOT build, do NOT guess.
-   - Stop and ask César in the thread final message to create or configure `verify-<app>` for the project.
+   - Stop and ask César in the thread final message to create or configure `verify-<app>` in the target repository.
 
 ---
 
@@ -98,9 +99,10 @@ Before running any phase or modifying any repository file, the orchestrator MUST
 
 1. **Runtime Verification**:
    - Model: Configured `builder` model.
-   - Run the application verification suite ([`verify-app`](../verify-app/SKILL.md) / `verify-<app>`).
+   - Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy).
+   - When present in target repo, run the application verification suite (`verify-<app>`).
    - Verify all unit, integration, and runtime checks pass cleanly (`exitCode === 0`).
-   - **Required Proof File**: Save runtime verification evidence (including screenshots or Playwright traces) to `artifacts/<id>/verify.md`.
+   - **Required Proof File**: Save runtime verification evidence (including screenshots or Playwright traces) to `artifacts/<id>/verify.md` (or record `NOT RUN: no verify-<app> skill in target repo`).
 2. **Adversarial Audit (Separate Read-Only T3 Thread with grok-4.7)**:
    - Model: Read `auditor` from [`models.yml`](../../../models.yml) (configured `grok-4.7`).
    - Invariant: A Gemini builder thread cannot be treated as its own auditor (`auditor != builder`).
@@ -187,7 +189,7 @@ The orchestrator's final report in the thread MUST include a step checklist show
 | **Phase 1: Context Scout** | Context reconnaissance commands | `artifacts/<id>/context.md` |
 | **Phase 2: Planning & Grilling** | Plan specification generation | `artifacts/<id>/plan.md` |
 | **Phase 3: Build (`poteto-mode` + `tdd`)** | `python3 -m unittest ...` | `artifacts/<id>/test-evidence.txt` |
-| **Phase 4a: Verification** | `verify-<app>` runner | `artifacts/<id>/verify.md` (or NOT RUN) |
+| **Phase 4a: Verification** | Look for `.agents/skills/verify-<app>/SKILL.md` in target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy) | `artifacts/<id>/verify.md` (or NOT RUN: no verify-<app> skill in target repo) |
 | **Phase 4b: Adversarial Audit** | Read-only grok-4.7 T3 thread | `artifacts/<id>/audit.json` (or NOT RUN) |
 | **Phase 5: PR & Lint Gate** | `python3 scripts/review_pr.py` | PR #`<number>` |
 
@@ -206,4 +208,15 @@ Requirements:
 - `poteto-mode` tests are NOT a review; passing tests alone do not grant review approval.
 - Must explicitly list which checks ran vs `NOT RUN` (with real proof files or commands).
 - Must explicitly state the merge order for stacked PRs (e.g. `PR #188 -> PR #189` or `None (direct on main)`).
+
+---
+
+## Skill Placement & Creation Rule (César's Rule 2026-11-13)
+
+Before the factory adds or creates any skill, it MUST stop and ask César:
+> **"Is this skill generic or project-specific?"**
+and wait for his response.
+- **Generic skills & templates**: Live in the factory hub (`.agents/skills/`).
+- **Project-specific skills**: Live in the target project's repo (`.agents/skills/`).
+Never put a project-specific skill into the factory hub. When running Phase 4a verification, look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy).
 
