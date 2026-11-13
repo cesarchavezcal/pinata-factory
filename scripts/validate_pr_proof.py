@@ -243,10 +243,13 @@ def main() -> int:
 
     pr_body_content = ""
     if args.pr_body:
-        p = Path(args.pr_body)
-        if p.is_file():
-            pr_body_content = p.read_text(encoding="utf-8")
-        else:
+        try:
+            p = Path(args.pr_body)
+            if "\n" not in args.pr_body and len(args.pr_body) < 1024 and p.is_file():
+                pr_body_content = p.read_text(encoding="utf-8")
+            else:
+                pr_body_content = args.pr_body
+        except (OSError, ValueError):
             pr_body_content = args.pr_body
     elif args.pr:
         cmd = ["gh", "pr", "view", str(args.pr)]
