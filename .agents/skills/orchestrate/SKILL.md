@@ -48,7 +48,7 @@ Use when you want to analyze an initiative, synthesize a spec, and break it down
 - **Workflow Sequence**: [`wayfinder`](../wayfinder/SKILL.md) $\to$ [`grill-with-docs`](../grill-with-docs/SKILL.md) $\to$ [`to-spec`](../to-spec/SKILL.md) $\to$ [`to-tickets`](../to-tickets/SKILL.md)
 - **Rules**:
   - Pure planning & decomposition: modifies zero application source files.
-  - **Required Planning Artifacts**: As soon as `grill-with-docs` finishes and decisions are crystallized, `$orchestrate plan` MUST persist the reconnaissance brief and `to-spec` specification into `artifacts/<id>/`:
+  - **Required Planning Artifacts**: As soon as `grill-with-docs` finishes and decisions are crystallized, `$orchestrate plan` MUST persist the reconnaissance brief and `to-spec` specification into `<target_repo_root>/artifacts/<id>/` (i.e. `artifacts/<id>/` inside the active target project's repository or worktree; never write client project artifacts into the Factory Hub root):
     - Context scout brief: `artifacts/<id>/context.md`
     - Synthesized plan specification (`to-spec` output): `artifacts/<id>/plan.md`
   - Every created sub-issue MUST receive the `agent` label.

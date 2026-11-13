@@ -1,0 +1,81 @@
+test_create_worktree_carries_planning_artifacts (tests.test_artifact_routing.TestArtifactRouting.test_create_worktree_carries_planning_artifacts)
+WorktreeManager.create_worktree copies <target_repo>/artifacts/<id>/(context|plan).md into the new worktree. ... ok
+test_merge_risk_writes_to_target_repo_root (tests.test_artifact_routing.TestArtifactRouting.test_merge_risk_writes_to_target_repo_root)
+evaluate_merge_risk writes artifacts/<id>/merge-risk.json inside the target repo root. ... ok
+test_resolve_target_repo_root_priority (tests.test_artifact_routing.TestArtifactRouting.test_resolve_target_repo_root_priority)
+resolve_target_repo_root prioritizes explicit repo_root -> CWD git toplevel -> active_project.json -> ROOT_DIR. ... ok
+test_skills_specify_target_repo_root_for_artifacts (tests.test_artifact_routing.TestArtifactRouting.test_skills_specify_target_repo_root_for_artifacts)
+orchestrate, plan-epic, and implement-ticket skills require writing artifacts inside <target_repo_root>/artifacts/<id>/. ... ok
+test_agents_md_documentation (tests.test_orchestrate_skill.TestOrchestrateSkill.test_agents_md_documentation) ... ok
+test_backward_compatibility_aliases (tests.test_orchestrate_skill.TestOrchestrateSkill.test_backward_compatibility_aliases) ... ok
+test_frontmatter (tests.test_orchestrate_skill.TestOrchestrateSkill.test_frontmatter) ... ok
+test_orchestrate_skill_exists (tests.test_orchestrate_skill.TestOrchestrateSkill.test_orchestrate_skill_exists) ... ok
+test_orchestrate_skill_requires_merge_verdict (tests.test_orchestrate_skill.TestOrchestrateSkill.test_orchestrate_skill_requires_merge_verdict) ... ok
+test_plan_mode_persists_context_and_plan_artifacts (tests.test_orchestrate_skill.TestOrchestrateSkill.test_plan_mode_persists_context_and_plan_artifacts) ... ok
+test_planning_skills_enabled_for_model_invocation (tests.test_orchestrate_skill.TestOrchestrateSkill.test_planning_skills_enabled_for_model_invocation) ... ok
+test_readme_md_documentation (tests.test_orchestrate_skill.TestOrchestrateSkill.test_readme_md_documentation) ... ok
+test_routing_matrix_subcommands (tests.test_orchestrate_skill.TestOrchestrateSkill.test_routing_matrix_subcommands) ... ok
+test_evaluate_high_risk_pr_due_to_sensitive_path (tests.test_merge_risk.TestMergeRiskEvaluator.test_evaluate_high_risk_pr_due_to_sensitive_path) ... ok
+test_evaluate_low_risk_pr (tests.test_merge_risk.TestMergeRiskEvaluator.test_evaluate_low_risk_pr) ... ok
+test_not_run_path_does_not_create_proof_artifact (tests.test_merge_risk.TestMergeRiskEvaluator.test_not_run_path_does_not_create_proof_artifact) ... ok
+test_verification_is_poor_if_audit_lacks_reviewer_evidence (tests.test_merge_risk.TestMergeRiskEvaluator.test_verification_is_poor_if_audit_lacks_reviewer_evidence) ... ok
+test_verification_is_poor_if_step2_audit_missing (tests.test_merge_risk.TestMergeRiskEvaluator.test_verification_is_poor_if_step2_audit_missing) ... ok
+test_cli_execution_with_merge_risk_flags (tests.test_merge_risk.TestMergeRiskIntegrationWithVerdict.test_cli_execution_with_merge_risk_flags) ... ok
+test_high_risk_proof_artifact_halts_with_wait_for_cesar (tests.test_merge_risk.TestMergeRiskIntegrationWithVerdict.test_high_risk_proof_artifact_halts_with_wait_for_cesar) ... ok
+test_low_risk_proof_artifact_enables_auto_merge (tests.test_merge_risk.TestMergeRiskIntegrationWithVerdict.test_low_risk_proof_artifact_enables_auto_merge) ... ok
+test_missing_merge_risk_proof_artifact_marks_not_run_and_blocks_merge (tests.test_merge_risk.TestMergeRiskIntegrationWithVerdict.test_missing_merge_risk_proof_artifact_marks_not_run_and_blocks_merge) ... ok
+test_all_good_scores_low (tests.test_merge_risk.TestMergeRiskScoringMath.test_all_good_scores_low) ... ok
+test_all_medium_scores_medium (tests.test_merge_risk.TestMergeRiskScoringMath.test_all_medium_scores_medium) ... ok
+test_all_poor_scores_high (tests.test_merge_risk.TestMergeRiskScoringMath.test_all_poor_scores_high) ... ok
+test_error_detection_na_counts_as_good (tests.test_merge_risk.TestMergeRiskScoringMath.test_error_detection_na_counts_as_good) ... ok
+test_threshold_boundaries (tests.test_merge_risk.TestMergeRiskScoringMath.test_threshold_boundaries) ... ok
+test_skill_file_exists_in_hub (tests.test_merge_risk.TestMergeRiskSkillDocumentation.test_skill_file_exists_in_hub) ... ok
+test_skill_metadata_and_attributions (tests.test_merge_risk.TestMergeRiskSkillDocumentation.test_skill_metadata_and_attributions) ... ok
+test_ci_workflow_has_proof_gate (tests.test_validate_pr_proof.TestValidatePrProof.test_ci_workflow_has_proof_gate) ... ok
+test_fails_when_audit_json_has_not_run_status_and_pass_verdict (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_has_not_run_status_and_pass_verdict) ... ok
+test_fails_when_audit_json_lists_same_model_as_builder (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_lists_same_model_as_builder) ... ok
+test_fails_when_audit_json_omits_skill_and_reviewers (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_omits_skill_and_reviewers) ... ok
+test_fails_when_gemini_audits_gemini (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_gemini_audits_gemini) ... ok
+test_fails_when_pr_body_claims_audit_pass_without_audit_file (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_pr_body_claims_audit_pass_without_audit_file) ... ok
+test_fails_when_referenced_proof_file_is_missing (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_referenced_proof_file_is_missing) ... ok
+test_fails_when_reviewer_entry_has_blank_thread_id_or_gemini_on_gemini (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_reviewer_entry_has_blank_thread_id_or_gemini_on_gemini) ... ok
+test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread (tests.test_validate_pr_proof.TestValidatePrProof.test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread) ... ok
+test_passes_when_audit_marked_not_run (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_audit_marked_not_run) ... ok
+test_passes_when_audit_marked_not_run_even_if_other_audit_json_in_artifacts (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_audit_marked_not_run_even_if_other_audit_json_in_artifacts) ... ok
+test_passes_when_valid_proof_files_exist (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_valid_proof_files_exist) ... ok
+test_cli_argument_parsing (tests.test_factory_runner.TestWorktreeManager.test_cli_argument_parsing)
+Validates CLI flags: --repo, --issue, --branch, --dry-run. ... ok
+test_cli_repo_fallback_to_active_project (tests.test_factory_runner.TestWorktreeManager.test_cli_repo_fallback_to_active_project)
+Validates that omitting --repo falls back to active project session. ... 2026-11-13 16:10:13,027 [INFO] Using active project from session state: Mock App (/Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpbp6ycba0/mock_repo)
+Worktree ready at: <MagicMock name='create_worktree()' id='4431948704'>
+ok
+test_create_and_cleanup_worktree (tests.test_factory_runner.TestWorktreeManager.test_create_and_cleanup_worktree)
+Creates an isolated git worktree and cleans it up cleanly. ... 2026-11-13 16:10:13,131 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpq91kqvk1/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
+2026-11-13 16:10:13,159 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpq91kqvk1/factory_worktrees/test-owner/mock-repo/105
+ok
+test_default_base_dir_in_factory_workspace (tests.test_factory_runner.TestWorktreeManager.test_default_base_dir_in_factory_workspace)
+Default base_dir should be ROOT_DIR / .factory / worktrees when env var unset. ... ok
+test_dry_run_does_not_modify_filesystem (tests.test_factory_runner.TestWorktreeManager.test_dry_run_does_not_modify_filesystem)
+Dry-run mode prints intent without creating worktree directory. ... 2026-11-13 16:10:13,297 [INFO] [dry-run] Would create worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmp1qv4zp4n/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
+ok
+test_gitignore_contains_factory_worktrees (tests.test_factory_runner.TestWorktreeManager.test_gitignore_contains_factory_worktrees)
+Verifies that .gitignore ignores .factory/worktrees/. ... ok
+test_record_target_changelog (tests.test_factory_runner.TestWorktreeManager.test_record_target_changelog)
+Tests recording changelog entries into an external target worktree. ... 2026-11-13 16:10:13,473 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpx31ytz7r/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
+2026-11-13 16:10:13,502 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpx31ytz7r/factory_worktrees/test-owner/target-app/301
+ok
+test_verify_push_destination_success_and_rejection (tests.test_factory_runner.TestWorktreeManager.test_verify_push_destination_success_and_rejection)
+Tests that push destination verifies expected target and rejects Hub remote. ... 2026-11-13 16:10:13,623 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpulnainnh/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
+2026-11-13 16:10:13,695 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpulnainnh/factory_worktrees/test-owner/target-app/300
+ok
+test_worktree_path_resolution (tests.test_factory_runner.TestWorktreeManager.test_worktree_path_resolution)
+Resolves target path under ~/.factory/worktrees/<repo-slug>/<issue-id>. ... ok
+test_worktree_remote_isolation_and_hub_rejection (tests.test_factory_runner.TestWorktreeManager.test_worktree_remote_isolation_and_hub_rejection)
+Verifies remote isolation matches target repo and rejects pointing to hub. ... 2026-11-13 16:10:13,891 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpush5jrw7/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
+2026-11-13 16:10:13,939 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-r6HqhC/tmpush5jrw7/factory_worktrees/test-owner/mock-repo/200
+ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.451s
+
+OK

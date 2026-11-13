@@ -349,7 +349,16 @@ def run_interrogate_audit(
     - Findings count only when proven by real commands and outputs.
     - Saves findings as a proof artifact (artifacts/<id>/audit.json) on RUN.
     """
-    root = Path(repo_root or ROOT_DIR).resolve()
+    if repo_root is not None:
+        root = Path(repo_root).resolve()
+    else:
+        try:
+            from scripts.factory_runner import resolve_target_repo_root
+            root = resolve_target_repo_root()
+        except Exception:
+            root = Path(ROOT_DIR).resolve()
+    if models_path is None and not (root / "models.yml").is_file() and (Path(ROOT_DIR) / "models.yml").is_file():
+        models_path = Path(ROOT_DIR) / "models.yml"
     models = resolve_audit_models(models_path=models_path, repo_root=root, auditor_override=auditor_model)
     auditor_model = models["auditor"]
     builder_model = models["builder"]
