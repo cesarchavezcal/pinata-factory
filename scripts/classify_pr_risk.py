@@ -397,17 +397,24 @@ def compute_merge_verdict(
 
                 has_valid_commands = False
                 builder_as_reviewer = False
+                effective_builder = (builder_model or str(content.get("builder", ""))).strip()
                 if isinstance(reviewers, list) and len(reviewers) > 0:
                     for r in reviewers:
                         if not isinstance(r, dict):
                             continue
                         r_model = str(r.get("model", "")).strip()
-                        if builder_model and r_model.lower() == builder_model.strip().lower():
+                        r_thread = str(r.get("thread_id", "")).strip()
+                        if effective_builder and r_model and r_model.lower() == effective_builder.lower():
                             builder_as_reviewer = True
                         cmds = r.get("commands")
-                        if isinstance(cmds, list) and len(cmds) > 0:
+                        if r_model and r_thread and isinstance(cmds, list) and len(cmds) > 0:
                             for c in cmds:
-                                if isinstance(c, dict) and c.get("command") and c.get("output") is not None and str(c.get("output")).strip():
+                                if (
+                                    isinstance(c, dict)
+                                    and str(c.get("command", "")).strip()
+                                    and c.get("output") is not None
+                                    and str(c.get("output")).strip()
+                                ):
                                     has_valid_commands = True
                                     break
 
@@ -432,26 +439,47 @@ def compute_merge_verdict(
                             elif isinstance(r_findings, str) and r_findings.strip() and r_findings.strip().lower() != "no verified findings":
                                 has_breaking_findings = True
 
-                artifact_model_is_builder = bool(builder_model and art_model and art_model.lower() == builder_model.strip().lower())
+                artifact_model_is_builder = bool(effective_builder and art_model and art_model.lower() == effective_builder.lower())
 
                 missing_evidence = (art_status == "NOT RUN") or not has_valid_commands
 
-                if missing_evidence:
+                if builder_as_reviewer or artifact_model_is_builder:
+                    audit_passed = False
+                    self_audit_msg = f"audit: DO NOT MERGE (builder cannot self-audit as reviewer in {audit_proof_artifact})"
+                    if not any("builder cannot self-audit" in c.lower() for c in checks_not_run_list):
+                        checks_not_run_list.append(self_audit_msg)
+                    reason = "Builder may not mark its own work as reviewed (auditor model equals builder model)"
+                    return {
+                        "status": "DO NOT MERGE",
+                        "verdict_line": f"DO NOT MERGE ({reason})",
+                        "reason": reason,
+                        "risk_tier": tier,
+                        "checks_run": checks_run_list,
+                        "checks_not_run": checks_not_run_list,
+                        "merge_order": order_str,
+                        "classification": classification,
+                    }
+                elif has_breaking_findings or art_verdict == "FAIL" or (art_verdict and art_verdict != "PASS" and not missing_evidence):
+                    audit_passed = False
+                    fail_msg = f"audit: FAIL (breaking finding(s) in {audit_proof_artifact})" if has_breaking_findings else f"audit: FAIL ({art_verdict} in {audit_proof_artifact})"
+                    if not any("audit: fail" in c.lower() for c in checks_not_run_list):
+                        checks_not_run_list.append(fail_msg)
+                    return {
+                        "status": "DO NOT MERGE",
+                        "verdict_line": f"DO NOT MERGE ({fail_msg})",
+                        "reason": fail_msg,
+                        "risk_tier": tier,
+                        "checks_run": checks_run_list,
+                        "checks_not_run": checks_not_run_list,
+                        "merge_order": order_str,
+                        "classification": classification,
+                    }
+                elif missing_evidence:
                     audit_passed = False
                     not_run_reason = content.get("reason") or "missing reviewer commands and execution evidence"
                     not_run_msg = f"audit: NOT RUN ({not_run_reason})"
                     if not any("audit: not run" in c.lower() for c in checks_not_run_list):
                         checks_not_run_list.append(not_run_msg)
-                elif builder_as_reviewer or artifact_model_is_builder:
-                    audit_passed = False
-                    self_audit_msg = f"audit: DO NOT MERGE (builder cannot self-audit as reviewer in {audit_proof_artifact})"
-                    if not any("builder cannot self-audit" in c.lower() for c in checks_not_run_list):
-                        checks_not_run_list.append(self_audit_msg)
-                elif has_breaking_findings or art_verdict != "PASS":
-                    audit_passed = False
-                    fail_msg = f"audit: FAIL (breaking finding(s) in {audit_proof_artifact})" if has_breaking_findings else f"audit: FAIL ({art_verdict} in {audit_proof_artifact})"
-                    if not any("audit: fail" in c.lower() for c in checks_not_run_list):
-                        checks_not_run_list.append(fail_msg)
                 else:
                     if art_model and not auditor_model:
                         auditor_model = art_model

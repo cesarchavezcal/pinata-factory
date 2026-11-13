@@ -29,6 +29,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -248,6 +249,9 @@ def launch_t3_reviewer_thread(
             try:
                 show_data = json.loads(show_proc.stdout)
                 for msg in show_data.get("messages", []):
+                    role = str(msg.get("role", "")).strip().lower()
+                    if role in ("user", "system"):
+                        continue
                     text = str(msg.get("text", ""))
                     if text and text not in all_reply_text:
                         all_reply_text.append(text)
@@ -260,10 +264,17 @@ def launch_t3_reviewer_thread(
                 stripped = line.strip()
                 if stripped.startswith("$ ") and len(stripped) > 2:
                     cmd_str = stripped[2:].strip()
-                    # Grab next lines as output until next command or fence
                     out_lines = []
+                    in_fence = False
                     for nxt in lines[idx + 1:]:
-                        if nxt.strip().startswith("$ ") or nxt.strip().startswith("```"):
+                        nxt_stripped = nxt.strip()
+                        if nxt_stripped.startswith("```"):
+                            if not in_fence:
+                                in_fence = True
+                                continue
+                            else:
+                                break
+                        if not in_fence and nxt_stripped.startswith("$ "):
                             break
                         out_lines.append(nxt)
                     out_text = "\n".join(out_lines).strip() or "exit: 0"
@@ -278,7 +289,16 @@ def launch_t3_reviewer_thread(
             return None, f"T3 reviewer thread {thread_id} completed without recording verified command executions"
 
         reply = "\n".join(all_reply_text)
-        has_no_findings = "no verified findings" in reply.lower()
+        has_negated_phrase = bool(
+            re.search(r"(?i)\b(?:not|never|unlike|except)\b[^\n]{0,30}no verified findings", reply)
+        )
+        has_conclusion_no_findings = bool(
+            re.search(
+                r"(?im)^\s*(?:[-*>#]+\s*|\*\*|conclusion\s*:\s*)?no verified findings\.?\**\s*$",
+                reply,
+            )
+        )
+        has_no_findings = has_conclusion_no_findings and not has_negated_phrase
         if has_no_findings:
             finding_val: Any = "no verified findings"
         else:
@@ -394,6 +414,18 @@ def run_interrogate_audit(
                 "checks_not_run_line": f"{auditor_model} audit: NOT RUN: {launch_err}",
             }
 
+    # Invariant: builder model may never appear in reviewer evidence
+    for r in active_reviewers:
+        rev_model = str(r.get("model", "")).strip()
+        if rev_model and rev_model.lower() == builder_model.strip().lower():
+            raise AuditConfigurationError(
+                f"Reviewer model '{rev_model}' matches builder model '{builder_model}'. "
+                "Builder must not self-audit."
+            )
+        for forbidden in FORBIDDEN_MODELS:
+            if rev_model and forbidden in rev_model.lower():
+                raise AuditConfigurationError(f"Prohibited model in reviewer evidence: {rev_model}")
+
     # Strict check: reviewer evidence MUST be present and contain executed commands.
     # NEVER default to PASS when evidence is missing!
     has_valid_commands = False
@@ -403,7 +435,12 @@ def run_interrogate_audit(
         cmds = r.get("commands", [])
         if rev_model == auditor_model and rev_thread and isinstance(cmds, list) and len(cmds) > 0:
             for c in cmds:
-                if isinstance(c, dict) and c.get("command") and c.get("output") is not None:
+                if (
+                    isinstance(c, dict)
+                    and str(c.get("command", "")).strip()
+                    and c.get("output") is not None
+                    and str(c.get("output")).strip()
+                ):
                     has_valid_commands = True
                     break
 
@@ -424,21 +461,23 @@ def run_interrogate_audit(
 
     # Collect and verify breaking findings across reviewers
     verified_breaking_findings: List[Dict[str, Any]] = []
+    unverified_findings: List[Dict[str, Any]] = []
     for r in active_reviewers:
         r_findings = r.get("findings", [])
         if isinstance(r_findings, dict):
             r_findings = [r_findings]
         elif isinstance(r_findings, str):
-            if "no verified findings" not in r_findings.lower() and r_findings.strip():
+            stripped_rf = r_findings.strip()
+            if stripped_rf and stripped_rf.lower() != "no verified findings":
                 verified_breaking_findings.append({
                     "title": "Adversarial finding",
                     "command": "prose reviewer finding",
-                    "output": r_findings.strip(),
+                    "output": stripped_rf,
                     "breaks_intent": "Breaks intent",
                     "reviewer_model": r.get("model", auditor_model),
                     "thread_id": r.get("thread_id"),
                 })
-                r_findings = []
+            r_findings = []
         if isinstance(r_findings, list):
             for f in r_findings:
                 if isinstance(f, dict):
@@ -453,6 +492,28 @@ def run_interrogate_audit(
                             "reviewer_model": r.get("model", auditor_model),
                             "thread_id": r.get("thread_id"),
                         })
+                    else:
+                        unverified_findings.append(f)
+                elif isinstance(f, str):
+                    if f.strip() and f.strip().lower() != "no verified findings":
+                        unverified_findings.append({"raw": f.strip()})
+                elif f:
+                    unverified_findings.append({"raw": repr(f)})
+
+    if unverified_findings and not verified_breaking_findings:
+        not_run_reason = "Unverified reviewer finding(s) missing required command and output evidence"
+        return {
+            "status": "NOT RUN",
+            "verdict": None,
+            "summary": f"NOT RUN: {not_run_reason}",
+            "reason": not_run_reason,
+            "proof_artifact": None,
+            "reviewers": [],
+            "findings": [],
+            "auditor_model": auditor_model,
+            "builder_model": builder_model,
+            "checks_not_run_line": f"{auditor_model} audit: NOT RUN: {not_run_reason}",
+        }
 
     if verified_breaking_findings:
         verdict = "FAIL"

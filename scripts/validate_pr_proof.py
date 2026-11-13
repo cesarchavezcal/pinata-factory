@@ -94,7 +94,7 @@ def validate_pr_proof(
     body_text = pr_body or ""
 
     # Check for explicit NOT RUN indicators
-    audit_not_run = bool(re.search(r"Audit\s*Verdict[^\n]*?NOT\s*RUN", body_text, re.IGNORECASE))
+    audit_not_run = bool(re.search(r"Audit(?:\s*(?:Verdict|Status))?[^\n]*?NOT\s*RUN", body_text, re.IGNORECASE))
     verify_not_run = bool(re.search(r"Runtime\s*Proof[^\n]*?NOT\s*RUN", body_text, re.IGNORECASE))
 
     # Extract proof paths referenced in PR body
@@ -121,8 +121,11 @@ def validate_pr_proof(
             if "audit" in p.name.lower() and p.is_file() and p not in audit_files:
                 audit_files.append(p)
 
-    # If audit verdict PASS is claimed without NOT RUN, an audit file is required
-    claims_audit_pass = bool(re.search(r"Audit\s*Verdict[^\n]*?PASS", body_text, re.IGNORECASE))
+    # If audit PASS is claimed without NOT RUN, an audit file is required
+    claims_audit_pass = bool(
+        re.search(r"Audit(?:\s*(?:Verdict|Status))?\s*:[^\n]*?\bPASS\b", body_text, re.IGNORECASE)
+        or re.search(r"Audit\s*Verdict[^\n]*?\bPASS\b", body_text, re.IGNORECASE)
+    )
     if claims_audit_pass and not audit_not_run and not audit_files:
         raise ProofValidationError(
             "PR claims audit PASS but missing required proof file artifacts/<id>/audit.json"
@@ -136,8 +139,15 @@ def validate_pr_proof(
         except Exception as exc:
             raise ProofValidationError(f"Failed to parse JSON in {af}: {exc}") from exc
 
+        art_status = str(audit_json.get("status", "")).strip().upper()
         model = str(audit_json.get("model") or audit_json.get("auditor", "")).strip()
         verdict = str(audit_json.get("verdict", "")).strip().upper()
+        effective_builder = str(audit_json.get("builder") or builder).strip()
+
+        if art_status == "NOT RUN":
+            raise ProofValidationError(
+                f"audit.json in {af} has status 'NOT RUN' and cannot satisfy PASS gate."
+            )
 
         if not model:
             raise ProofValidationError(f"{af} is missing required 'model' field")
@@ -145,14 +155,14 @@ def validate_pr_proof(
         auditor_model_found = model
 
         # Check: audit.json must not list the same model as builder
-        if model.lower() == builder.lower():
+        if model.lower() == builder.lower() or (effective_builder and model.lower() == effective_builder.lower()):
             raise ProofValidationError(
                 f"audit.json lists the same model as the builder: '{model}'. "
                 "Auditor MUST differ from builder."
             )
 
         # Check: Gemini builder cannot audit itself (must differ from builder)
-        if "gemini" in builder.lower() and "gemini" in model.lower():
+        if "gemini" in effective_builder.lower() and "gemini" in model.lower():
             is_designated_auditor = bool(auditor and model.lower() == auditor.lower())
             if not is_designated_auditor and "gemini-4" not in model.lower():
                 raise ProofValidationError(
@@ -179,43 +189,61 @@ def validate_pr_proof(
                 f"audit.json in {af} claims PASS but contains breaking finding text: '{findings}'."
             )
 
-        # Check: PASS requires real reviewer execution evidence (commands and outputs)
-        is_interrogate = audit_json.get("skill") == "interrogate"
-        if verdict == "PASS" and (is_interrogate or "reviewers" in audit_json):
-            reviewers = audit_json.get("reviewers", [])
-            has_commands = False
-            if isinstance(reviewers, list) and len(reviewers) > 0:
-                for r in reviewers:
-                    if not isinstance(r, dict):
-                        continue
-                    r_model = str(r.get("model", "")).strip()
-                    if r_model.lower() == builder.lower():
+        # Check: PASS ALWAYS requires real reviewer execution evidence (commands and outputs)
+        reviewers = audit_json.get("reviewers", [])
+        has_commands = False
+        if isinstance(reviewers, list) and len(reviewers) > 0:
+            for r in reviewers:
+                if not isinstance(r, dict):
+                    continue
+                r_model = str(r.get("model", "")).strip()
+                r_thread = str(r.get("thread_id", "")).strip()
+                if not r_model:
+                    raise ProofValidationError(
+                        f"Reviewer entry in {af} is missing required 'model' field."
+                    )
+                if not r_thread:
+                    raise ProofValidationError(
+                        f"Reviewer entry in {af} is missing required 'thread_id' field."
+                    )
+                if r_model.lower() == builder.lower() or (effective_builder and r_model.lower() == effective_builder.lower()):
+                    raise ProofValidationError(
+                        f"Reviewer in {af} lists builder model '{r_model}'. Builder cannot self-audit."
+                    )
+                if "gemini" in effective_builder.lower() and "gemini" in r_model.lower():
+                    is_designated_auditor = bool(auditor and r_model.lower() == auditor.lower())
+                    if not is_designated_auditor and "gemini-4" not in r_model.lower():
                         raise ProofValidationError(
-                            f"Reviewer in {af} lists builder model '{r_model}'. Builder cannot self-audit."
+                            f"Reviewer in {af} uses Gemini model '{r_model}' against Gemini builder."
                         )
-                    r_findings = r.get("findings")
-                    if isinstance(r_findings, dict) and len(r_findings) > 0:
-                        raise ProofValidationError(
-                            f"Reviewer in {af} contains a breaking finding dict while verdict is PASS."
-                        )
-                    elif isinstance(r_findings, list) and len(r_findings) > 0:
-                        raise ProofValidationError(
-                            f"Reviewer in {af} contains {len(r_findings)} breaking finding(s) while verdict is PASS."
-                        )
-                    elif isinstance(r_findings, str) and r_findings.strip() and r_findings.strip().lower() != "no verified findings":
-                        raise ProofValidationError(
-                            f"Reviewer in {af} contains breaking finding text: '{r_findings}'."
-                        )
-                    cmds = r.get("commands")
-                    if isinstance(cmds, list) and len(cmds) > 0:
-                        for c in cmds:
-                            if isinstance(c, dict) and c.get("command") and c.get("output") is not None and str(c.get("output")).strip():
-                                has_commands = True
-                                break
-            if not has_commands:
-                raise ProofValidationError(
-                    f"audit.json in {af} claims PASS but is missing real reviewer execution commands and outputs."
-                )
+                r_findings = r.get("findings")
+                if isinstance(r_findings, dict) and len(r_findings) > 0:
+                    raise ProofValidationError(
+                        f"Reviewer in {af} contains a breaking finding dict while verdict is PASS."
+                    )
+                elif isinstance(r_findings, list) and len(r_findings) > 0:
+                    raise ProofValidationError(
+                        f"Reviewer in {af} contains {len(r_findings)} breaking finding(s) while verdict is PASS."
+                    )
+                elif isinstance(r_findings, str) and r_findings.strip() and r_findings.strip().lower() != "no verified findings":
+                    raise ProofValidationError(
+                        f"Reviewer in {af} contains breaking finding text: '{r_findings}'."
+                    )
+                cmds = r.get("commands")
+                if isinstance(cmds, list) and len(cmds) > 0:
+                    for c in cmds:
+                        if (
+                            isinstance(c, dict)
+                            and str(c.get("command", "")).strip()
+                            and c.get("output") is not None
+                            and str(c.get("output")).strip()
+                        ):
+                            has_commands = True
+                            break
+        if not has_commands:
+            raise ProofValidationError(
+                f"audit.json in {af} claims PASS but is missing real reviewer execution commands and outputs."
+            )
 
     return {
         "valid": True,

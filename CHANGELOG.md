@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Close audit proof, unverified findings, T3 prompt-echo, and merge verdict bypasses ([#201](https://github.com/cesarchavezcal/subzero-agent-factory/issues/201)).
 - Move verify-pinata out of hub to target repo and add generic vs project-specific skill placement rule ([#193](https://github.com/cesarchavezcal/subzero-agent-factory/issues/193)).
 - Fix `scripts/factory_doctor.py` reading tool-call arguments from `args` (with `arguments` fallback) to eliminate false loops ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 - Resolve real session UUID folder names instead of `.system_generated` in `scripts/factory_doctor.py` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
