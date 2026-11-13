@@ -13,7 +13,7 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger("skills_resolver")
 
@@ -98,6 +98,76 @@ def clean_skills_overlay(target_worktree: Path | str) -> int:
                 logger.error("Failed to remove symlink %s: %s", entry, e)
 
     return removed
+
+
+def find_target_verify_skill(
+    target_worktree: Path | str,
+    app_name: Optional[str] = None,
+    hub_skills_dir: Optional[Path | str] = None,
+) -> Tuple[Optional[Path], str]:
+    """Looks for .agents/skills/verify-<app>/SKILL.md in target repo worktree.
+
+    Returns (path_to_skill, 'OK') if found in target repo worktree.
+    If missing, returns (None, 'NOT RUN: no verify-<app> skill in target repo').
+    Never falls back to a hub copy.
+    """
+    wt_dir = Path(target_worktree).resolve()
+    target_skills_dir = wt_dir / ".agents" / "skills"
+    missing_reason = "NOT RUN: no verify-<app> skill in target repo"
+
+    if not target_skills_dir.is_dir():
+        return None, missing_reason
+
+    g_dir = Path(hub_skills_dir or DEFAULT_GLOBAL_SKILLS_DIR).resolve()
+
+    def is_hub_fallback(p: Path) -> bool:
+        if not p.is_symlink():
+            return False
+        try:
+            resolved = p.resolve()
+            return g_dir in resolved.parents or resolved == g_dir or resolved.name == "verify-app"
+        except OSError:
+            return False
+
+    candidate_names: List[str] = []
+    if app_name:
+        clean = app_name.strip()
+        if clean.startswith("verify-"):
+            clean = clean[len("verify-"):]
+        candidate_names.extend([
+            f"verify-{clean}",
+            f"verify-{app_name.strip()}",
+            f"verify-{clean.replace('_', '-')}",
+            f"verify-{clean.split('-')[0]}",
+        ])
+
+    # Check explicit candidates first (excluding generic template verify-app)
+    for cand in candidate_names:
+        if cand == "verify-app":
+            continue
+        cand_dir = target_skills_dir / cand
+        if cand_dir.is_dir() and not is_hub_fallback(cand_dir):
+            skill_file = cand_dir / "SKILL.md"
+            if skill_file.is_file():
+                return skill_file, "OK"
+
+    # Scan for any project-specific verify-* skill in target skills dir
+    try:
+        for entry in sorted(target_skills_dir.iterdir()):
+            if not entry.is_dir() or entry.name.startswith("."):
+                continue
+            if entry.name == "verify-app":
+                continue
+            if entry.name.startswith("verify-"):
+                if is_hub_fallback(entry):
+                    continue
+                skill_file = entry / "SKILL.md"
+                if skill_file.is_file():
+                    return skill_file, "OK"
+    except OSError:
+        pass
+
+    return None, missing_reason
 
 
 def main(args: Optional[List[str]] = None) -> int:

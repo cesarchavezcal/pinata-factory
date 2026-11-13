@@ -5,7 +5,9 @@ description: Stub verification skill. Copy to .agents/skills/verify-<app> when i
 
 # Verify app (template)
 
-Each repo the factory runs on must have its own dedicated `verify-<app>` implementation (e.g. `verify-pinata` for `pinata-website`). STEP 0 in `$orchestrate` and `implement-ticket` strictly stops execution and asks if `verify-<app>` does not exist.
+This is a generic template that lives in the factory hub. Project-specific verification skills (such as `verify-pinata`) live in their target project's own repository (e.g. `pinata-website/.agents/skills/verify-pinata/SKILL.md`), never in the hub.
+
+To configure verification for a target repository, copy this template into the project's own repo under `.agents/skills/verify-<app>/SKILL.md` (e.g. `verify-pinata` for `pinata-website`). Each repo the factory runs on must have its own dedicated `verify-<app>` implementation in its own repository worktree. STEP 0 and Phase 4a in `$orchestrate` and `implement-ticket` look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; if missing, verify is marked `NOT RUN: no verify-<app> skill in target repo` (never falling back to a hub copy).
 
 Replace every placeholder before using this as runtime proof. Read `features/README.md` first.
 
