@@ -61,6 +61,9 @@ def extract_proof_file_paths(text: str) -> List[str]:
         if clean.endswith("/") or "<" in clean or ">" in clean:
             continue
         if "artifacts/" in clean or clean.endswith((".md", ".json", ".txt", ".png")):
+            # If path has no file extension (e.g. artifacts/ or artifacts/123), it's a directory, not a proof file
+            if not Path(clean).suffix:
+                continue
             paths.append(clean)
 
     # Match raw path patterns: artifacts/<id>/<file>
@@ -68,6 +71,9 @@ def extract_proof_file_paths(text: str) -> List[str]:
     for rp in raw_paths:
         clean = rp.strip()
         if clean.endswith("/") or "<" in clean or ">" in clean:
+            continue
+        # Only paths with file extensions should be treated as proof files (directories like artifacts/204 are not files)
+        if not Path(clean).suffix:
             continue
         if clean not in paths:
             paths.append(clean)
@@ -130,6 +136,8 @@ def validate_pr_proof(
     # Verify every referenced proof file exists on disk (or in artifacts/archive/<id>/)
     for ref in referenced_paths:
         resolved = _resolve_proof_file(ref)
+        if resolved.is_dir():
+            continue
         if not resolved.is_file():
             raise ProofValidationError(f"Missing required proof file: {ref}")
 

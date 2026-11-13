@@ -255,5 +255,26 @@ class TestValidatePrProof(unittest.TestCase):
             self.assertRegex(content, r"(?i)auditor.*!=.*builder")
 
 
+    def test_ignores_directory_references_without_file_extension(self):
+        from scripts.validate_pr_proof import extract_proof_file_paths, validate_pr_proof
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            models_file = tmp / "models.yml"
+            models_file.write_text("builder: gemini-4-hydrogen-high\nauditor: gemini-3.8-flash-high\n", encoding="utf-8")
+
+            body = (
+                "## Summary\n"
+                "- Archive `artifacts/204` and `artifacts/209` into `artifacts/archive/`\n"
+                "- Runtime Proof: NOT RUN: docs change\n"
+                "- Audit Verdict: NOT RUN: chore\n"
+            )
+            extracted = extract_proof_file_paths(body)
+            self.assertEqual(extracted, [])
+
+            res = validate_pr_proof(pr_body=body, repo_root=tmp, models_path=models_file)
+            self.assertTrue(res["valid"])
+
+
 if __name__ == "__main__":
     unittest.main()
