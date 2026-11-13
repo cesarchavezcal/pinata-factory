@@ -174,6 +174,26 @@ def format_merge_risk_block(
     return "\n".join(lines).strip()
 
 
+def _audit_has_reviewer_evidence(audit_data: Dict[str, Any]) -> bool:
+    """True only if a reviewer recorded a command with real (non-empty) output (#195)."""
+    reviewers = audit_data.get("reviewers")
+    if not isinstance(reviewers, list):
+        return False
+    for reviewer in reviewers:
+        commands = reviewer.get("commands") if isinstance(reviewer, dict) else None
+        if not isinstance(commands, list):
+            continue
+        for cmd in commands:
+            if (
+                isinstance(cmd, dict)
+                and cmd.get("command")
+                and cmd.get("output") is not None
+                and str(cmd.get("output")).strip()
+            ):
+                return True
+    return False
+
+
 def evaluate_merge_risk(
     issue_id: int | str,
     stats: Optional[List[Dict[str, Any]]] = None,
@@ -246,17 +266,27 @@ def evaluate_merge_risk(
     has_test_evidence = test_evidence_file.is_file()
 
     audit_findings: List[Any] = []
+    audit_invalid_reason: Optional[str] = None
     if has_audit:
         try:
             audit_data = json.loads(audit_file.read_text(encoding="utf-8"))
-            if audit_data.get("verdict") != "PASS":
-                audit_findings = audit_data.get("findings", ["audit FAIL verdict"])
+            if not isinstance(audit_data, dict):
+                raise ValueError("audit proof is not a JSON object")
+            if str(audit_data.get("status", "")).strip().upper() == "NOT RUN":
+                audit_invalid_reason = f"audit proof records NOT RUN ({audit_data.get('reason') or 'no reason given'})"
+            elif not _audit_has_reviewer_evidence(audit_data):
+                audit_invalid_reason = "audit proof has no reviewer command with real output"
+            elif str(audit_data.get("verdict", "")).strip().upper() != "PASS":
+                audit_findings = audit_data.get("findings") or ["audit FAIL verdict"]
             else:
-                audit_findings = audit_data.get("findings", [])
-        except Exception:
-            pass
+                audit_findings = audit_data.get("findings") or []
+        except Exception as exc:
+            audit_invalid_reason = f"unreadable audit proof ({exc})"
 
-    if audit_findings:
+    if audit_invalid_reason:
+        verif_verdict = "poor"
+        verif_reasons.append(f"Independent interrogate audit does not count as RUN: {audit_invalid_reason}")
+    elif audit_findings:
         verif_verdict = "poor"
         verif_reasons.append(f"Adversarial interrogate audit found {len(audit_findings)} verified finding(s)")
     elif has_audit:

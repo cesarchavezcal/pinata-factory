@@ -1,124 +1,124 @@
-.........................................................................2026-11-13 13:30:55,036 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmp5dsv9oxs/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
-2026-11-13 13:30:55,077 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmp5dsv9oxs/worktrees/mock/test-e2e/110
-...2026-11-13 13:30:56,518 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
-2026-11-13 13:30:56,518 [INFO] Runner result for test-org/repo #123 (exit 0): OK
-2026-11-13 13:30:56,518 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
-2026-11-13 13:30:56,518 [INFO] Runner result for test-org/repo #123 (exit 0): OK
-..2026-11-13 13:30:57,624 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
-2026-11-13 13:30:57,624 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
-2026-11-13 13:30:57,663 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/.t3/worktrees/grok-bot-agent-factory/feat-196-merge-risk-sco-c6cce54441d33bd8/.factory/worktrees/mock-repo.git/110
-..........2026-11-13 13:30:58,352 [INFO] Using active project from session state: Mock App (/Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmp_m4mw5l9/mock_repo)
-Worktree ready at: <MagicMock name='create_worktree()' id='4429829792'>
-.2026-11-13 13:30:58,524 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpzlvvt3fn/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
-2026-11-13 13:30:58,574 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpzlvvt3fn/factory_worktrees/test-owner/mock-repo/105
-..2026-11-13 13:30:58,785 [INFO] [dry-run] Would create worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmp99pvlens/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
-..2026-11-13 13:30:59,035 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpl0l_3uwt/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
-2026-11-13 13:30:59,076 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpl0l_3uwt/factory_worktrees/test-owner/target-app/301
-.2026-11-13 13:30:59,300 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpy92uvg62/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
-2026-11-13 13:30:59,406 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpy92uvg62/factory_worktrees/test-owner/target-app/300
-..2026-11-13 13:30:59,740 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpvkbuo7y3/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
-2026-11-13 13:30:59,813 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpvkbuo7y3/factory_worktrees/test-owner/mock-repo/200
-.................2026-11-13 13:30:59,818 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
-2026-11-13 13:30:59,818 [INFO] Restoring previous active gh account: ace-cesar-c
-.2026-11-13 13:30:59,818 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
-2026-11-13 13:30:59,818 [INFO] Restoring previous active gh account: ace-cesar-c
-....................................................✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+.........................................................................2026-11-13 14:37:04,315 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmp03wa8mju/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
+2026-11-13 14:37:04,343 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmp03wa8mju/worktrees/mock/test-e2e/110
+...2026-11-13 14:37:05,844 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
+2026-11-13 14:37:05,844 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+2026-11-13 14:37:05,844 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
+2026-11-13 14:37:05,844 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+..2026-11-13 14:37:06,958 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
+2026-11-13 14:37:06,958 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
+2026-11-13 14:37:07,012 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/.t3/worktrees/grok-bot-agent-factory/feat-196-merge-risk-sco-c6cce54441d33bd8/.factory/worktrees/mock-repo.git/110
+..........2026-11-13 14:37:07,627 [INFO] Using active project from session state: Mock App (/Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmptm9mearr/mock_repo)
+Worktree ready at: <MagicMock name='create_worktree()' id='4311311632'>
+.2026-11-13 14:37:07,730 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpaivfjb7e/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
+2026-11-13 14:37:07,758 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpaivfjb7e/factory_worktrees/test-owner/mock-repo/105
+..2026-11-13 14:37:07,895 [INFO] [dry-run] Would create worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpzelqccwf/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
+..2026-11-13 14:37:08,105 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpiy5bz6c5/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
+2026-11-13 14:37:08,134 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpiy5bz6c5/factory_worktrees/test-owner/target-app/301
+.2026-11-13 14:37:08,247 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpkm8ennjq/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
+2026-11-13 14:37:08,319 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpkm8ennjq/factory_worktrees/test-owner/target-app/300
+..2026-11-13 14:37:08,527 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmphqciznl8/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
+2026-11-13 14:37:08,575 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmphqciznl8/factory_worktrees/test-owner/mock-repo/200
+.................2026-11-13 14:37:08,579 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-13 14:37:08,579 [INFO] Restoring previous active gh account: ace-cesar-c
+.2026-11-13 14:37:08,579 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-13 14:37:08,579 [INFO] Restoring previous active gh account: ace-cesar-c
+..........................................................✓ models.yml is valid:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 .✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 .✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 ✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 .✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 ✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 .✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 .✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 .✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
 .✓ models.yml is valid:
-  - builder: gemini-3.8-flash-high
-  - auditor: grok-4.7
-  - planner: gemini-3.8-flash-high
-  - epic_planner: gemini-3.8-flash-high
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
   - subagents: cursor-small
-  - scorer: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
 ✓ Successfully configured models in models.yml
-............................................................................................................2026-11-13 13:31:05,685 [INFO] [dry-run] Would install project skills ['find-skills'] into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpge9n0fqw/test-project
-.2026-11-13 13:31:05,686 [INFO] Installing skill 'find-skills' into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmp548oitwg/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
-.2026-11-13 13:31:05,687 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpeazsibsh/projects/my-app
-2026-11-13 13:31:05,687 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
-2026-11-13 13:31:05,688 [INFO] Wrote adapter config to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpeazsibsh/projects/my-app/.factory.yml
-2026-11-13 13:31:05,688 [INFO] Installing skill 'find-skills' into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpeazsibsh/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
-2026-11-13 13:31:05,689 [INFO] Synced 5 GitHub template(s) to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpeazsibsh/projects/my-app/.github
-.2026-11-13 13:31:05,692 [INFO] Synced 5 GitHub template(s) to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmp60tpri9r/test-repo/.github
-.2026-11-13 13:31:05,693 [INFO] [dry-run] Would sync issue and PR templates to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmpqv73ufsd/test-repo/.github
-.2026-11-13 13:31:05,693 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
-.2026-11-13 13:31:05,693 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
-.2026-11-13 13:31:05,693 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
-.2026-11-13 13:31:05,694 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
-................2026-11-13 13:31:06,088 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmp4k8turm4/worktrees/test/mock-target/workspace on branch staging/workspace
-2026-11-13 13:31:06,133 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-htFsFn/tmp4k8turm4/worktrees/test/mock-target/workspace
-..................................
+............................................................................................................2026-11-13 14:37:13,547 [INFO] [dry-run] Would install project skills ['find-skills'] into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpceojjmcc/test-project
+.2026-11-13 14:37:13,548 [INFO] Installing skill 'find-skills' into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmp1ov9shq7/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+.2026-11-13 14:37:13,548 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpq6r6zzjo/projects/my-app
+2026-11-13 14:37:13,548 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
+2026-11-13 14:37:13,548 [INFO] Wrote adapter config to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpq6r6zzjo/projects/my-app/.factory.yml
+2026-11-13 14:37:13,548 [INFO] Installing skill 'find-skills' into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpq6r6zzjo/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+2026-11-13 14:37:13,549 [INFO] Synced 5 GitHub template(s) to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpq6r6zzjo/projects/my-app/.github
+.2026-11-13 14:37:13,551 [INFO] Synced 5 GitHub template(s) to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpv2o063nu/test-repo/.github
+.2026-11-13 14:37:13,551 [INFO] [dry-run] Would sync issue and PR templates to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpt34crawn/test-repo/.github
+.2026-11-13 14:37:13,552 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
+.2026-11-13 14:37:13,552 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
+.2026-11-13 14:37:13,552 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
+.2026-11-13 14:37:13,552 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
+................2026-11-13 14:37:13,775 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpzv4c4zbp/worktrees/test/mock-target/workspace on branch staging/workspace
+2026-11-13 14:37:13,802 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-dATIgM/tmpzv4c4zbp/worktrees/test/mock-target/workspace
+...................................
 ----------------------------------------------------------------------
-Ran 339 tests in 23.572s
+Ran 346 tests in 16.584s
 
 OK

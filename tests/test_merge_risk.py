@@ -127,17 +127,32 @@ class TestMergeRiskEvaluator(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
-    def test_evaluate_low_risk_pr(self):
-        # Create passing audit and test evidence proof files
+    def _write_valid_audit(self) -> Path:
         audit_file = self.artifacts_dir / "audit.json"
         audit_file.write_text(
             json.dumps({
+                "status": "RUN",
+                "model": "gemini-3.8-flash-high",
+                "builder": "gemini-4-hydrogen-high",
                 "verdict": "PASS",
                 "summary": "no verified findings",
+                "reviewers": [
+                    {
+                        "model": "gemini-3.8-flash-high",
+                        "thread_id": "thread:test",
+                        "commands": [{"command": "git diff", "output": "clean"}],
+                        "findings": "no verified findings",
+                    }
+                ],
                 "findings": [],
             }),
             encoding="utf-8",
         )
+        return audit_file
+
+    def test_evaluate_low_risk_pr(self):
+        # Create passing audit and test evidence proof files
+        self._write_valid_audit()
         test_evidence = self.artifacts_dir / "test-evidence.txt"
         test_evidence.write_text("Ran 10 tests in 0.5s\nOK\n", encoding="utf-8")
 
@@ -169,11 +184,7 @@ class TestMergeRiskEvaluator(unittest.TestCase):
     def test_evaluate_high_risk_pr_due_to_sensitive_path(self):
         # Touches auth or CI workflow
         stats = [{"path": ".github/workflows/ci.yml", "additions": 5, "deletions": 1}]
-        audit_file = self.artifacts_dir / "audit.json"
-        audit_file.write_text(
-            json.dumps({"verdict": "PASS", "summary": "no verified findings", "findings": []}),
-            encoding="utf-8",
-        )
+        self._write_valid_audit()
 
         result = merge_risk.evaluate_merge_risk(
             issue_id=196,
@@ -204,6 +215,27 @@ class TestMergeRiskEvaluator(unittest.TestCase):
         self.assertEqual(result["categories"]["verification"]["verdict"], "poor")
         self.assertIn("missing", "; ".join(result["categories"]["verification"]["reasons"]).lower())
         # With verification poor (weight 2x), rating cannot be low
+        self.assertNotEqual(result["rating"], "low")
+
+    def test_verification_is_poor_if_audit_lacks_reviewer_evidence(self):
+        # Unverified stamp without reviewer commands -> verification must be poor (⚠️)
+        audit_file = self.artifacts_dir / "audit.json"
+        audit_file.write_text(
+            json.dumps({"verdict": "PASS", "summary": "no verified findings", "findings": []}),
+            encoding="utf-8",
+        )
+        stats = [{"path": "docs/readme.md", "additions": 5, "deletions": 1}]
+
+        result = merge_risk.evaluate_merge_risk(
+            issue_id=196,
+            stats=stats,
+            artifacts_dir=self.artifacts_dir,
+            title="docs: update readme",
+            description="Doc tweak",
+        )
+
+        self.assertEqual(result["status"], "RUN")
+        self.assertEqual(result["categories"]["verification"]["verdict"], "poor")
         self.assertNotEqual(result["rating"], "low")
 
     def test_not_run_path_does_not_create_proof_artifact(self):
