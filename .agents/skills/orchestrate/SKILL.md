@@ -74,12 +74,14 @@ Use when building a single discrete feature or task.
   - **Plan-Then-Build Protocol**: Thread plan first. If questions, stops and asks. If no questions, writes `"No questions, starting build"` and proceeds immediately.
   - Autonomous Reviewer Agent gate (`scripts/review_pr.py`) + 3-tier risk policy (`scripts/classify_pr_risk.py`).
   - **Independent Adversarial Audit Gate (Phase 4b)**: A builder thread cannot be treated as its own auditor (`auditor != builder`). `$orchestrate` launches the audit as a separate read-only T3 thread with the configured `auditor` model from [`models.yml`](../../../models.yml) (default `gemini-3.8-flash-high`) using [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md), running the pstack `interrogate` skill after poteto-mode builds (`python3 scripts/run_audit.py --issue <id>`), configuring `interrogate reviewers: gemini-3.8-flash-high` (auditor model from `models.yml`). Reviewer agents try to break the PR diff; findings count only when proven by a real run (command + output). Reports and never fixes. Findings are saved as a proof artifact (`artifacts/<id>/audit.json`), and the merge verdict counts the audit as RUN only when that artifact exists. If reviewer agents cannot start (e.g. T3 thread cannot spawn sub-agents or model unavailable), the audit is marked `NOT RUN: <exact reason>`, never faked.
+  - **Merge-Risk Scoring (Phase 4c)**: Runs last in the review sequence using [`merge-risk`](../merge-risk/SKILL.md) (`python3 scripts/merge_risk.py --issue <id>`), scoring the PR across 5 categories: Alignment (1x), Impact (2x), Verification (2x), Rollback cost (1.5x), and Error detection (1x). Verification consumes step 2 audit findings; if step 2 did not run, verification is poor (⚠️) and verdict cannot be AUTO-MERGE. Saves proof artifact (`artifacts/<id>/merge-risk.json`).
   - **Required Proof Files**: Every phase ends with a required proof file path:
     - Context scout: `artifacts/<id>/context.md`
     - Plan specification: `artifacts/<id>/plan.md`
     - Test evidence: `artifacts/<id>/test-evidence.txt`
     - Runtime verification: `artifacts/<id>/verify.md`
     - Audit record: `artifacts/<id>/audit.json` (CI fails if audit.json shows builder model or if self-audited)
+    - Merge-risk score record: `artifacts/<id>/merge-risk.json`
     - PR body: links each proof file; steps without proof files cannot be claimed.
 
 ### 4. External Project Wizard: `$orchestrate new [<project-name>]`
@@ -141,6 +143,7 @@ The `$orchestrate` final report in the thread MUST include a step checklist show
 | **Phase 3: Build (`poteto-mode` + `tdd`)** | `python3 -m unittest ...` | `artifacts/<id>/test-evidence.txt` |
 | **Phase 4a: Verification** | Look for `.agents/skills/verify-<app>/SKILL.md` in target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy) | `artifacts/<id>/verify.md` (or NOT RUN: no verify-<app> skill in target repo) |
 | **Phase 4b: Adversarial Audit** | Run pstack `interrogate` skill (`interrogate reviewers: gemini-3.8-flash-high`) via `python3 scripts/run_audit.py --issue <id>` (or mark `NOT RUN: <exact reason>`) | `artifacts/<id>/audit.json` (findings with command + output, or "no verified findings") |
+| **Phase 4c: Merge-Risk Scoring** | Run generic `merge-risk` skill via `python3 scripts/merge_risk.py --issue <id>` | `artifacts/<id>/merge-risk.json` (5 category verdicts, reasons, rating) |
 | **Phase 5: PR & Lint Gate** | `python3 scripts/review_pr.py` | PR #`<number>` |
 
 ---
@@ -148,16 +151,17 @@ The `$orchestrate` final report in the thread MUST include a step checklist show
 ## Final Merge Verdict Requirement
 
 Every `$orchestrate` final report in the thread and PR body MUST end with an explicit Merge verdict line, one of:
-- `AUTO-MERGE (low-risk + CI green + independent audit passed)`
-- `WAIT FOR CÉSAR (high-risk or normal tier, with the reason)`
-- `DO NOT MERGE (failing or missing checks)`
+- `AUTO-MERGE (low-risk (merge-risk: low) + CI green + independent audit passed)`
+- `WAIT FOR CÉSAR (merge-risk is medium/high, or high-risk tier, with reason)`
+- `DO NOT MERGE (failing or missing checks, missing proof)`
 
 Requirements:
-- The verdict is computed from `scripts/classify_pr_risk.py` output + CI status + audit proof, not self-asserted by the builder.
+- The verdict is computed from `scripts/classify_pr_risk.py` output + CI status + audit proof + merge-risk score, not self-asserted by the builder.
 - The builder may NOT mark its own work as reviewed (`builder != auditor`, `builder != reviewer`).
 - `poteto-mode` tests are NOT a review; passing tests alone do not grant review approval.
+- Must display the 5 category verdicts with reasons and overall rating (low/medium/high).
 - Must explicitly list which checks ran vs `NOT RUN` (with real proof files or commands).
-- Must explicitly state the merge order for stacked PRs (e.g. `PR #188 -> PR #189` or `None (direct on main)`).
+- Must explicitly state the merge order for stacked PRs (e.g. `PR #197 -> PR #198` or `None (direct on main)`).
 
 ---
 

@@ -516,7 +516,7 @@ def main() -> int:
     parser.add_argument("--repo-root", type=str, default=None, help="Root path of target repository")
     parser.add_argument("--artifacts-dir", type=str, default=None, help="Directory to save proof artifact")
     parser.add_argument("--models-file", type=str, default="models.yml", help="Path to models.yml")
-    parser.add_argument("--auditor-model", type=str, default=None, help="Auditor model override")
+    parser.add_argument("--auditor-model", "--auditor", dest="auditor_model", type=str, default=None, help="Auditor model override")
     parser.add_argument("--reviewer-evidence-file", type=str, default=None, help="Path to JSON file containing reviewer session evidence")
     parser.add_argument("--launch-t3", action="store_true", help="Launch reviewer thread directly via T3 CLI if evidence file not passed")
     parser.add_argument("--dry-run", action="store_true", help="Evaluate audit without saving proof file")
