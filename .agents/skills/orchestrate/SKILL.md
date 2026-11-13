@@ -17,7 +17,7 @@ $orchestrate <subcommand> [args]
 
 | Invocations | Target Intent | Delegated Skill | Core Discipline |
 | :--- | :--- | :--- | :--- |
-| **`$orchestrate plan <#N \| request>`** | **Planning Only (Initiative)** | [`plan-epic`](../plan-epic/SKILL.md) | Decomposes epic into vertical tracer-bullet sub-issues. Verifies `agent` on 100% and `deploy` on final. **Zero implementation code**. |
+| **`$orchestrate plan <#N \| request>`** | **Planning Only (Initiative)** | [`plan-epic`](../plan-epic/SKILL.md) | Follows `wayfinder` $\to$ `grill-with-docs` $\to$ `to-spec` $\to$ `to-tickets`. Persists `artifacts/<id>/context.md` and `artifacts/<id>/plan.md`. Decomposes epic into vertical tracer-bullet sub-issues (`agent` on 100%, `deploy` on final). **Zero application code edits**. |
 | **`$orchestrate bug <#N \| request>`** | **Defect Repair (Single)** | [`fix-bug`](../fix-bug/SKILL.md) | STEP 0 check -> reproduction-first hard gate -> TDD failing test -> root cause fix -> changelog -> verify-<app> proof -> Grok audit -> squash merge. |
 | **`$orchestrate code <#N \| request>`** | **Feature Ticket (Single)** | [`implement-ticket`](../implement-ticket/SKILL.md) | STEP 0 check -> plan-then-build (`wayfinder` + `grill-with-docs`) -> `poteto-mode` TDD build -> changelog -> proof files -> Grok audit -> PR lint gate -> squash merge. |
 | **`$orchestrate select [<project>]`** | **Project Selection Intake** | [`select-project`](../select-project/SKILL.md) | Interactively selects target project via `ask_question`, persists session context (`.factory/active_project.json`), and routes to dedicated thread or worktree. |
@@ -42,11 +42,15 @@ Before running any implementation subcommand (`$orchestrate code`, `$orchestrate
 ## Subcommand Details
 
 ### 1. Plan Mode: `$orchestrate plan <#N | query>`
-Use when you want to analyze an initiative, break it down, and file cleanly formatted GitHub sub-issues without building code yet.
+Use when you want to analyze an initiative, synthesize a spec, and break it down into cleanly formatted GitHub sub-issues (or a single ticket specification) without building application code yet.
 - **Underlying Engine**: [`plan-epic`](../plan-epic/SKILL.md)
 - **Model**: `epic_planner` from [`models.yml`](../../../models.yml)
+- **Workflow Sequence**: [`wayfinder`](../wayfinder/SKILL.md) $\to$ [`grill-with-docs`](../grill-with-docs/SKILL.md) $\to$ [`to-spec`](../to-spec/SKILL.md) $\to$ [`to-tickets`](../to-tickets/SKILL.md)
 - **Rules**:
-  - Pure decomposition: modifies zero application files.
+  - Pure planning & decomposition: modifies zero application source files.
+  - **Required Planning Artifacts**: As soon as `grill-with-docs` finishes and decisions are crystallized, `$orchestrate plan` MUST persist the reconnaissance brief and `to-spec` specification into `artifacts/<id>/`:
+    - Context scout brief: `artifacts/<id>/context.md`
+    - Synthesized plan specification (`to-spec` output): `artifacts/<id>/plan.md`
   - Every created sub-issue MUST receive the `agent` label.
   - Exactly one final sub-issue receives the `deploy` label.
   - Enforces mandatory post-creation verification gate before exiting.
@@ -103,11 +107,12 @@ Use when you want full autonomous execution of an entire epic or multi-step init
   - Executes sub-issues sequentially in dependency order, dispatching `fix-bug` for bug tickets and `implement-ticket` for features.
   - **Plan-to-Production Hard Gate**: `$orchestrate` alone works from plan to production. Never execute ad-hoc file edits in the conversation thread when `$orchestrate` is called. It must drive the full pipeline through issues, isolated worktrees, PRs, and CI verification.
   - **Epic Auto-Close Protocol**: Sub-issues declare `Part of #N` to reference their parent epic. When a sub-issue PR merges, `scripts/evaluate_run.py` ticks that sub-issue in the epic's checklist (`- [ ] #SUB` -> `- [x] #SUB`) and closes the epic as completed if and only if every sub-issue in its checklist is closed. An epic is never closed while any sub-issue remains open.
-  - **Planning Phase Hard Wall (`plan-mode-read-only`)**: Whenever `/plan` (or `/BuiltinSlashCommandName.PLAN`) or a planning inquiry is present, the agent is strictly forbidden from running write/mutation operations (`git commit`, `git push`, `gh pr create`, `gh pr merge`, file modifications, script executions). The agent remains in read-only analysis mode until the user issues an explicit build command (`"$orchestrate code"`, `"apply this"`, `"proceed"`).
+  - **Planning Phase Hard Wall (`plan-mode-read-only`)**: Whenever `/plan` (or `/BuiltinSlashCommandName.PLAN`) or a planning inquiry is present, the agent is strictly forbidden from running application code or git write/mutation operations (`git commit`, `git push`, `gh pr create`, `gh pr merge`, application file modifications). Only planning documentation artifacts (`artifacts/<id>/context.md` and `artifacts/<id>/plan.md`) may be written once `grill-with-docs` completes during `$orchestrate plan`. The agent remains out of implementation mode until the user issues an explicit build command (`"$orchestrate code"`, `"apply this"`, `"proceed"`).
   - **Executive Principle ("Assume Inquiry, Never Presume Authorization")**: Questions ending in `?` or asking "did you...", "can we..." require factual reporting only; they NEVER authorize unilateral execution.
   - **Interactive Planning Protocol (`interactive-grill-protocol`)**: When `$orchestrate plan` or `/plan` is invoked in an interactive session, the agent MUST activate `$grill-with-docs`:
     1. Strictly forbidden from spitting out an entire architecture or task list in its first response.
     2. Explores codebase and `CONTEXT.md`, finds ambiguities, and asks **ONE question at a time with a recommended answer**, waiting for user reply before proceeding.
+    3. As soon as `grill-with-docs` finishes, synthesizes the spec via `to-spec` and persists `artifacts/<id>/context.md` and `artifacts/<id>/plan.md` into `artifacts/<id>/`.
   - **Pre-Flight Grilling & Scoping Gate (`orchestrate-preflight-grill`)**: Before creating branches or writing code, `$orchestrate` must challenge scope: deconstruct parallel multi-page requests into sequential milestones, declare a clean slate on legacy components, define the component whitelist & negative constraints, and present the contract for user sign-off.
 
 ### 6. Project Selection Intake: `$orchestrate select [<project-name>]`

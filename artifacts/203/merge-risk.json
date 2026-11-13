@@ -1,0 +1,46 @@
+{
+  "issue": "203",
+  "rating": "medium",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Code changes align directly with ticket scope: feat(orchestrate): persist context.md and plan.md in artifacts/<id>/ during $orchestrate plan (#203)"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Touches protected skill evolution path: .agents/skills/orchestrate/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/plan-epic/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/to-spec/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/to-tickets/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/wayfinder/SKILL.md (ADR 0001)"
+      ]
+    },
+    "verification": {
+      "verdict": "poor",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Step 2 independent interrogate audit did not run or is missing proof (artifacts/<id>/audit.json)"
+      ]
+    },
+    "rollback": {
+      "verdict": "low",
+      "emoji": "\u2705",
+      "reasons": [
+        "Standard code changes with clean git revert path (two-way door)"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Exceptions and failure modes are explicitly caught and surfaced"
+      ]
+    }
+  },
+  "timestamp": "2026-11-13T21:43:10.283291+00:00"
+}

@@ -12,9 +12,9 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
 ## Workflow Overview
 
 ```
-1. Intake & Scope Assessment (Configured epic_planner model from models.yml)
+1. Intake, Context Scout & Grilling (epic_planner model; wayfinder + grill-with-docs; proof: artifacts/<id>/context.md)
      ↓
-2. Architecture & Ticket Slicing (wayfinder + to-spec + to-tickets)
+2. Spec Synthesis & Ticket Slicing (to-spec -> artifacts/<id>/plan.md + to-tickets)
      ↓
 3. Create Sub-Issues in GitHub/Linear:
      ├─ Record each created issue number directly into an array
@@ -33,15 +33,16 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
 
 ## Strict Planning-Only Invariant
 
-- **NO Implementation Code**: Never modify application code, write feature implementations, create implementation branches, or open implementation pull requests during this skill.
-- **Pure Decomposition**: The deliverable is a clear breakdown of vertical tracer-bullet sub-issues tracked in GitHub / Linear.
+- **NO Implementation Code**: Never modify application source code, write feature implementations, create implementation branches, or open implementation pull requests during this skill.
+- **Required Planning Artifacts (`artifacts/<id>/`)**: Persist `artifacts/<id>/context.md` (reconnaissance brief) and `artifacts/<id>/plan.md` (synthesized `to-spec` specification) into `artifacts/<id>/` as soon as `grill-with-docs` finishes.
+- **Pure Decomposition**: The deliverable is the persisted specification (`artifacts/<id>/plan.md`) and a clear breakdown of vertical tracer-bullet sub-issues tracked in GitHub / Linear (or a single-ticket plan when no sub-issues are needed).
 - **Precedence**: If an issue carries `epic` + `agent`, this skill takes precedence over `bug` and `feature`.
 
 ---
 
 ## Phase 1: Intake & Scope Assessment
 
-- **Trigger**: Issue carries labels `epic` + `agent`.
+- **Trigger**: Issue carries labels `epic` + `agent` (or invoked via `$orchestrate plan <#N | query>`).
 - **Model Resolution (`models.yml`)**:
   - Read configured `epic_planner` model from [`models.yml`](../../../models.yml).
   - **Model Not Available Rule**: If the configured model is unavailable in the environment, **stop and tell the user immediately**. Do NOT use a fallback model, and do NOT retry.
@@ -51,14 +52,16 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
   - When running in an interactive session with César, `plan-epic` MUST activate `grill-with-docs`:
     1. Strictly forbidden from generating the entire decomposition or architecture tree in its first response.
     2. Explores the codebase and `CONTEXT.md`, finds terminology conflicts or open dependencies, and asks **ONE question at a time with a recommended answer**, waiting for user confirmation before proceeding.
+- **Required Proof File**: Write the reconnaissance context brief (`<2KB`) to `artifacts/<id>/context.md`.
 - If genuine scope ambiguities exist during non-interactive autonomous runs:
   - **NEVER comment on the issue or PR**.
   - Stop execution immediately and write questions in the **thread final message** for César via Grok Bot.
 
 ---
 
-## Phase 2: Ticket Decomposition (`to-spec` + `to-tickets`)
+## Phase 2: Spec Synthesis & Ticket Decomposition (`to-spec` + `to-tickets`)
 
+- As soon as `grill-with-docs` finishes and all scope decisions are crystallized, synthesize the specification using [`to-spec`](../to-spec/SKILL.md) and save it to **`artifacts/<id>/plan.md`**.
 - Break the epic down into sequential, vertical tracer-bullet sub-issues using [`to-tickets`](../to-tickets/SKILL.md).
 - Each sub-issue must be independently testable, deliverable in a single PR, and strictly adhere to the Subzero Task Card schema:
   - **Title**: `feat(<epic>): <tracer-bullet summary>` or `fix(<epic>): ...`

@@ -79,7 +79,49 @@ class TestOrchestrateSkill(unittest.TestCase):
         self.assertIn("classify_pr_risk.py", content)
         self.assertIn("The builder may NOT mark its own work as reviewed", content)
 
+    def test_plan_mode_persists_context_and_plan_artifacts(self):
+        with open(self.skill_path, "r", encoding="utf-8") as f:
+            orchestrate_content = f.read()
+
+        plan_section_match = re.search(
+            r"### 1\. Plan Mode:.*?### 2\. Defect Mode:",
+            orchestrate_content,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(plan_section_match, "Could not locate Plan Mode section in orchestrate/SKILL.md")
+        plan_section = plan_section_match.group(0)
+        self.assertIn("grill-with-docs", plan_section)
+        self.assertIn("to-spec", plan_section)
+        self.assertIn("to-tickets", plan_section)
+        self.assertIn("artifacts/<id>/context.md", plan_section)
+        self.assertIn("artifacts/<id>/plan.md", plan_section)
+
+        plan_epic_path = os.path.join(self.repo_root, ".agents", "skills", "plan-epic", "SKILL.md")
+        with open(plan_epic_path, "r", encoding="utf-8") as f:
+            plan_epic_content = f.read()
+
+        self.assertIn("artifacts/<id>/context.md", plan_epic_content)
+        self.assertIn("artifacts/<id>/plan.md", plan_epic_content)
+        self.assertIn("grill-with-docs", plan_epic_content)
+        self.assertIn("to-spec", plan_epic_content)
+        self.assertIn("to-tickets", plan_epic_content)
+
+    def test_planning_skills_enabled_for_model_invocation(self):
+        for skill_name in ("wayfinder", "to-spec", "to-tickets"):
+            path = os.path.join(self.repo_root, ".agents", "skills", skill_name, "SKILL.md")
+            self.assertTrue(os.path.isfile(path), f"Missing {path}")
+            with open(path, "r", encoding="utf-8") as f:
+                content = f.read()
+            match = re.match(r"^---\n(.*?)\n---", content, re.DOTALL)
+            self.assertIsNotNone(match, f"Frontmatter missing in {skill_name}/SKILL.md")
+            self.assertNotIn(
+                "disable-model-invocation: true",
+                match.group(1),
+                f"{skill_name}/SKILL.md must not set disable-model-invocation: true",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
