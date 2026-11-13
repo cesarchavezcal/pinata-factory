@@ -5,6 +5,8 @@ description: Stub verification skill. Copy to .agents/skills/verify-<app> when i
 
 # Verify app (template)
 
+Each repo the factory runs on must have its own dedicated `verify-<app>` implementation (e.g. `verify-pinata` for `pinata-website`). STEP 0 in `$orchestrate` and `implement-ticket` strictly stops execution and asks if `verify-<app>` does not exist.
+
 Replace every placeholder before using this as runtime proof. Read `features/README.md` first.
 
 **App:** `<app>`  
