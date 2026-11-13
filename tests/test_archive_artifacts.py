@@ -105,7 +105,7 @@ class TestArchiveArtifacts(unittest.TestCase):
         wf_text = wf.read_text(encoding="utf-8")
         self.assertIn("archive_artifacts.py", wf_text)
 
-        for closed_id in ("195", "196", "198", "201", "203"):
+        for closed_id in ("195", "196", "198", "201", "203", "204", "209"):
             self.assertFalse(
                 (REPO_ROOT / "artifacts" / closed_id).exists(),
                 f"Closed issue artifacts/{closed_id} should be moved to artifacts/archive/{closed_id}",
