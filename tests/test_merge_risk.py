@@ -263,6 +263,30 @@ class TestMergeRiskIntegrationWithVerdict(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
+    def _write_valid_audit(self) -> Path:
+        """Audit proof satisfying #195: reviewer != builder, with command + output evidence."""
+        audit_file = self.artifacts_dir / "audit.json"
+        audit_file.write_text(
+            json.dumps({
+                "status": "RUN",
+                "model": "gemini-4-hydrogen",
+                "builder": "gemini-3.8-flash",
+                "verdict": "PASS",
+                "summary": "no verified findings",
+                "reviewers": [
+                    {
+                        "model": "gemini-4-hydrogen",
+                        "thread_id": "thread:test",
+                        "commands": [{"command": "git diff", "output": "clean"}],
+                        "findings": "no verified findings",
+                    }
+                ],
+                "findings": [],
+            }),
+            encoding="utf-8",
+        )
+        return audit_file
+
     def test_low_risk_proof_artifact_enables_auto_merge(self):
         import classify_pr_risk
 
@@ -281,11 +305,7 @@ class TestMergeRiskIntegrationWithVerdict(unittest.TestCase):
             encoding="utf-8",
         )
 
-        audit_file = self.artifacts_dir / "audit.json"
-        audit_file.write_text(
-            json.dumps({"verdict": "PASS", "summary": "no verified findings", "findings": []}),
-            encoding="utf-8",
-        )
+        audit_file = self._write_valid_audit()
 
         verdict_data = classify_pr_risk.compute_merge_verdict(
             stats=[{"path": "README.md", "additions": 2, "deletions": 1}],
@@ -327,11 +347,7 @@ class TestMergeRiskIntegrationWithVerdict(unittest.TestCase):
             encoding="utf-8",
         )
 
-        audit_file = self.artifacts_dir / "audit.json"
-        audit_file.write_text(
-            json.dumps({"verdict": "PASS", "summary": "no verified findings", "findings": []}),
-            encoding="utf-8",
-        )
+        audit_file = self._write_valid_audit()
 
         verdict_data = classify_pr_risk.compute_merge_verdict(
             stats=[{"path": "auth/token.py", "additions": 50, "deletions": 10}],
@@ -356,6 +372,7 @@ class TestMergeRiskIntegrationWithVerdict(unittest.TestCase):
             audit_passed=True,
             auditor_model="gemini-4-hydrogen",
             builder_model="gemini-3.8-flash",
+            audit_proof_artifact=self._write_valid_audit(),
             merge_risk_proof_artifact=missing_mr_file,
         )
 
@@ -380,6 +397,7 @@ class TestMergeRiskIntegrationWithVerdict(unittest.TestCase):
             encoding="utf-8",
         )
 
+        audit_file = self._write_valid_audit()
         numstat_input = "2\t1\tREADME.md\n"
         proc = subprocess.run(
             [
@@ -393,6 +411,8 @@ class TestMergeRiskIntegrationWithVerdict(unittest.TestCase):
                 "gemini-4-hydrogen",
                 "--builder-model",
                 "gemini-3.8-flash",
+                "--audit-proof-file",
+                str(audit_file),
                 "--merge-risk-proof-file",
                 str(mr_file),
             ],
