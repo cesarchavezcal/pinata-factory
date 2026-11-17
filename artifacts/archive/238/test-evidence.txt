@@ -1,0 +1,11 @@
+Ran 6 tests in tests/test_interface_engineering_skills.py:
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+
+Ran full unit and regression suite:
+Ran 414 tests in 42.366s
+
+OK
