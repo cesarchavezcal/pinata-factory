@@ -3,7 +3,7 @@
 
 Runs the pstack 'interrogate' skill after poteto-mode builds as an adversarial
 multi-model review:
-1. Resolves reviewer model from models.yml ('auditor', default 'grok-4.7').
+1. Resolves reviewer model from models.yml ('auditor').
 2. Invariant: auditor != builder (builder must not self-audit).
 3. Configures pstack 'interrogate reviewers' setting to the auditor model.
 4. Checks reviewer agent launch capability:
@@ -169,6 +169,7 @@ def launch_t3_reviewer_thread(
     issue_id: int | str,
     pr_number: Optional[int] = None,
     repo_root: Optional[Path | str] = None,
+    builder_model: Optional[str] = None,
 ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     """Attempt to launch an independent reviewer thread via T3 CLI.
 
@@ -180,9 +181,10 @@ def launch_t3_reviewer_thread(
 
     root = str(Path(repo_root or ROOT_DIR).resolve())
     pr_desc = f"PR #{pr_number}" if pr_number else f"Issue #{issue_id}"
+    builder_desc = builder_model or "builder"
     task_prompt = (
         f"You are an independent, read-only adversarial auditor running Phase 4b $interrogate for {pr_desc} on subzero-agent-factory.\n"
-        f"Reviewer Model: {auditor_model}. Builder is gemini-3.8-flash-high. Builder must not self-audit.\n"
+        f"Reviewer Model: {auditor_model}. Builder is {builder_desc}. Builder must not self-audit.\n"
         f"Execute the following steps:\n"
         f"1. Run: git diff origin/main...HEAD\n"
         f"2. Run: python3 -m unittest -v tests/test_interrogate_audit.py tests/test_merge_verdict.py tests/test_validate_pr_proof.py\n"
@@ -406,6 +408,7 @@ def run_interrogate_audit(
             issue_id=issue_id,
             pr_number=pr_number,
             repo_root=root,
+            builder_model=builder_model,
         )
         if launched:
             active_reviewers.append(launched)

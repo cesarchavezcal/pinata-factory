@@ -8,13 +8,27 @@
     "templateRepo": "cesarchavezcal/subzero-agent-factory"
   },
   "intake": {
-    "sources": ["github", "linear"],
+    "sources": [
+      "github",
+      "linear"
+    ],
     "requiredLabel": "agent",
     "ignoreUnlabeled": true,
-    "maxConcurrency": 3
+    "maxConcurrency": 1
   },
   "planning": {
-    "skills": ["implement-ticket", "fix-bug", "plan-epic", "wayfinder", "grill-with-docs", "grilling", "domain-modeling", "to-spec", "to-tickets", "tdd"],
+    "skills": [
+      "implement-ticket",
+      "fix-bug",
+      "plan-epic",
+      "wayfinder",
+      "grill-with-docs",
+      "grilling",
+      "domain-modeling",
+      "to-spec",
+      "to-tickets",
+      "tdd"
+    ],
     "grilling": {
       "deduceFromCodeAndDocsFirst": true,
       "minQuestionsPerBlock": 2,
@@ -27,7 +41,7 @@
     "skill": "poteto-mode",
     "tddSkill": "tdd",
     "playbook": "autopilot-full",
-    "maxConcurrency": 3,
+    "maxConcurrency": 1,
     "worktreeIsolation": true
   },
   "delivery": {
@@ -55,27 +69,43 @@
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
       "model": "gemini-4-hydrogen-high",
-      "scope": ["ui", "crud", "frontend", "docs", "chore"],
+      "scope": [
+        "ui",
+        "crud",
+        "frontend",
+        "docs",
+        "chore"
+      ],
       "role": "implementation"
     },
     "builderComplex": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
       "model": "gemini-4-hydrogen-high",
-      "scope": ["backend", "db", "database", "sql", "concurrency", "security", "algorithm", "state-machine", "architecture"],
+      "scope": [
+        "backend",
+        "db",
+        "database",
+        "sql",
+        "concurrency",
+        "security",
+        "algorithm",
+        "state-machine",
+        "architecture"
+      ],
       "role": "implementation"
     },
     "rework": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
       "model": "gemini-4-hydrogen-high",
-      "maxRetries": 2,
+      "maxRetries": 1,
       "role": "rework-escalation"
     },
     "verifier": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-4-hydrogen-medium",
+      "model": "gemini-4-hydrogen-high",
       "role": "runtime-verify"
     },
     "interrogator": {
@@ -88,7 +118,7 @@
   "gates": {
     "requireRuntimeVerify": true,
     "requireAdversarialInterrogate": true,
-    "maxRetries": 2,
+    "maxRetries": 1,
     "maxContextBriefBytes": 2048
   },
   "invariants": {

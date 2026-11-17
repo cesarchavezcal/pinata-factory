@@ -222,7 +222,7 @@ TEMPLATE_DIR="$TMP_DIR/template"
 if [ -n "$SOURCE_DIR" ]; then
   echo "📂 Using local template source: $SOURCE_DIR"
   mkdir -p "$TEMPLATE_DIR"
-  tar -C "$SOURCE_DIR" -cf - . | tar -C "$TEMPLATE_DIR" -xf -
+  tar -C "$SOURCE_DIR" --exclude='.worktrees' --exclude='.factory/worktrees' -cf - . | tar -C "$TEMPLATE_DIR" -xf -
   if [ -d "$TEMPLATE_DIR/.git" ] && [ -n "$TARGET_REF" ]; then
     git -C "$TEMPLATE_DIR" checkout --quiet "$TARGET_REF" 2>/dev/null || true
   fi

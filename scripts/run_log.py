@@ -86,7 +86,7 @@ def validate_run_record(record: Dict[str, Any]) -> None:
     if not isinstance(record, dict):
         raise RunLogError(f"Run record must be a dict, got {type(record).__name__}")
 
-    allowed_fields = {
+    required_fields = {
         "issue",
         "pr",
         "kickoff_at",
@@ -102,6 +102,13 @@ def validate_run_record(record: Dict[str, Any]) -> None:
         "review_rounds",
         "reviewer_model",
     }
+    optional_fields = {
+        "tokens",
+        "duration",
+        "attempt_count",
+        "stage",
+    }
+    allowed_fields = required_fields | optional_fields
 
     # Strict check: reject unexpected extra fields to avoid secret leakage
     extra_fields = set(record.keys()) - allowed_fields
@@ -109,7 +116,7 @@ def validate_run_record(record: Dict[str, Any]) -> None:
         raise RunLogError(f"Disallowed additional fields in run record: {sorted(extra_fields)}")
 
     # Check required fields
-    missing_fields = allowed_fields - set(record.keys())
+    missing_fields = required_fields - set(record.keys())
     if missing_fields:
         raise RunLogError(f"Missing required fields in run record: {sorted(missing_fields)}")
 
@@ -184,6 +191,30 @@ def validate_run_record(record: Dict[str, Any]) -> None:
         if not isinstance(rev_model, str) or not rev_model.strip():
             raise RunLogError(f"Field 'reviewer_model' must be a non-empty string or null, got {rev_model!r}")
 
+    # 11. tokens: integer >= 0, string (e.g. 'NOT RUN'), or None
+    tokens = record.get("tokens")
+    if tokens is not None:
+        if not (isinstance(tokens, int) and not isinstance(tokens, bool) and tokens >= 0) and not (isinstance(tokens, str) and tokens.strip()):
+            raise RunLogError(f"Field 'tokens' must be an integer >= 0, non-empty string, or null, got {tokens!r}")
+
+    # 12. duration: number >= 0 or None
+    dur = record.get("duration")
+    if dur is not None:
+        if not isinstance(dur, (int, float)) or isinstance(dur, bool) or dur < 0:
+            raise RunLogError(f"Field 'duration' must be a number >= 0 or null, got {dur!r}")
+
+    # 13. attempt_count: integer >= 0 or None
+    attempts = record.get("attempt_count")
+    if attempts is not None:
+        if not isinstance(attempts, int) or isinstance(attempts, bool) or attempts < 0:
+            raise RunLogError(f"Field 'attempt_count' must be an integer >= 0 or null, got {attempts!r}")
+
+    # 14. stage: string or None
+    stage = record.get("stage")
+    if stage is not None:
+        if not isinstance(stage, str) or not stage.strip():
+            raise RunLogError(f"Field 'stage' must be a non-empty string or null, got {stage!r}")
+
 
 def record_run(
     *,
@@ -201,6 +232,10 @@ def record_run(
     review_result: Optional[str] = None,
     review_rounds: Optional[int] = None,
     reviewer_model: Optional[str] = None,
+    tokens: Optional[int | str] = None,
+    duration: Optional[float] = None,
+    attempt_count: Optional[int] = None,
+    stage: Optional[str] = None,
     runs_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Atomically appends a validated run log record to .factory/runs/runs.jsonl."""
@@ -223,6 +258,10 @@ def record_run(
         "review_result": review_result,
         "review_rounds": review_rounds,
         "reviewer_model": reviewer_model,
+        "tokens": tokens,
+        "duration": duration,
+        "attempt_count": attempt_count,
+        "stage": stage,
     }
 
     validate_run_record(record)
@@ -266,6 +305,10 @@ def main() -> None:
     rec_parser.add_argument("--review-result", choices=["approved", "changes_requested", "skipped"], default=None, help="Review outcome")
     rec_parser.add_argument("--review-rounds", type=int, default=None, help="Review rounds (1-3)")
     rec_parser.add_argument("--reviewer-model", default=None, help="Reviewer model")
+    rec_parser.add_argument("--tokens", default=None, help="Token count (integer) or 'NOT RUN'")
+    rec_parser.add_argument("--duration", type=float, default=None, help="Duration in seconds")
+    rec_parser.add_argument("--attempt-count", "--attempts", dest="attempt_count", type=int, default=None, help="Attempt count (integer)")
+    rec_parser.add_argument("--stage", default=None, help="Current or final lifecycle stage")
     rec_parser.add_argument("--runs-dir", type=Path, default=None, help="Optional runs directory")
 
     # Subcommand: validate
@@ -282,6 +325,9 @@ def main() -> None:
     try:
         if args.command == "record":
             issue_val = int(args.issue) if str(args.issue).isdigit() else args.issue
+            tokens_val: Any = args.tokens
+            if tokens_val is not None and str(tokens_val).isdigit():
+                tokens_val = int(tokens_val)
             rec = record_run(
                 issue=issue_val,
                 pr=args.pr,
@@ -292,6 +338,10 @@ def main() -> None:
                 review_result=args.review_result,
                 review_rounds=args.review_rounds,
                 reviewer_model=args.reviewer_model,
+                tokens=tokens_val,
+                duration=args.duration,
+                attempt_count=args.attempt_count,
+                stage=args.stage,
                 runs_dir=args.runs_dir,
             )
             print(f"✓ Recorded run for issue #{issue_val} (result: {args.result}, score: {args.pr_score})")

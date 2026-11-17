@@ -98,6 +98,10 @@ def record_run_outcome(
         review_result=wi.get("reviewResult") or wi.get("review_result"),
         review_rounds=wi.get("reviewRounds") or wi.get("review_rounds"),
         reviewer_model=wi.get("reviewerModel") or wi.get("reviewer_model"),
+        tokens=wi.get("tokens") or "NOT RUN",
+        duration=wi.get("duration"),
+        attempt_count=wi.get("attemptCount") or wi.get("attempts") or wi.get("retryCount", 0),
+        stage=wi.get("stage") or ("completed" if result == "merged" else result),
         runs_dir=target_runs_dir,
     )
 

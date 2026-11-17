@@ -278,6 +278,58 @@ subagents: $CHOSEN_SUBAGENTS
 scorer: $CHOSEN_SCORER
 EOF
 
+# Synchronize .factory/config.json and .cursor/agents/* from models.yml (#213)
+python3 -c "
+import json, os, re
+root = '$ROOT_DIR'
+builder = '$CHOSEN_BUILDER'
+auditor = '$CHOSEN_AUDITOR'
+planner = '$CHOSEN_PLANNER'
+subagents = '$CHOSEN_SUBAGENTS'
+
+# 1. Update .factory/config.json
+cfg_path = os.path.join(root, '.factory', 'config.json')
+if os.path.exists(cfg_path):
+    with open(cfg_path, 'r', encoding='utf-8') as f:
+        cfg = json.load(f)
+    cfg.setdefault('intake', {})['maxConcurrency'] = 1
+    cfg.setdefault('builder', {})['maxConcurrency'] = 1
+    cfg.setdefault('gates', {})['maxRetries'] = 1
+    models = cfg.setdefault('models', {})
+    models.setdefault('rework', {})['maxRetries'] = 1
+    models.setdefault('builderStandard', {})['model'] = builder
+    models.setdefault('builderComplex', {})['model'] = builder
+    models.setdefault('rework', {})['model'] = builder
+    models.setdefault('verifier', {})['model'] = builder
+    models.setdefault('interrogator', {})['model'] = auditor
+    models.setdefault('planner', {})['model'] = planner
+    with open(cfg_path, 'w', encoding='utf-8') as f:
+        json.dump(cfg, f, indent=2)
+        f.write('\n')
+
+# 2. Update .cursor/agents/*
+agents_dir = os.path.join(root, '.cursor', 'agents')
+if os.path.exists(agents_dir):
+    def update_agent_file(fname, model_val):
+        fpath = os.path.join(agents_dir, fname)
+        if not os.path.exists(fpath):
+            return
+        with open(fpath, 'r', encoding='utf-8') as f:
+            content = f.read()
+        content = re.sub(r'(^model:\s*).*$', r'\g<1>' + model_val, content, flags=re.MULTILINE)
+        content = re.sub(r'up to 2 attempts', '1 attempt', content)
+        content = re.sub(r'max 2 attempts', '1 attempt', content)
+        content = re.sub(r'max 2 retries', '1 attempt', content)
+        with open(fpath, 'w', encoding='utf-8') as f:
+            f.write(content)
+
+    update_agent_file('builder-flash.md', builder)
+    update_agent_file('builder-grok.md', builder)
+    update_agent_file('interrogator-grok.md', auditor)
+    update_agent_file('evaluator-grok.md', auditor)
+    update_agent_file('routine-maker.md', builder)
+"
+
 # Validate written configuration
 python3 "$ROOT_DIR/scripts/validate_models.py"
 

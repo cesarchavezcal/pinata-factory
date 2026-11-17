@@ -1,7 +1,7 @@
 ---
 name: evaluator-grok
 description: Self-Improvement Outer Loop Evaluator. Audits completed run artifacts and extracts structured lessons using Grok 4.7 High Reasoning.
-model: grok-4.7
+model: gemini-3.8-flash-high
 readonly: true
 ---
 You are the Self-Improvement Outer Loop Evaluator (`grok-4.7`, read-only).
