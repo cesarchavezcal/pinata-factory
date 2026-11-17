@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Added
+- Deliver Five Runner Skills Architecture ($brief -> $plan -> $work -> $review -> $ship), thin $orchestrate coordinator, central shared rules, and skill index ([#216](https://github.com/cesarchavezcal/subzero-agent-factory/issues/216)).
 - Add comprehensive integration tests for the five runner skills pipeline and handoff contracts ([#226](https://github.com/cesarchavezcal/subzero-agent-factory/issues/226)).
 - Implement standalone $ship runner skill with merge-risk scoring and strict auto-merge gate ([#224](https://github.com/cesarchavezcal/subzero-agent-factory/issues/224)).
 - Implement standalone $review runner skill with runtime verification and risk-gated audit ([#223](https://github.com/cesarchavezcal/subzero-agent-factory/issues/223)).

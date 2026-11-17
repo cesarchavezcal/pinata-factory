@@ -58,22 +58,34 @@ Inside any working repository derived from this template (or from a template che
 
 ## Workflow Overview
 
+The Subzero Agent Factory software development lifecycle is structured into **Five Standalone Runner Skills** coordinated sequentially by **`$orchestrate`** or executable individually by hand. Work state passes exclusively through discrete file artifacts:
+
+```
+$brief ──▶ $plan ──▶ $work ──▶ $review ──▶ $ship
+```
+
+| Runner | Role (`models.yml`) | Primary Responsibility | Input Contract | Produced Proof Artifact |
+| :--- | :--- | :--- | :--- | :--- |
+| **[`$brief`](.agents/skills/brief/SKILL.md)** | `briefer` | Normalizes task card, resolves ambiguity (max 3–4 questions) | Issue / Request | `.factory/briefs/<N>.md` |
+| **[`$plan`](.agents/skills/plan/SKILL.md)** | `planner` / `epic_planner` | Spec synthesis, codebase scout (`wayfinder`), UI design direction | `.factory/briefs/<N>.md` | `<target_repo_root>/artifacts/<id>/plan.md`<br>`artifacts/<id>/context.md` |
+| **[`$work`](.agents/skills/work/SKILL.md)** | `builder` | Test-driven implementation (`tdd` + on-demand `poteto-mode` pages) | `plan.md` | `artifacts/<id>/test-evidence.txt` |
+| **[`$review`](.agents/skills/review/SKILL.md)** | `auditor` | Runtime proof (`verify-<app>`), UI stress tests, adversarial audit | PR diff + test evidence | `artifacts/<id>/verify.md`<br>`artifacts/<id>/audit.json` |
+| **[`$ship`](.agents/skills/ship/SKILL.md)** | `scorer` | 5-dimension merge-risk scoring and 100% green CI auto-merge gate | Verification proofs | `artifacts/<id>/merge-risk.json` |
+
+---
+
 1. **Intake & Dispatch Routing (`agent`, `bug`, `epic` labels)**:
-   - **Local / Manual Execution**: You can run any issue or initiative directly inside T3 Code / Cursor via **`$orchestrate`** without needing external webhooks or bots.
+   - **Local / Manual Execution**: You can run any issue or initiative directly inside T3 Code / Cursor via **`$orchestrate <#N>`** (full pipeline) or run any runner standalone (`$brief`, `$plan`, `$work`, `$review`, `$ship`) without needing external webhooks or bots.
    - **Optional Grok Bot Dispatch**: When using an external Grok Bot queue listener, label an issue with **`agent`**. [`.github/workflows/notify-grok.yml`](.github/workflows/notify-grok.yml) triggers on `issues` (`types: [labeled]`) when `github.event.label.name == 'agent'` and passes the full event payload to `GROK_WEBHOOK_URL`. If secrets are absent or the webhook returns a 4xx/5xx error, it emits a non-fatal warning so CI remains green.
    - **Double-Fire Prevention**: Triggering strictly on `labeled` for `agent` eliminates duplicate webhook runs when issues are created with initial template labels. Concurrency per issue (`cancel-in-progress: false`) ensures reliable sequential delivery.
-   - **Skill Routing Matrix & Precedence**:
-     - **`epic` + `agent`** -> **[`plan-epic`](.agents/skills/plan-epic/SKILL.md)** (or **`$orchestrate plan`**): Planning-only flow that decomposes an epic into vertical tracer-bullet sub-issues. Every created sub-issue MUST have `agent` and strictly adhere to the Subzero Task Card schema (`## Goal`, `## Requirements`, `## Done when`, `## Don't touch`); exactly one final sub-issue receives `deploy`. Label existence is verified before ending. `epic` takes precedence over all other labels. Epics stay planning-only (no build).
-     - **`bug` + `agent`** -> **[`fix-bug`](.agents/skills/fix-bug/SKILL.md)** (or **`$orchestrate bug`**): Reproduction-first defect workflow. Starts with a short plan in thread. Reproduces first (if not reproducible or open questions, stops and asks in thread final message; if no questions, writes `"No questions, starting build"` and builds immediately in the same run) -> failing test -> root cause fix (`ce-debug`, `tdd`, `principle-fix-root-causes`) -> verifies all tests + runs app once -> Grok audit -> PR `Closes #N` -> merge on green CI.
-     - **`agent` alone (or with `feature`)** -> **[`implement-ticket`](.agents/skills/implement-ticket/SKILL.md)** (or **`$orchestrate code`**): Standard feature pipeline orchestrating plan (`wayfinder` + `grill-with-docs`) -> build (`poteto-mode`) -> Grok audit -> rework -> PR `Closes #N` -> squash merge on green CI. If no questions, proceeds directly to build without waiting for a separate build message. Deploys only if the issue carries the `deploy` label.
-     - **Unified Manual Entry Point (`$orchestrate`)**: Manual runs in T3 Code use **[`$orchestrate`](.agents/skills/orchestrate/SKILL.md)**:
-       - **`$orchestrate new [<name>]`**: Interactive project scaffolding wizard that discovers purpose, recommends framework, installs `find-skills` into project source via `npx skills add`, generates valid `.factory.yml`, provisions `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md` to guarantee Task Card schema adherence, and bootstraps a public GitHub remote.
-       - **`$orchestrate plan <#N | query>`**: Planning-only epic decomposition into vertical sub-issues with mandatory Task Card structure.
-       - **`$orchestrate bug <#N | query>`**: Defect repair workflow with TDD reproduction gate.
-       - **`$orchestrate code <#N | query>`**: Single feature ticket delivery.
-       - **`$orchestrate select [<name>]`**: Interactive project intake and switcher via `ask_question`, persisting session state in `.factory/active_project.json` and enforcing workspace boundary routing.
-       - **`$orchestrate <#N>`**: Sequential pipeline execution ($brief -> $plan -> $work -> $review -> $ship).
-       - *(The five runner commands `$brief`, `$plan`, `$work`, `$review`, `$ship` can also be executed standalone).*
+   - **Unified Manual Entry Point (`$orchestrate`)**: Manual runs in T3 Code use **[`$orchestrate`](.agents/skills/orchestrate/SKILL.md)**:
+     - **`$orchestrate <#N>`**: Full sequential pipeline execution (`$brief -> $plan -> $work -> $review -> $ship`).
+     - **`$orchestrate plan <#N | query>`**: Planning-only epic decomposition into vertical sub-issues with mandatory Task Card structure.
+     - **`$orchestrate bug <#N | query>`**: Defect repair workflow with TDD reproduction gate.
+     - **`$orchestrate code <#N | query>`**: Single feature ticket delivery.
+     - **`$orchestrate select [<name>]`**: Interactive project intake and switcher via `ask_question`, persisting session state in `.factory/active_project.json` and enforcing workspace boundary routing.
+     - **`$orchestrate new [<name>]`**: Interactive project scaffolding wizard that discovers purpose, recommends framework, installs `find-skills` into project source via `npx skills add`, generates valid `.factory.yml`, provisions `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md` to guarantee Task Card schema adherence, and bootstraps a public GitHub remote.
+     - *(The five runner commands `$brief`, `$plan`, `$work`, `$review`, `$ship` can also be executed standalone).*
 2. **Workflow & Agent-Run Rules (Plan-Then-Build & GitHub Account)**:
    - **Plan-Then-Build**: Every issue thread starts with a short plan in the thread (files, tests, verification). If there is ANY open question, ask it in the thread and stop without editing files. Wait for human answer, then build. If NO questions, write `"No questions, starting build"` and continue to the build in the same run (no waiting for a separate build message). Epics stay planning-only: create `agent` sub-issues, no build. Keep all existing gates (PR with `Closes #N`, Grok audit, squash-merge only when `ci` is green AND audit passes, deploy only for `deploy` sub-issue).
    - **GitHub Account Rule (`cesarchavezcal`)**: Every commit, push, and PR uses `cesarchavezcal`. Check `gh auth status` first; switch with `gh auth switch --user cesarchavezcal` if needed, and switch back to the earlier account when done. Keep git email `cesarchavezcal@gmail.com` via `includeIf`, never changing the global git email.
