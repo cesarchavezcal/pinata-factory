@@ -6,3 +6,4 @@ planner: gemini-4-hydrogen-high
 epic_planner: gemini-4-hydrogen-high
 subagents: gemini-3.8-flash-low
 scorer: gemini-4-hydrogen-low
+briefer: gemini-3.8-flash-low

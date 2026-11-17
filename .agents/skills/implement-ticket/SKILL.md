@@ -29,12 +29,17 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
 
 ---
 
-## STEP 0: Prerequisites & Verification Gate
+## STEP 0: Prerequisites, Brief Gate & Verification Gate
 
 Before running any phase or modifying any repository file, the orchestrator MUST perform these mandatory prerequisite checks:
-1. **Read `poteto-mode`**: Read [`poteto-mode`](../poteto-mode/SKILL.md) completely. Its TDD discipline, concise reporting, and unslopped execution are non-negotiable hard rules.
-2. **Read `verify-<app>`**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree. Generic templates like [`verify-app`](../verify-app/SKILL.md) live in the hub, but project-specific verification skills live in the target repository's worktree. Never fall back to a hub copy.
-3. **Missing Verification Gate**: If `verify-<app>` does not exist in the target repo worktree:
+1. **Brief Pre-Prompt Gate (`$brief <#N>`)**:
+   - Reads only `.factory/briefs/<N>.md` as its input prompt, rather than the full chat history.
+   - If the brief is missing, runs `$brief <issue>` (`python3 scripts/brief.py --issue <N>`) first.
+   - If the brief contains unanswered questions (`python3 scripts/brief.py --issue <N> --check` fails), **STOP execution immediately**. Do NOT edit code, do NOT build, do NOT guess. Fail clearly and report the questions in the thread final message for César.
+   - The brief is reused for the 1 fix attempt; nothing is re-explained.
+2. **Read `poteto-mode`**: Read [`poteto-mode`](../poteto-mode/SKILL.md) completely. Its TDD discipline, concise reporting, and unslopped execution are non-negotiable hard rules.
+3. **Read `verify-<app>`**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree. Generic templates like [`verify-app`](../verify-app/SKILL.md) live in the hub, but project-specific verification skills live in the target repository's worktree. Never fall back to a hub copy.
+4. **Missing Verification Gate**: If `verify-<app>` does not exist in the target repo worktree:
    - Mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy).
    - **STOP execution immediately**.
    - Do NOT edit code, do NOT build, do NOT guess.

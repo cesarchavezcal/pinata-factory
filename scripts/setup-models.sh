@@ -55,15 +55,18 @@ TEMPLATE_DEFAULT_BUILDER="gemini-4-hydrogen-high"
 TEMPLATE_DEFAULT_AUDITOR="gemini-3.8-flash-high"
 TEMPLATE_DEFAULT_SUBAGENTS="gemini-3.8-flash-low"
 TEMPLATE_DEFAULT_SCORER="gemini-4-hydrogen-low"
+TEMPLATE_DEFAULT_BRIEFER="gemini-3.8-flash-low"
 
 DEFAULT_BUILDER="$TEMPLATE_DEFAULT_BUILDER"
 DEFAULT_AUDITOR="$TEMPLATE_DEFAULT_AUDITOR"
 DEFAULT_SUBAGENTS="$TEMPLATE_DEFAULT_SUBAGENTS"
 DEFAULT_SCORER="$TEMPLATE_DEFAULT_SCORER"
+DEFAULT_BRIEFER="$TEMPLATE_DEFAULT_BRIEFER"
 CURRENT_PLANNER=""
 CURRENT_EPIC_PLANNER=""
 CURRENT_SUBAGENTS=""
 CURRENT_SCORER=""
+CURRENT_BRIEFER=""
 
 # If models.yml already exists, read existing values for defaults
 if [ -f "$MODELS_FILE" ]; then
@@ -73,10 +76,12 @@ if [ -f "$MODELS_FILE" ]; then
   CURRENT_EPIC_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('epic_planner', ''))" 2>/dev/null || echo "")"
   CURRENT_SUBAGENTS="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('subagents', ''))" 2>/dev/null || echo "")"
   CURRENT_SCORER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('scorer', ''))" 2>/dev/null || echo "")"
+  CURRENT_BRIEFER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('briefer', ''))" 2>/dev/null || echo "")"
   [ -n "$CURRENT_BUILDER" ] && DEFAULT_BUILDER="$CURRENT_BUILDER"
   [ -n "$CURRENT_AUDITOR" ] && DEFAULT_AUDITOR="$CURRENT_AUDITOR"
   [ -n "$CURRENT_SUBAGENTS" ] && DEFAULT_SUBAGENTS="$CURRENT_SUBAGENTS"
   [ -n "$CURRENT_SCORER" ] && DEFAULT_SCORER="$CURRENT_SCORER"
+  [ -n "$CURRENT_BRIEFER" ] && DEFAULT_BRIEFER="$CURRENT_BRIEFER"
 fi
 
 CHOSEN_BUILDER=""
@@ -85,6 +90,7 @@ CHOSEN_PLANNER=""
 CHOSEN_EPIC_PLANNER=""
 CHOSEN_SUBAGENTS=""
 CHOSEN_SCORER=""
+CHOSEN_BRIEFER=""
 USE_DEFAULTS=0
 
 # Parse command-line arguments
@@ -118,17 +124,22 @@ while [ $# -gt 0 ]; do
       CHOSEN_SCORER="${2:-}"
       shift 2
       ;;
+    --briefer)
+      CHOSEN_BRIEFER="${2:-}"
+      shift 2
+      ;;
     -h|--help)
       echo "Usage: ./scripts/setup-models.sh [options]"
       echo ""
       echo "Options:"
-      echo "  --defaults                   Apply template defaults (builder: gemini-4-hydrogen-high, auditor: gemini-3.8-flash-high, subagents: gemini-3.8-flash-low, scorer: gemini-4-hydrogen-low)"
+      echo "  --defaults                   Apply template defaults (builder: gemini-4-hydrogen-high, auditor: gemini-3.8-flash-high, subagents: gemini-3.8-flash-low, scorer: gemini-4-hydrogen-low, briefer: gemini-3.8-flash-low)"
       echo "  --builder <model>            Builder model"
       echo "  --auditor <model>            Auditor model (must differ from builder)"
       echo "  --planner <model>            Planner model (defaults to builder)"
       echo "  --epic-planner <model>       Epic planner model (defaults to builder)"
       echo "  --subagents <model>          Sub-agents model (defaults to gemini-3.8-flash-low)"
       echo "  --scorer <model>             Scorer model (defaults to gemini-4-hydrogen-low)"
+      echo "  --briefer <model>            Briefer model (defaults to gemini-3.8-flash-low)"
       echo "  -h, --help                   Show this help"
       exit 0
       ;;
@@ -146,6 +157,7 @@ if [ "$USE_DEFAULTS" -eq 1 ]; then
   CHOSEN_EPIC_PLANNER="$CHOSEN_BUILDER"
   CHOSEN_SUBAGENTS="$TEMPLATE_DEFAULT_SUBAGENTS"
   CHOSEN_SCORER="$TEMPLATE_DEFAULT_SCORER"
+  CHOSEN_BRIEFER="$TEMPLATE_DEFAULT_BRIEFER"
 fi
 
 # Interactive selection helper: all output to stderr except chosen model string
@@ -256,8 +268,11 @@ fi
 if [ -z "$CHOSEN_SCORER" ]; then
   CHOSEN_SCORER="$DEFAULT_SCORER"
 fi
+if [ -z "$CHOSEN_BRIEFER" ]; then
+  CHOSEN_BRIEFER="$DEFAULT_BRIEFER"
+fi
 
-for role_pair in "planner:$CHOSEN_PLANNER" "epic_planner:$CHOSEN_EPIC_PLANNER" "subagents:$CHOSEN_SUBAGENTS" "scorer:$CHOSEN_SCORER"; do
+for role_pair in "planner:$CHOSEN_PLANNER" "epic_planner:$CHOSEN_EPIC_PLANNER" "subagents:$CHOSEN_SUBAGENTS" "scorer:$CHOSEN_SCORER" "briefer:$CHOSEN_BRIEFER"; do
   r="${role_pair%%:*}"
   m="${role_pair##*:}"
   if ! is_allowed "$m"; then
@@ -276,6 +291,7 @@ planner: $CHOSEN_PLANNER
 epic_planner: $CHOSEN_EPIC_PLANNER
 subagents: $CHOSEN_SUBAGENTS
 scorer: $CHOSEN_SCORER
+briefer: $CHOSEN_BRIEFER
 EOF
 
 # Synchronize .factory/config.json and .cursor/agents/* from models.yml (#213)
