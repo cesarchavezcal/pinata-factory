@@ -1,0 +1,11 @@
+Ran 9 tests in tests/test_interface_methodology.py:
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+OK
+
+Ran full unit and regression suite:
+Ran 408 tests in 41.904s
+
+OK
