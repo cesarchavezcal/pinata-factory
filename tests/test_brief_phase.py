@@ -1,0 +1,314 @@
+"""Unit tests for Issue #214: $brief Pre-Prompt Phase before $orchestrate."""
+
+import json
+import os
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+from scripts import validate_models
+from scripts import brief
+from scripts import run_log
+
+
+class TestBrieferModelRole(unittest.TestCase):
+    def test_briefer_role_required_in_models_yml(self):
+        """validate_models requires 'briefer' role in models.yml."""
+        self.assertIn("briefer", validate_models.REQUIRED_ROLES)
+
+    def test_models_yml_has_briefer_role(self):
+        """Root models.yml contains a valid briefer model from models.allowed.yml."""
+        models_data = validate_models.validate_models(
+            REPO_ROOT / "models.yml",
+            REPO_ROOT / "models.allowed.yml",
+        )
+        self.assertIn("briefer", models_data)
+        self.assertEqual(models_data["briefer"], "gemini-3.8-flash-low")
+
+    def test_validation_rejects_missing_briefer_role(self):
+        """validate_models rejects configuration when briefer role is omitted."""
+        with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
+            yaml.dump(
+                {
+                    "builder": "gemini-4-hydrogen-high",
+                    "auditor": "gemini-3.8-flash-high",
+                    "planner": "gemini-4-hydrogen-high",
+                    "epic_planner": "gemini-4-hydrogen-high",
+                    "subagents": "gemini-3.8-flash-low",
+                    "scorer": "gemini-4-hydrogen-low",
+                    # missing briefer
+                },
+                f,
+            )
+            temp_path = f.name
+        try:
+            with self.assertRaises(ValueError) as ctx:
+                validate_models.validate_models(temp_path, REPO_ROOT / "models.allowed.yml")
+            self.assertIn("Missing required role: 'briefer'", str(ctx.exception))
+        finally:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+
+
+class TestBriefGenerationAndNormalization(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp(prefix="test_brief_")
+        self.repo_root = Path(self.tmpdir)
+        # Create minimal models.yml and models.allowed.yml
+        (self.repo_root / "models.allowed.yml").write_text(
+            (REPO_ROOT / "models.allowed.yml").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        (self.repo_root / "models.yml").write_text(
+            "builder: gemini-4-hydrogen-high\n"
+            "auditor: gemini-3.8-flash-high\n"
+            "planner: gemini-4-hydrogen-high\n"
+            "epic_planner: gemini-4-hydrogen-high\n"
+            "subagents: gemini-3.8-flash-low\n"
+            "scorer: gemini-4-hydrogen-low\n"
+            "briefer: gemini-3.8-flash-low\n",
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    def test_complete_issue_normalizes_without_questions(self):
+        """A complete issue (Goal, Done when, Don't touch) skips questions and writes normalized task card."""
+        issue_data = {
+            "number": 214,
+            "title": "Add a cheap $brief pre-prompt phase before $orchestrate",
+            "body": (
+                "## Goal\n"
+                "Add a cheap $brief pre-prompt phase before $orchestrate.\n\n"
+                "## Done when\n"
+                "- $brief skill exists in the hub\n"
+                "- models.yml has briefer role\n"
+                "- tests cover complete and incomplete issues\n\n"
+                "## Don't touch\n"
+                "- Model choices for builder/auditor\n"
+                "- Merge rules\n"
+            ),
+            "labels": [{"name": "enhancement"}, {"name": "high-risk"}],
+            "url": "https://github.com/cesarchavezcal/subzero-agent-factory/issues/214",
+        }
+
+        brief_content, has_unanswered, questions = brief.generate_brief(
+            issue_data=issue_data,
+            repo_root=self.repo_root,
+        )
+
+        self.assertFalse(has_unanswered)
+        self.assertEqual(len(questions), 0)
+        self.assertIn("## Goal", brief_content)
+        self.assertIn("## Done when (testable)", brief_content)
+        self.assertIn("## Don't touch", brief_content)
+        self.assertIn("## Edge cases", brief_content)
+        self.assertIn("## Test plan", brief_content)
+        self.assertIn("## Risk & Open questions", brief_content)
+        self.assertIn("Risk**: high", brief_content)
+        self.assertIn("None (all resolved)", brief_content)
+
+        brief_path = brief.save_brief(214, brief_content, repo_root=self.repo_root)
+        self.assertTrue(brief_path.is_file())
+        self.assertEqual(brief_path, self.repo_root / ".factory" / "briefs" / "214.md")
+
+    def test_incomplete_issue_asks_questions_and_stops(self):
+        """An incomplete issue formulates 3-4 clarifying questions and halts without guessing."""
+        issue_data = {
+            "number": 999,
+            "title": "Make checkout faster",
+            "body": "Checkout takes too long sometimes. Please optimize it.",
+            "labels": [{"name": "enhancement"}],
+            "url": "https://github.com/cesarchavezcal/subzero-agent-factory/issues/999",
+        }
+
+        brief_content, has_unanswered, questions = brief.generate_brief(
+            issue_data=issue_data,
+            repo_root=self.repo_root,
+        )
+
+        self.assertTrue(has_unanswered)
+        self.assertGreaterEqual(len(questions), 3)
+        self.assertLessEqual(len(questions), 4)
+        self.assertIn("Awaiting César's response", brief_content)
+        for q in questions:
+            self.assertIn(q, brief_content)
+
+        brief_path = brief.save_brief(999, brief_content, repo_root=self.repo_root)
+        self.assertTrue(brief_path.is_file())
+
+        # Brief has unanswered questions
+        self.assertTrue(brief.has_unanswered_questions(brief_content))
+
+    def test_incorporate_answers_resolves_incomplete_brief(self):
+        """Providing answers to clarifying questions updates the brief to Complete and clears unanswered status."""
+        issue_data = {
+            "number": 999,
+            "title": "Make checkout faster",
+            "body": "Checkout takes too long sometimes. Please optimize it.",
+            "labels": [{"name": "enhancement"}],
+            "url": "https://github.com/cesarchavezcal/subzero-agent-factory/issues/999",
+        }
+
+        answers = {
+            "What is the target latency or metric?": "P95 under 200ms",
+            "Which checkout subsystem or file?": "api/checkout.py payment intent cache",
+            "What must not be touched?": "Stripe webhook handling",
+        }
+
+        brief_content, has_unanswered, questions = brief.generate_brief(
+            issue_data=issue_data,
+            answers=answers,
+            repo_root=self.repo_root,
+        )
+
+        self.assertFalse(has_unanswered)
+        self.assertEqual(len(questions), 0)
+        self.assertIn("P95 under 200ms", brief_content)
+        self.assertIn("api/checkout.py payment intent cache", brief_content)
+        self.assertIn("Stripe webhook handling", brief_content)
+        self.assertFalse(brief.has_unanswered_questions(brief_content))
+
+
+class TestOrchestrateBriefHandoff(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp(prefix="test_orch_brief_")
+        self.repo_root = Path(self.tmpdir)
+        (self.repo_root / ".factory" / "briefs").mkdir(parents=True)
+        (self.repo_root / "models.allowed.yml").write_text(
+            (REPO_ROOT / "models.allowed.yml").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        (self.repo_root / "models.yml").write_text(
+            "builder: gemini-4-hydrogen-high\n"
+            "auditor: gemini-3.8-flash-high\n"
+            "planner: gemini-4-hydrogen-high\n"
+            "epic_planner: gemini-4-hydrogen-high\n"
+            "subagents: gemini-3.8-flash-low\n"
+            "scorer: gemini-4-hydrogen-low\n"
+            "briefer: gemini-3.8-flash-low\n",
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    def test_orchestrate_reads_existing_complete_brief(self):
+        """$orchestrate successfully reads an existing complete brief file as its input prompt."""
+        brief_file = self.repo_root / ".factory" / "briefs" / "101.md"
+        brief_file.write_text(
+            "# Brief: Issue #101\n\n"
+            "**Status**: Complete\n\n"
+            "## Goal\nImplement user profile endpoint\n\n"
+            "## Done when (testable)\nEndpoint returns 200 with user JSON\n\n"
+            "## Don't touch\nAuth middleware\n\n"
+            "## Edge cases\nMissing user returns 404\n\n"
+            "## Test plan\nUnit test in tests/test_profile.py\n\n"
+            "## Risk & Open questions\n- **Risk**: low\n- **Open questions**: None (all resolved)\n",
+            encoding="utf-8",
+        )
+
+        content = brief.validate_brief_for_orchestrate(101, repo_root=self.repo_root)
+        self.assertIn("Implement user profile endpoint", content)
+
+    def test_orchestrate_fails_clearly_if_brief_has_unanswered_questions(self):
+        """$orchestrate fails clearly if the brief contains unanswered questions."""
+        brief_file = self.repo_root / ".factory" / "briefs" / "102.md"
+        brief_file.write_text(
+            "# Brief: Issue #102\n\n"
+            "**Status**: Awaiting César's response\n\n"
+            "## Goal\nVague feature\n\n"
+            "## Done when (testable)\nTBD\n\n"
+            "## Don't touch\nTBD\n\n"
+            "## Edge cases\nTBD\n\n"
+            "## Test plan\nTBD\n\n"
+            "## Risk & Open questions\n- **Risk**: high\n- **Open questions**:\n  1. What is the expected behavior?\n",
+            encoding="utf-8",
+        )
+
+        with self.assertRaises(ValueError) as ctx:
+            brief.validate_brief_for_orchestrate(102, repo_root=self.repo_root)
+        self.assertIn("unanswered questions", str(ctx.exception).lower())
+        self.assertIn("102", str(ctx.exception))
+
+    def test_orchestrate_fails_clearly_if_brief_missing_and_no_issue_data(self):
+        """$orchestrate reports missing brief error when file does not exist."""
+        with self.assertRaises(FileNotFoundError) as ctx:
+            brief.validate_brief_for_orchestrate(999, repo_root=self.repo_root)
+        self.assertIn("Brief file not found", str(ctx.exception))
+
+
+class TestBriefLogging(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp(prefix="test_brief_log_")
+        self.repo_root = Path(self.tmpdir)
+        self.runs_dir = self.repo_root / ".factory" / "runs"
+        self.runs_dir.mkdir(parents=True)
+        (self.repo_root / "models.allowed.yml").write_text(
+            (REPO_ROOT / "models.allowed.yml").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        (self.repo_root / "models.yml").write_text(
+            "builder: gemini-4-hydrogen-high\n"
+            "auditor: gemini-3.8-flash-high\n"
+            "planner: gemini-4-hydrogen-high\n"
+            "epic_planner: gemini-4-hydrogen-high\n"
+            "subagents: gemini-3.8-flash-low\n"
+            "scorer: gemini-4-hydrogen-low\n"
+            "briefer: gemini-3.8-flash-low\n",
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    def test_brief_logs_tokens_and_duration(self):
+        """Brief execution logs tokens and duration to runs.jsonl with stage='brief'."""
+        rec = brief.log_brief_run(
+            issue_id=214,
+            tokens=340,
+            duration=1.25,
+            has_unanswered=False,
+            runs_dir=self.runs_dir,
+            models_path=self.repo_root / "models.yml",
+        )
+
+        self.assertEqual(rec["issue"], 214)
+        self.assertEqual(rec["stage"], "brief")
+        self.assertEqual(rec["tokens"], 340)
+        self.assertEqual(rec["duration"], 1.25)
+        self.assertEqual(rec["result"], "merged")
+        self.assertEqual(rec["builder"], "gemini-3.8-flash-low")
+
+        records = run_log.read_runs(self.runs_dir)
+        self.assertEqual(len(records), 1)
+        run_log.validate_run_record(records[0])
+
+
+class TestBriefSkillAndDocs(unittest.TestCase):
+    def test_brief_skill_exists_in_hub(self):
+        """The $brief skill definition exists under .agents/skills/brief/SKILL.md."""
+        skill_file = REPO_ROOT / ".agents" / "skills" / "brief" / "SKILL.md"
+        self.assertTrue(skill_file.is_file(), "Generic hub skill .agents/skills/brief/SKILL.md must exist")
+        content = skill_file.read_text(encoding="utf-8")
+        self.assertIn("name: brief", content)
+        self.assertIn("Goal", content)
+        self.assertIn("Done when", content)
+        self.assertIn("Don't touch", content)
+        self.assertIn("Edge cases", content)
+        self.assertIn("Test plan", content)
+
+    def test_brief_documented_in_agents_md(self):
+        """AGENTS.md documents $brief and the briefer role in a few lines."""
+        content = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("$brief", content)
+        self.assertIn("briefer", content)
+
+
+if __name__ == "__main__":
+    unittest.main()

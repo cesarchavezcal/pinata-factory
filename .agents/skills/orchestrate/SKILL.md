@@ -17,6 +17,7 @@ $orchestrate <subcommand> [args]
 
 | Invocations | Target Intent | Delegated Skill | Core Discipline |
 | :--- | :--- | :--- | :--- |
+| **`$brief <#N \| request>`** | **Pre-Prompt Normalization** | [`brief`](../brief/SKILL.md) | Cheap pre-prompt phase (`briefer` role from `models.yml`). Normalizes task card to `.factory/briefs/<N>.md`. Asks 3-4 questions if unclear. Consumed by `$orchestrate` as prompt. |
 | **`$orchestrate plan <#N \| request>`** | **Planning Only (Initiative)** | [`plan-epic`](../plan-epic/SKILL.md) | Follows `wayfinder` $\to$ `grill-with-docs` $\to$ `to-spec` $\to$ `to-tickets`. Persists `artifacts/<id>/context.md` and `artifacts/<id>/plan.md`. Decomposes epic into vertical tracer-bullet sub-issues (`agent` on 100%, `deploy` on final). **Zero application code edits**. |
 | **`$orchestrate bug <#N \| request>`** | **Defect Repair (Single)** | [`fix-bug`](../fix-bug/SKILL.md) | STEP 0 check -> reproduction-first hard gate -> TDD failing test -> root cause fix -> changelog -> verify-<app> proof -> Grok audit -> squash merge. |
 | **`$orchestrate code <#N \| request>`** | **Feature Ticket (Single)** | [`implement-ticket`](../implement-ticket/SKILL.md) | STEP 0 check -> plan-then-build (`wayfinder` + `grill-with-docs`) -> `poteto-mode` TDD build -> changelog -> proof files -> Grok audit -> PR lint gate -> squash merge. |
@@ -26,12 +27,17 @@ $orchestrate <subcommand> [args]
 
 ---
 
-## STEP 0: Prerequisites & Verification Gate
+## STEP 0: Prerequisites, Brief Gate & Verification Gate
 
 Before running any implementation subcommand (`$orchestrate code`, `$orchestrate bug`, or `$orchestrate <#N>`), the orchestrator MUST perform these mandatory prerequisite checks:
-1. **Verify `poteto-mode`**: Verify [`.agents/skills/poteto-mode/SKILL.md`](../poteto-mode/SKILL.md) is present. Its TDD discipline, concise reporting, and unslopped execution are non-negotiable hard rules.
-2. **Read `verify-<app>`**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree. Generic templates like [`verify-app`](../verify-app/SKILL.md) live in the hub, but project-specific verification skills live in the target repository's worktree. Never fall back to a hub copy.
-3. **Missing Verification Gate**: If `verify-<app>` does not exist in the target repo worktree:
+1. **Brief Pre-Prompt Gate (`$brief <#N>`)**:
+   - `$orchestrate` reads only `.factory/briefs/<N>.md` as its input prompt, rather than the full chat history.
+   - If the brief is missing, `$orchestrate` runs `$brief <issue>` (`python3 scripts/brief.py --issue <N>`) first.
+   - If the brief contains unanswered questions (`python3 scripts/brief.py --issue <N> --check` fails), **STOP execution immediately**. Do NOT edit code, do NOT build, do NOT guess. Fail clearly and report the questions in the thread final message for César.
+   - The brief is reused for the 1 fix attempt; nothing is re-explained.
+2. **Verify `poteto-mode`**: Verify [`.agents/skills/poteto-mode/SKILL.md`](../poteto-mode/SKILL.md) is present. Its TDD discipline, concise reporting, and unslopped execution are non-negotiable hard rules.
+3. **Read `verify-<app>`**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree. Generic templates like [`verify-app`](../verify-app/SKILL.md) live in the hub, but project-specific verification skills live in the target repository's worktree. Never fall back to a hub copy.
+4. **Missing Verification Gate**: If `verify-<app>` does not exist in the target repo worktree:
    - Mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy).
    - **STOP execution immediately**.
    - Do NOT edit code, do NOT build, do NOT guess.

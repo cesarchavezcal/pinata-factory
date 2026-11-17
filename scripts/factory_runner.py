@@ -196,19 +196,24 @@ class WorktreeManager:
         target_path: Path,
         issue_id: str | int,
     ) -> None:
-        """Copy uncommitted planning artifacts (<target_repo>/artifacts/<id>/*) into the issue worktree."""
+        """Copy uncommitted planning artifacts and brief into the issue worktree."""
         src_dir = repo_p / "artifacts" / str(issue_id)
-        if not src_dir.is_dir():
-            return
-        dst_dir = target_path / "artifacts" / str(issue_id)
-        if src_dir.resolve() == dst_dir.resolve():
-            return
-        dst_dir.mkdir(parents=True, exist_ok=True)
-        for item in src_dir.iterdir():
-            if item.is_file():
-                dst_file = dst_dir / item.name
-                if not dst_file.exists():
-                    shutil.copy2(item, dst_file)
+        if src_dir.is_dir() and src_dir.resolve() != (target_path / "artifacts" / str(issue_id)).resolve():
+            dst_dir = target_path / "artifacts" / str(issue_id)
+            dst_dir.mkdir(parents=True, exist_ok=True)
+            for item in src_dir.iterdir():
+                if item.is_file():
+                    dst_file = dst_dir / item.name
+                    if not dst_file.exists():
+                        shutil.copy2(item, dst_file)
+
+        src_brief = repo_p / ".factory" / "briefs" / f"{issue_id}.md"
+        if src_brief.is_file():
+            dst_brief = target_path / ".factory" / "briefs" / f"{issue_id}.md"
+            if src_brief.resolve() != dst_brief.resolve():
+                dst_brief.parent.mkdir(parents=True, exist_ok=True)
+                if not dst_brief.exists():
+                    shutil.copy2(src_brief, dst_brief)
 
     def create_worktree(
         self,

@@ -53,6 +53,7 @@ class TestModelsConfig(unittest.TestCase):
         self.assertEqual(data["epic_planner"], "gemini-4-hydrogen-high")
         self.assertEqual(data["subagents"], "gemini-3.8-flash-low")
         self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
+        self.assertEqual(data["briefer"], "gemini-3.8-flash-low")
         self.assertNotEqual(data["builder"], data["auditor"])
 
     def test_validation_rejects_auditor_equal_builder(self):
@@ -65,6 +66,7 @@ class TestModelsConfig(unittest.TestCase):
                     "epic_planner": "gemini-4-hydrogen-high",
                     "subagents": "gemini-3.8-flash-low",
                     "scorer": "gemini-4-hydrogen-low",
+                    "briefer": "gemini-3.8-flash-low",
                 },
                 f,
             )
@@ -87,6 +89,7 @@ class TestModelsConfig(unittest.TestCase):
                     "epic_planner": "gemini-3.8-flash-high",
                     "subagents": "gemini-3.8-flash-high",
                     "scorer": "gemini-3.8-flash-low",
+                    "briefer": "gemini-3.8-flash-low",
                 },
                 f,
             )
@@ -109,6 +112,7 @@ class TestModelsConfig(unittest.TestCase):
                         "epic_planner": "gemini-4-hydrogen-high",
                         "subagents": "gemini-3.8-flash-low",
                         "scorer": "gemini-4-hydrogen-low",
+                        "briefer": "gemini-3.8-flash-low",
                     },
                     f,
                 )
@@ -130,6 +134,7 @@ class TestModelsConfig(unittest.TestCase):
                     "epic_planner": "gemini-3.8-flash-high",
                     "subagents": "gemini-3.8-flash-high",
                     "scorer": "claude-3-opus",
+                    "briefer": "gemini-3.8-flash-low",
                 },
                 f,
             )
@@ -169,6 +174,7 @@ class TestModelsConfig(unittest.TestCase):
         self.assertEqual(data["auditor"], "gemini-3.8-flash-high")
         self.assertEqual(data["subagents"], "gemini-3.8-flash-low")
         self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
+        self.assertEqual(data["briefer"], "gemini-3.8-flash-low")
 
         # 2. Reject auditor == builder
         res = subprocess.run(
@@ -205,6 +211,7 @@ class TestModelsConfig(unittest.TestCase):
                 "--auditor", "gemini-3.8-flash-high",
                 "--subagents", "gemini-3.8-flash-low",
                 "--scorer", "gemini-4-hydrogen-medium",
+                "--briefer", "gemini-3.8-flash-low",
             ],
             capture_output=True,
             text=True,
@@ -217,6 +224,7 @@ class TestModelsConfig(unittest.TestCase):
         self.assertEqual(custom_data["epic_planner"], "gemini-4-hydrogen-low")
         self.assertEqual(custom_data["subagents"], "gemini-3.8-flash-low")
         self.assertEqual(custom_data["scorer"], "gemini-4-hydrogen-medium")
+        self.assertEqual(custom_data["briefer"], "gemini-3.8-flash-low")
 
         # Reset back to template defaults
         subprocess.run([SETUP_SCRIPT, "--defaults"], check=True)

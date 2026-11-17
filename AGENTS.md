@@ -16,6 +16,7 @@ Detailed references:
 Only GitHub or Linear issues carrying the **`agent`** label are processed. Ignore all others.
 
 The unified orchestrator is **`$orchestrate`** ([`.agents/skills/orchestrate/SKILL.md`](.agents/skills/orchestrate/SKILL.md)):
+- **`$brief <#N>`** ([`brief`](.agents/skills/brief/SKILL.md)): Cheap pre-prompt phase on `briefer` model that normalizes the task card into `.factory/briefs/<N>.md` (asks 3-4 questions if unclear). Consumed by `$orchestrate` as its prompt.
 - **`epic` + `agent`** -> **`$orchestrate plan`** ([`plan-epic`](.agents/skills/plan-epic/SKILL.md)): Decompose into vertical sub-issues (`Part of #N`), each labeled `agent`, with the final slice labeled `deploy`. Epics are planning-only; no code edits.
 - **`bug` + `agent`** -> **`$orchestrate bug`** ([`fix-bug`](.agents/skills/fix-bug/SKILL.md)): Reproduce first, write failing test, fix root cause, verify app runtime once, independent audit, PR `Closes #N`.
 - **`agent` alone** -> **`$orchestrate code`** ([`implement-ticket`](.agents/skills/implement-ticket/SKILL.md)): Plan-then-build, `poteto-mode` TDD build, runtime verification, independent audit, PR `Closes #N`.
@@ -37,6 +38,7 @@ Models are configured exclusively in [`models.yml`](models.yml) (single source o
 - **`planner` / `epic_planner`**: Architecture, spec authoring, and epic decomposition.
 - **`subagents`**: Background worker tasks (`gemini-3.8-flash-low`).
 - **`scorer`**: PR diff quality scoring (`gemini-4-hydrogen-low`).
+- **`briefer`**: Cheap pre-prompt issue normalization and clarifying questions (`gemini-3.8-flash-low`).
 
 **Invariants**:
 - Zero paid API keys; authenticated sessions only.
