@@ -11,6 +11,7 @@ COMP_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-composition"
 EVOL_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "component-evolution", "SKILL.md")
 VAL_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-validation", "SKILL.md")
 GOV_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "design-system-governance", "SKILL.md")
+AUDIT_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-audit", "SKILL.md")
 
 class TestInterfaceEngineeringSkills(unittest.TestCase):
     """Test suite validating interface-engineering orchestrator and specialized skills."""
@@ -26,6 +27,7 @@ class TestInterfaceEngineeringSkills(unittest.TestCase):
             ("component-evolution", EVOL_PATH),
             ("interface-validation", VAL_PATH),
             ("design-system-governance", GOV_PATH),
+            ("interface-audit", AUDIT_PATH),
         ]
         for name, path in skills:
             self.assertTrue(os.path.exists(path), f"{name} skill missing at {path}")
@@ -201,9 +203,32 @@ class TestInterfaceEngineeringSkills(unittest.TestCase):
         # Methodology linkage
         self.assertIn("docs/interface-engineering/methodology.md", content)
 
+    def test_interface_audit_contracts(self):
+        """Verifies interface-audit evaluates 5 core dimensions and separates observed facts from improvements."""
+        with open(AUDIT_PATH, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        # 5 core dimensions
+        self.assertTrue(re.search(r"duplication", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"inconsistenc(y|ies)", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"accessibility|a11y", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"responsiveness|responsive", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"missing abstractions?", content, re.IGNORECASE))
+
+        # Separation of discovery from improvement / document current system first
+        self.assertTrue(re.search(r"document (the )?current system first|current system before", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"separate.*(findings|improvement)|separat(ed|ion|ely).*(fact|finding|improvement)", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"do not present (new )?improvements as (if they were )?part of the original|without presenting improvements", content, re.IGNORECASE))
+
+        # /interface-audit entry point reference
+        self.assertTrue(re.search(r"/interface-audit", content))
+
+        # Methodology linkage
+        self.assertIn("docs/interface-engineering/methodology.md", content)
+
     def test_generic_invariants_no_project_tokens(self):
         """Verifies no client project specific tokens exist in hub skills."""
-        for path in [IE_PATH, INIT_PATH, DISC_PATH, PLAN_PATH, COMP_PATH, EVOL_PATH, VAL_PATH, GOV_PATH]:
+        for path in [IE_PATH, INIT_PATH, DISC_PATH, PLAN_PATH, COMP_PATH, EVOL_PATH, VAL_PATH, GOV_PATH, AUDIT_PATH]:
             if os.path.exists(path):
                 with open(path, "r", encoding="utf-8") as f:
                     content = f.read()
@@ -212,5 +237,6 @@ class TestInterfaceEngineeringSkills(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
