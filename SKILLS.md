@@ -11,11 +11,15 @@ Top-level entry points for driving issues, bug fixes, planning, scaffolding, and
 
 | Skill | Path | Description | When to Use |
 | :--- | :--- | :--- | :--- |
-| **`orchestrate`** | [SKILL.md](.agents/skills/orchestrate/SKILL.md) | Unified top-level orchestrator interface for all factory flows (`$orchestrate [plan \| bug \| code \| <request>]`). | The default command for any user engineering request. |
+| **`orchestrate`** | [SKILL.md](.agents/skills/orchestrate/SKILL.md) | Unified top-level orchestrator interface coordinating the five runners in sequence. | The default command for any user engineering request. |
+| **`brief`** | [SKILL.md](.agents/skills/brief/SKILL.md) | Pre-prompt task card normalization and clarifying questions (`briefer` role). | Pre-flight before every planning or build session. |
+| **`plan`** | [SKILL.md](.agents/skills/plan/SKILL.md) | Spec synthesis, codebase reconnaissance, and vertical slicing (`plan.md`). | Architecture planning and ticket specification. |
+| **`work`** | [SKILL.md](.agents/skills/work/SKILL.md) | Test-driven implementation and code construction (`tdd` + `poteto-mode`). | Code construction and bug fixing. |
+| **`review`** | [SKILL.md](.agents/skills/review/SKILL.md) | Independent runtime verification, UI layout testing, and adversarial PR audit. | Code review and independent quality gating. |
+| **`ship`** | [SKILL.md](.agents/skills/ship/SKILL.md) | 5-category merge-risk scoring and 100% green CI auto-merge gate. | PR merge decision and deployment release. |
 | **`plan-epic`** | [SKILL.md](.agents/skills/plan-epic/SKILL.md) | Planning-only orchestrator skill for decomposing epics into vertical sub-issues. | When decomposing high-level initiatives into tracer-bullet task cards. |
 | **`implement-ticket`** | [SKILL.md](.agents/skills/implement-ticket/SKILL.md) | Full-lifecycle single feature delivery: plan $\to$ build $\to$ test $\to$ audit $\to$ PR $\to$ merge. | Single discrete feature tickets (`agent` + `feature`). |
 | **`fix-bug`** | [SKILL.md](.agents/skills/fix-bug/SKILL.md) | Reproduction-first bug repair engine using `ce-debug` causal chains and TDD failing tests. | When fixing a reported regression, defect, or test failure. |
-| **`run-epic`** | [SKILL.md](.agents/skills/run-epic/SKILL.md) | Autonomous multi-ticket sequential engine that drives an entire epic from start to final deploy PR. | Multi-issue initiatives requiring dependency order execution. |
 | **`scaffold-project`** | [SKILL.md](.agents/skills/scaffold-project/SKILL.md) | Project intake wizard for bootstrapping new public GitHub repositories from CLI templates. | Bootstrapping a new Next.js, Expo, or node project connected to Subzero. |
 | **`select-project`** | [SKILL.md](.agents/skills/select-project/SKILL.md) | Interactive project intake selector managing `.factory/active_project.json` and worktrees. | When switching target projects in multi-repo workspaces. |
 | **`factory-doctor`** | [SKILL.md](.agents/skills/factory-doctor/SKILL.md) | Factory quality health auditor, post-mortem retro logger, and HITL skill evolution engine. | Auditing factory GPA, logging incident retros, or drafting skill improvements. |
