@@ -9,16 +9,47 @@ Autonomous, zero-paid-API-key, Claude-free software factory template orchestrate
 
 ---
 
-## Quick Start (`template init` — Public Working Repos)
+## Quick Start
 
-> **Note on Visibility (GitHub Free):** This template repository (`cesarchavezcal/subzero-agent-factory`) is **PRIVATE**, but **all working repositories created from it MUST be PUBLIC** (`--public`) so GitHub Free enables branch protection (`ci` required status check) and `allow_auto_merge`.
+Subzero operates primarily as an **External Core Factory (Hub-and-Spoke)** ([ADR 0002](docs/adr/0002-external-core-factory-architecture.md)): the Factory Hub orchestrates clean external **Target Projects (Spokes)** from the outside without duplicating scripts or factory boilerplate into client codebases.
 
-When creating a new project from this template (manually or via **Grok Bot**):
+### 1. Scaffolding & Initializing Target Projects (Recommended)
+
+To create a new, clean target project configured for Subzero:
+
+**Via Agent Chat:**
+```text
+$orchestrate new <project-name>
+```
+The agent interactively discovers project purpose, recommends a framework (Next.js, Expo, Vite, Python, Rust, Go), generates a validated [`.factory.yml`](.factory.yml) adapter, installs project-source skills via `npx skills add`, provisions issue/PR templates, and bootstraps a public GitHub remote.
+
+**Via CLI Tool:**
+```bash
+python3 scripts/scaffold_project.py   --name my-app   --framework nextjs   --github   --public
+```
+
+**Project Selection & Switching:**
+```bash
+# In agent chat:
+$orchestrate select my-app
+
+# Or via CLI:
+python3 scripts/select_project.py --select my-app
+```
+
+Target projects remain clean and minimal, using [`.factory.yml`](.factory.yml) to define build/verify commands. The factory runs tasks in worktree isolation without repository bloat.
+
+---
+
+### 2. Factory Hub Bootstrapping & Legacy Template Init (`init.sh`)
+
+When bootstrapping the Factory Hub checkout itself (or initializing an embedded working repo from this template):
+
+> **Note on Visibility (GitHub Free):** The core template repository (`cesarchavezcal/subzero-agent-factory`) is **PRIVATE**, but **all working repositories created from it MUST be PUBLIC** (`--public`) so GitHub Free enables branch protection (`ci` required status check) and `allow_auto_merge`.
 
 ```bash
-# 1. Create a PUBLIC working repository from the template
-gh repo create <name> --public --template cesarchavezcal/subzero-agent-factory --clone
-cd <name>
+# 1. Inside the factory checkout (or newly cloned template repository):
+cd subzero-agent-factory
 
 # 2. Run the idempotent initialization script
 ./scripts/init.sh
@@ -26,20 +57,27 @@ cd <name>
 
 *(Alternatively, inside an existing local checkout without a remote yet, run `./scripts/init.sh --create-repo <name>` to create the public GitHub repository and bootstrap it in one step.)*
 
-[`./scripts/init.sh`](scripts/init.sh) is 100% idempotent and safe to re-run at any time without duplicate side effects. It:
+[`./scripts/init.sh`](scripts/init.sh) is 100% idempotent and safe to re-run at any time without duplicate side effects. It executes 7 distinct steps:
 1. Verifies required CLI tools (`git`, `gh` authenticated, `node`, `npx`).
 2. Installs/restores all official skills pinned by commit SHA and hash in [`skills-lock.json`](skills-lock.json) into `.agents/skills/`.
 3. Creates/updates GitHub repository labels (`agent`, `epic`, `deploy`, `bug`, etc.) via [`./scripts/setup-labels.sh`](scripts/setup-labels.sh).
 4. Configures GitHub merge policy via `gh api PATCH` (`allow_auto_merge=true`, `allow_squash_merge=true`, `delete_branch_on_merge=false`) and **Branch protection on `main`** via `gh api PUT` with the required status check **`ci`**. If a repository is private on GitHub Free (`403 / upgrade`), it emits a clear, explicit warning instead of failing silently.
-5. Checks `gh secret list` for `GROK_WEBHOOK_URL` and `GROK_WEBHOOK_AUTH`, interactively running `gh secret set` (hidden input) for any missing secret when a TTY is present, or printing a clear reminder without failing if skipped or run non-interactively.
-6. Verifies/sets up model choices in [`models.yml`](models.yml) using [`./scripts/setup-models.sh`](scripts/setup-models.sh) from [`models.allowed.yml`](models.allowed.yml).
+5. Checks optional Grok Bot webhook secrets (`GROK_WEBHOOK_URL`, `GROK_WEBHOOK_AUTH`) via interactive opt-in prompt `[y/N]`. Defaults to local factory mode (`$orchestrate`) with zero mandatory secrets.
+6. Verifies or configures model choices: validates existing [`models.yml`](models.yml) using [`validate-models.py`](scripts/validate-models.py) against [`models.allowed.yml`](models.allowed.yml), or runs [`setup-models.sh`](scripts/setup-models.sh) if `models.yml` is missing.
 7. Updates the project slug in [`.factory/config.json`](.factory/config.json) and prints the optional T3 Code project registration command.
 
 See [`docs/setup.md`](docs/setup.md) for manual GitHub/Linear setup details and [`AGENTS.md`](AGENTS.md) for the complete agent operating contract.
 
-### Syncing Upstream Template Updates (`sync-template.sh`)
+### Legacy Template Sync (`sync-template.sh`)
 
-Inside any working repository derived from this template (or from a template checkout targeting another repo via `--target`), pull the latest managed workflows, scripts, skills, and rules from the private `cesarchavezcal/subzero-agent-factory` template and open a PR:
+For legacy self-contained repositories derived directly from the template before the Hub-and-Spoke architecture:
+
+```bash
+./scripts/sync-template.sh                          # Sync from `main` (default)
+./scripts/sync-template.sh --ref <ref>              # Sync from a specific branch, tag, or SHA
+./scripts/sync-template.sh --target /path/to/repo   # Sync another repo from a template checkout
+./scripts/sync-template.sh --dry-run                # Print diff summary without creating a branch/PR
+```
 
 ```bash
 ./scripts/sync-template.sh                          # Sync from `main` (default)
@@ -108,24 +146,24 @@ $brief ──▶ $plan ──▶ $work ──▶ $review ──▶ $ship
 
 The template lets users pick their models at setup via [`./scripts/setup-models.sh`](scripts/setup-models.sh) (or `./scripts/setup-models`). Choices are stored in [`models.yml`](models.yml) at the repo root:
 
-- **`builder`**: Implementation, testing, and bug fixing.
-- **`auditor`**: Independent adversarial code interrogation. **Must differ from builder**.
-- **`planner`**: Architecture discovery, spec generation, and grilling (defaults to `builder`).
-- **`epic_planner`**: Initiative epic breakdown into vertical sub-issues (defaults to `builder`).
-- **`subagents`**: Auxiliary subagents and background workers (defaults to `builder`).
+- **`builder`**: Implementation, testing, and bug fixing (`gemini-4-hydrogen-high`).
+- **`auditor`**: Independent adversarial code interrogation (`gemini-3.8-flash-high`). **Must differ from builder**.
+- **`planner`**: Architecture discovery, spec generation, and grilling (`gemini-4-hydrogen-high`).
+- **`epic_planner`**: Initiative epic breakdown into vertical sub-issues (`gemini-4-hydrogen-high`).
+- **`subagents`**: Auxiliary subagents and background workers (`gemini-3.8-flash-low`).
+- **`scorer`**: PR diff quality scoring (`gemini-4-hydrogen-low`).
+- **`briefer`**: Cheap pre-prompt issue normalization and clarifying questions (`gemini-3.8-flash-low`).
 
 ### Allowed Models List (`models.allowed.yml`)
-The setup script and CI checks only permit models declared in [`models.allowed.yml`](models.allowed.yml):
+The setup script and CI checks only permit models declared in [`models.allowed.yml`](models.allowed.yml) (Gemini-only quota; zero paid API keys):
 - `gemini-4-hydrogen-low`
 - `gemini-4-hydrogen-medium`
 - `gemini-4-hydrogen-high`
 - `gemini-3.8-flash-low`
 - `gemini-3.8-flash-medium`
 - `gemini-3.8-flash-high`
-- `grok-4.7`
-- `cursor-small`
 
-Committed defaults: `builder: gemini-4-hydrogen-high`, `auditor: gemini-3.8-flash-high`, `subagents: cursor-small`, `scorer: gemini-4-hydrogen-low`, and `planner`, `epic_planner` defaulting to `gemini-4-hydrogen-high`.
+Committed defaults in [`models.yml`](models.yml): `builder: gemini-4-hydrogen-high`, `auditor: gemini-3.8-flash-high`, `subagents: gemini-3.8-flash-low`, `scorer: gemini-4-hydrogen-low`, `briefer: gemini-3.8-flash-low`, and `planner`, `epic_planner` defaulting to `gemini-4-hydrogen-high`.
 
 ### Strict Invariants
 - **Auditor Must Differ from Builder**: The script refuses identical models, and CI check fails on it.
