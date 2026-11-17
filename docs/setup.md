@@ -24,7 +24,7 @@ This creates/updates:
 
 ### Core Routing & Operating Rules Summary
 - **Skill Routing**: `epic` + `agent` $\to$ `plan-epic`; `bug` + `agent` $\to$ `fix-bug`; `agent` alone $\to$ `implement-ticket`.
-- **Manual Epic Runner (`$run-epic <#N | plain text request>` / `$orchestrate`)**:
+- **Unified Orchestrator (`$orchestrate <#N | plain text request>`)**:
   - **Find-or-Create & Idempotency**: Searches open issues via hidden marker (`<!-- run-epic-request: ... -->`), exact title, or keyword overlap (`find_or_create_issue.py`). Re-running an identical request reattaches without duplicates.
   - **Anti-Clash & Concurrency Guard**: Inspects `in-progress` labels, open PRs, and active branches to avoid colliding with concurrent runs.
   - **Plan-Then-Build**: Starts with a short plan in the thread; asks in the thread final message if any question exists, or writes `"No questions, starting build"` and builds immediately.

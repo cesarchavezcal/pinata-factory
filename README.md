@@ -72,8 +72,8 @@ Inside any working repository derived from this template (or from a template che
        - **`$orchestrate bug <#N | query>`**: Defect repair workflow with TDD reproduction gate.
        - **`$orchestrate code <#N | query>`**: Single feature ticket delivery.
        - **`$orchestrate select [<name>]`**: Interactive project intake and switcher via `ask_question`, persisting session state in `.factory/active_project.json` and enforcing workspace boundary routing.
-       - **`$orchestrate <#N | query>`**: Full autonomous initiative runner via `run-epic`.
-       - *(Existing commands `$run-epic`, `$plan-epic`, `$implement-ticket`, `$fix-bug` remain 100% supported as direct aliases).*
+       - **`$orchestrate <#N>`**: Sequential pipeline execution ($brief -> $plan -> $work -> $review -> $ship).
+       - *(The five runner commands `$brief`, `$plan`, `$work`, `$review`, `$ship` can also be executed standalone).*
 2. **Workflow & Agent-Run Rules (Plan-Then-Build & GitHub Account)**:
    - **Plan-Then-Build**: Every issue thread starts with a short plan in the thread (files, tests, verification). If there is ANY open question, ask it in the thread and stop without editing files. Wait for human answer, then build. If NO questions, write `"No questions, starting build"` and continue to the build in the same run (no waiting for a separate build message). Epics stay planning-only: create `agent` sub-issues, no build. Keep all existing gates (PR with `Closes #N`, Grok audit, squash-merge only when `ci` is green AND audit passes, deploy only for `deploy` sub-issue).
    - **GitHub Account Rule (`cesarchavezcal`)**: Every commit, push, and PR uses `cesarchavezcal`. Check `gh auth status` first; switch with `gh auth switch --user cesarchavezcal` if needed, and switch back to the earlier account when done. Keep git email `cesarchavezcal@gmail.com` via `includeIf`, never changing the global git email.

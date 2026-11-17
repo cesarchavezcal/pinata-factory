@@ -15,12 +15,12 @@ Detailed references:
 
 Only GitHub or Linear issues carrying the **`agent`** label are processed. Ignore all others.
 
-The unified orchestrator is **`$orchestrate`** ([`.agents/skills/orchestrate/SKILL.md`](.agents/skills/orchestrate/SKILL.md)):
-- **`$brief <#N>`** ([`brief`](.agents/skills/brief/SKILL.md)): Cheap pre-prompt phase on `briefer` model that normalizes the task card into `.factory/briefs/<N>.md` (asks 3-4 questions if unclear). Consumed by `$orchestrate` as its prompt.
-- **`epic` + `agent`** -> **`$orchestrate plan`** ([`plan-epic`](.agents/skills/plan-epic/SKILL.md)): Decompose into vertical sub-issues (`Part of #N`), each labeled `agent`, with the final slice labeled `deploy`. Epics are planning-only; no code edits.
-- **`bug` + `agent`** -> **`$orchestrate bug`** ([`fix-bug`](.agents/skills/fix-bug/SKILL.md)): Reproduce first, write failing test, fix root cause, verify app runtime once, independent audit, PR `Closes #N`.
-- **`agent` alone** -> **`$orchestrate code`** ([`implement-ticket`](.agents/skills/implement-ticket/SKILL.md)): Plan-then-build, `poteto-mode` TDD build, runtime verification, independent audit, PR `Closes #N`.
-- **`$orchestrate <#N | query>`** (or legacy **`$run-epic`**): Autonomous initiative execution ([`.agents/skills/run-epic/SKILL.md`](.agents/skills/run-epic/SKILL.md)).
+The unified orchestrator is **`$orchestrate`** ([`.agents/skills/orchestrate/SKILL.md`](.agents/skills/orchestrate/SKILL.md)), coordinating the five runners in sequence:
+- **`$brief <#N>`** ([`brief`](.agents/skills/brief/SKILL.md)): Cheap pre-prompt phase on `briefer` model normalizing task cards into `.factory/briefs/<N>.md`.
+- **`$plan <#N>`** ([`plan`](.agents/skills/plan/SKILL.md)): Architecture reconnaissance, spec synthesis, and vertical slicing (`plan.md`).
+- **`$work <#N>`** ([`work`](.agents/skills/work/SKILL.md)): Test-driven code construction via `tdd` and on-demand `poteto-mode` pages (`test-evidence.txt`).
+- **`$review <#N>`** ([`review`](.agents/skills/review/SKILL.md)): Independent runtime verification, UI checks, and adversarial audit (`verify.md`, `audit.json`).
+- **`$ship <#N>`** ([`ship`](.agents/skills/ship/SKILL.md)): 5-category merge-risk scoring and strict 100% green CI gate for low-risk auto-merging (`merge-risk.json`).
 
 ### Plan-Then-Build Protocol
 1. Check task card for **Goal**, **Done when**, and **Don't touch**.
