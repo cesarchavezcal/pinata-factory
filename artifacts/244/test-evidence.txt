@@ -1,0 +1,11 @@
+Ran 412 tests in 40.698s
+
+OK
+
+All 412 automated unit and regression tests passed cleanly:
+- tests/test_quickstart_and_init.py (4/4 tests: init step indexing, README Hub-and-Spoke, accurate init.sh description, Gemini-only models)
+- tests/test_models.py (models.yml validation, allowed list integrity)
+- tests/test_init_skills_pinning.py (immutable commit SHAs in scripts/init.sh)
+- tests/test_scaffold_project.py (scaffolding wizard and CLI runner)
+- tests/test_select_project.py (project selection and boundary guards)
+- tests/test_five_runners_pipeline.py (five runner skills pipeline)

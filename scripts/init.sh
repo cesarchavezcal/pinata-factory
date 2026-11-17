@@ -24,7 +24,7 @@ echo "============================================================"
 # 1. Verify required tools & authentication
 # ------------------------------------------------------------------------------
 echo ""
-echo "🔍 [1/6] Checking required tools..."
+echo "🔍 [1/7] Checking required tools..."
 
 missing_tools=0
 for cmd in git gh node npx; do
@@ -59,7 +59,7 @@ fi
 # 2. Install / restore official skills from skills-lock.json
 # ------------------------------------------------------------------------------
 echo ""
-echo "📦 [2/6] Installing/updating official skills from skills-lock.json..."
+echo "📦 [2/7] Installing/updating official skills from skills-lock.json..."
 
 NPM_CACHE_DIR="${NPM_CONFIG_CACHE:-/tmp/subzero-agent-factory-npm-cache}"
 
@@ -91,7 +91,7 @@ fi
 # 3. Sync GitHub labels (including `agent`, `epic`, `deploy`, `bug`)
 # ------------------------------------------------------------------------------
 echo ""
-echo "🏷️  [3/6] Configuring GitHub labels..."
+echo "🏷️  [3/7] Configuring GitHub labels..."
 
 REPO_SLUG=""
 if git remote get-url origin >/dev/null 2>&1; then
@@ -113,7 +113,7 @@ fi
 # 4. Configure GitHub merge settings & branch protection on `main`
 # ------------------------------------------------------------------------------
 echo ""
-echo "🛡️  [4/6] Configuring repository merge policy & branch protection on 'main'..."
+echo "🛡️  [4/7] Configuring repository merge policy & branch protection on 'main'..."
 
 if [ -n "$REPO_SLUG" ]; then
   REPO_VISIBILITY="$(gh repo view "$REPO_SLUG" --json visibility --jq '.visibility' 2>/dev/null || echo "UNKNOWN")"
@@ -190,7 +190,7 @@ fi
 # 5. Check & configure optional Grok Bot webhook secrets (GROK_WEBHOOK_URL, GROK_WEBHOOK_AUTH)
 # ------------------------------------------------------------------------------
 echo ""
-echo "🔐 [5/6] Checking optional Grok Bot webhook secrets (for external webhook dispatch)..."
+echo "🔐 [5/7] Checking optional Grok Bot webhook secrets (for external webhook dispatch)..."
 
 if [ -n "$REPO_SLUG" ]; then
   EXISTING_SECRETS="$(gh secret list -R "$REPO_SLUG" --json name --jq '.[].name' 2>/dev/null || gh secret list -R "$REPO_SLUG" 2>/dev/null | awk '{print $1}' || true)"
