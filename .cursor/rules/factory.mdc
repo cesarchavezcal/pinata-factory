@@ -66,7 +66,7 @@ This repository follows the **Subzero Agent Factory** autonomous workflow. Read 
   - `planner`: Architecture discovery, specification, and ticket planning.
   - `epic_planner`: Decomposition of initiative epics into vertical sub-issues.
   - `subagents`: Background subagents and auxiliary workers.
-- **Allowed Models (`models.allowed.yml`)**: Allowed options are `gemini-4-hydrogen-low`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-high`, `gemini-3.8-flash-low`, `gemini-3.8-flash-medium`, `gemini-3.8-flash-high`, `grok-4.7`, and `cursor-small`.
+- **Allowed Models (`models.allowed.yml`)**: Allowed options are `gemini-4-hydrogen-low`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-high`, `gemini-3.8-flash-low`, `gemini-3.8-flash-medium`, and `gemini-3.8-flash-high`.
 - **Model Not Available Rule**: If a configured model is unavailable, **stop and tell the user immediately**. No fallback model, no retries.
 - **Rework Escalation**: On verification or audit failure, escalate rework using the configured `planner` or `builder` model — strictly distinct from the `auditor` — for a maximum of **1 attempt** (`maxRetries: 1`). Stop and block if still failing after 1 attempt.
 - **Invariants**: Never use Claude or GPT models (`disallowClaude: true`), never use Argon models (retired), and never require paid API keys (`strictZeroCost: true`).

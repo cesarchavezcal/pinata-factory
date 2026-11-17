@@ -129,25 +129,26 @@ class TestRiskGatedAuditAndVerdict(unittest.TestCase):
 
 
 class TestModelsValidationAndSync(unittest.TestCase):
-    def test_validate_models_rejects_grok_4_7_build_fast_unless_allowed(self):
-        """grok-4.7-build-fast is rejected unless explicitly in models.allowed.yml."""
-        with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
-            f.write(
-                "builder: grok-4.7-build-fast\n"
-                "auditor: gemini-3.8-flash-high\n"
-                "planner: gemini-4-hydrogen-high\n"
-                "epic_planner: gemini-4-hydrogen-high\n"
-                "subagents: cursor-small\n"
-                "scorer: gemini-4-hydrogen-low\n"
-            )
-            temp_models = f.name
+    def test_validate_models_rejects_grok_and_cursor_as_forbidden(self):
+        """grok and cursor are strictly forbidden in models.yml per Gemini-only cleanup."""
+        for forbidden_model in ["grok-4.7-build-fast", "cursor-small"]:
+            with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
+                f.write(
+                    f"builder: {forbidden_model}\n"
+                    "auditor: gemini-3.8-flash-high\n"
+                    "planner: gemini-4-hydrogen-high\n"
+                    "epic_planner: gemini-4-hydrogen-high\n"
+                    "subagents: gemini-3.8-flash-low\n"
+                    "scorer: gemini-4-hydrogen-low\n"
+                )
+                temp_models = f.name
 
-        try:
-            with self.assertRaises(ValueError) as ctx:
-                validate_models.validate_models(temp_models, str(REPO_ROOT / "models.allowed.yml"))
-            self.assertIn("unauthorized model", str(ctx.exception).lower())
-        finally:
-            os.remove(temp_models)
+            try:
+                with self.assertRaises(ValueError) as ctx:
+                    validate_models.validate_models(temp_models, str(REPO_ROOT / "models.allowed.yml"))
+                self.assertIn("forbidden model", str(ctx.exception).lower())
+            finally:
+                os.remove(temp_models)
 
     def test_validate_models_checks_config_json_sync(self):
         """validate_models fails if .factory/config.json models or retries/concurrency drift from models.yml."""

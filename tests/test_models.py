@@ -31,8 +31,8 @@ class TestModelsConfig(unittest.TestCase):
         self.assertIn("gemini-3.8-flash-high", allowed)
         self.assertIn("gemini-3.8-flash-medium", allowed)
         self.assertIn("gemini-3.8-flash-low", allowed)
-        self.assertIn("grok-4.7", allowed)
-        self.assertIn("cursor-small", allowed)
+        self.assertNotIn("grok-4.7", allowed)
+        self.assertNotIn("cursor-small", allowed)
 
         for model in allowed:
             for forbidden in FORBIDDEN_PATTERNS:
@@ -51,7 +51,7 @@ class TestModelsConfig(unittest.TestCase):
         self.assertEqual(data["auditor"], "gemini-3.8-flash-high")
         self.assertEqual(data["planner"], "gemini-4-hydrogen-high")
         self.assertEqual(data["epic_planner"], "gemini-4-hydrogen-high")
-        self.assertEqual(data["subagents"], "cursor-small")
+        self.assertEqual(data["subagents"], "gemini-3.8-flash-low")
         self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
         self.assertNotEqual(data["builder"], data["auditor"])
 
@@ -59,12 +59,12 @@ class TestModelsConfig(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
             yaml.dump(
                 {
-                    "builder": "grok-4.7",
-                    "auditor": "grok-4.7",
-                    "planner": "grok-4.7",
-                    "epic_planner": "grok-4.7",
-                    "subagents": "grok-4.7",
-                    "scorer": "gemini-3.8-flash-low",
+                    "builder": "gemini-4-hydrogen-high",
+                    "auditor": "gemini-4-hydrogen-high",
+                    "planner": "gemini-4-hydrogen-high",
+                    "epic_planner": "gemini-4-hydrogen-high",
+                    "subagents": "gemini-3.8-flash-low",
+                    "scorer": "gemini-4-hydrogen-low",
                 },
                 f,
             )
@@ -82,7 +82,7 @@ class TestModelsConfig(unittest.TestCase):
             yaml.dump(
                 {
                     "builder": "unauthorized-custom-model",
-                    "auditor": "grok-4.7",
+                    "auditor": "gemini-3.8-flash-high",
                     "planner": "gemini-3.8-flash-high",
                     "epic_planner": "gemini-3.8-flash-high",
                     "subagents": "gemini-3.8-flash-high",
@@ -98,12 +98,34 @@ class TestModelsConfig(unittest.TestCase):
         finally:
             os.remove(temp_path)
 
+    def test_validation_rejects_grok_and_cursor_as_forbidden(self):
+        for bad in ["grok-4.7", "cursor-small"]:
+            with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
+                yaml.dump(
+                    {
+                        "builder": "gemini-4-hydrogen-high",
+                        "auditor": bad,
+                        "planner": "gemini-4-hydrogen-high",
+                        "epic_planner": "gemini-4-hydrogen-high",
+                        "subagents": "gemini-3.8-flash-low",
+                        "scorer": "gemini-4-hydrogen-low",
+                    },
+                    f,
+                )
+                temp_path = f.name
+            try:
+                with self.assertRaises(ValueError) as ctx:
+                    validate_models(temp_path, ALLOWED_FILE)
+                self.assertIn("forbidden model", str(ctx.exception).lower())
+            finally:
+                os.remove(temp_path)
+
     def test_validation_rejects_unauthorized_scorer_model(self):
         with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
             yaml.dump(
                 {
                     "builder": "gemini-3.8-flash-high",
-                    "auditor": "grok-4.7",
+                    "auditor": "gemini-4-hydrogen-high",
                     "planner": "gemini-3.8-flash-high",
                     "epic_planner": "gemini-3.8-flash-high",
                     "subagents": "gemini-3.8-flash-high",
@@ -125,7 +147,7 @@ class TestModelsConfig(unittest.TestCase):
             yaml.dump(
                 {
                     "builder": "gemini-3.8-flash-high",
-                    "auditor": "grok-4.7",
+                    "auditor": "gemini-4-hydrogen-high",
                     # missing planner, epic_planner, subagents, scorer
                 },
                 f,
@@ -145,12 +167,12 @@ class TestModelsConfig(unittest.TestCase):
         data = validate_models(MODELS_FILE, ALLOWED_FILE)
         self.assertEqual(data["builder"], "gemini-4-hydrogen-high")
         self.assertEqual(data["auditor"], "gemini-3.8-flash-high")
-        self.assertEqual(data["subagents"], "cursor-small")
+        self.assertEqual(data["subagents"], "gemini-3.8-flash-low")
         self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
 
         # 2. Reject auditor == builder
         res = subprocess.run(
-            [SETUP_SCRIPT, "--builder", "grok-4.7", "--auditor", "grok-4.7"],
+            [SETUP_SCRIPT, "--builder", "gemini-4-hydrogen-high", "--auditor", "gemini-4-hydrogen-high"],
             capture_output=True,
             text=True,
         )
@@ -159,7 +181,7 @@ class TestModelsConfig(unittest.TestCase):
 
         # 3. Reject invalid model
         res = subprocess.run(
-            [SETUP_SCRIPT, "--builder", "gpt-4o", "--auditor", "grok-4.7"],
+            [SETUP_SCRIPT, "--builder", "gpt-4o", "--auditor", "gemini-3.8-flash-high"],
             capture_output=True,
             text=True,
         )
@@ -168,7 +190,7 @@ class TestModelsConfig(unittest.TestCase):
 
         # Reject invalid scorer model
         res = subprocess.run(
-            [SETUP_SCRIPT, "--builder", "gemini-4-hydrogen-high", "--auditor", "grok-4.7", "--scorer", "gpt-4o"],
+            [SETUP_SCRIPT, "--builder", "gemini-4-hydrogen-high", "--auditor", "gemini-3.8-flash-high", "--scorer", "gpt-4o"],
             capture_output=True,
             text=True,
         )
@@ -180,8 +202,8 @@ class TestModelsConfig(unittest.TestCase):
             [
                 SETUP_SCRIPT,
                 "--builder", "gemini-4-hydrogen-low",
-                "--auditor", "grok-4.7",
-                "--subagents", "cursor-small",
+                "--auditor", "gemini-3.8-flash-high",
+                "--subagents", "gemini-3.8-flash-low",
                 "--scorer", "gemini-4-hydrogen-medium",
             ],
             capture_output=True,
@@ -190,10 +212,10 @@ class TestModelsConfig(unittest.TestCase):
         self.assertEqual(res.returncode, 0)
         custom_data = validate_models(MODELS_FILE, ALLOWED_FILE)
         self.assertEqual(custom_data["builder"], "gemini-4-hydrogen-low")
-        self.assertEqual(custom_data["auditor"], "grok-4.7")
+        self.assertEqual(custom_data["auditor"], "gemini-3.8-flash-high")
         self.assertEqual(custom_data["planner"], "gemini-4-hydrogen-low")
         self.assertEqual(custom_data["epic_planner"], "gemini-4-hydrogen-low")
-        self.assertEqual(custom_data["subagents"], "cursor-small")
+        self.assertEqual(custom_data["subagents"], "gemini-3.8-flash-low")
         self.assertEqual(custom_data["scorer"], "gemini-4-hydrogen-medium")
 
         # Reset back to template defaults
@@ -210,14 +232,14 @@ class TestModelsConfig(unittest.TestCase):
             close_fds=True,
         )
         os.close(slave)
-        # Choice 1 for builder (gemini-4-hydrogen-low), choice 7 for auditor (grok-4.7), Y for all roles
-        os.write(master, b"1\n7\nY\n")
-        stdout, stderr = proc.communicate()
+        # Choice 1 for builder (gemini-4-hydrogen-low), choice 6 for auditor (gemini-3.8-flash-high), Y for all roles
+        os.write(master, b"1\n6\nY\n")
+        stdout, stderr = proc.communicate(timeout=10)
         os.close(master)
         self.assertEqual(proc.returncode, 0, f"Interactive setup failed: {stderr.decode()}")
         data = validate_models(MODELS_FILE, ALLOWED_FILE)
         self.assertEqual(data["builder"], "gemini-4-hydrogen-low")
-        self.assertEqual(data["auditor"], "grok-4.7")
+        self.assertEqual(data["auditor"], "gemini-3.8-flash-high")
         self.assertEqual(data["planner"], "gemini-4-hydrogen-low")
         self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
 
@@ -227,3 +249,4 @@ class TestModelsConfig(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

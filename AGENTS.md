@@ -35,13 +35,13 @@ Models are configured exclusively in [`models.yml`](models.yml) (single source o
 - **`builder`**: Implementation, verification, and bug fixes (`gemini-4-hydrogen-high`).
 - **`auditor`**: Adversarial review and interrogate audit (`gemini-3.8-flash-high`). **Must differ from builder**.
 - **`planner` / `epic_planner`**: Architecture, spec authoring, and epic decomposition.
-- **`subagents`**: Background worker tasks (`cursor-small`).
+- **`subagents`**: Background worker tasks (`gemini-3.8-flash-low`).
 - **`scorer`**: PR diff quality scoring (`gemini-4-hydrogen-low`).
 
 **Invariants**:
 - Zero paid API keys; authenticated sessions only.
-- Zero Claude, GPT, or Argon models.
-- Grok models configurable via `models.allowed.yml` and `setup-models.sh`.
+- Gemini models only (no Grok, Cursor, Claude, GPT, or Argon).
+- `auditor != builder` strictly preserved.
 
 ---
 

@@ -4,5 +4,5 @@ builder: gemini-4-hydrogen-high
 auditor: gemini-3.8-flash-high
 planner: gemini-4-hydrogen-high
 epic_planner: gemini-4-hydrogen-high
-subagents: cursor-small
+subagents: gemini-3.8-flash-low
 scorer: gemini-4-hydrogen-low

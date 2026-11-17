@@ -45,7 +45,7 @@ def load_models_config(root: Optional[Path] = None) -> Dict[str, str]:
         "auditor": "gemini-3.8-flash-high",
         "planner": "gemini-4-hydrogen-high",
         "epic_planner": "gemini-4-hydrogen-high",
-        "subagents": "cursor-small",
+        "subagents": "gemini-3.8-flash-low",
         "scorer": "gemini-4-hydrogen-low",
     }
 

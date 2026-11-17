@@ -197,7 +197,7 @@ def launch_t3_reviewer_thread(
         f"Conclude with either specific breaking findings or 'no verified findings'."
     )
 
-    provider = "antigravity" if "gemini" in auditor_model.lower() else "grok"
+    provider = "antigravity"
     cmd = [
         t3_bin, "thread", "start",
         "--provider", provider,

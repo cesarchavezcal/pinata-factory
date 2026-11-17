@@ -149,7 +149,7 @@ Enforce root-cause engineering discipline directly in the fix:
      - T3 scores each opened PR diff using the configured `scorer` model from `models.yml` (default `gemini-4-hydrogen-low`, signed-in model session, zero paid API keys).
      - If the scorer model is unavailable, stop immediately and report in thread final message with zero fallback or retries.
      - The PR score (1–10 + concise rationale) is placed in the PR body under `## How it was tested` (`- **PR Score**: <score>/10 — <short reason> (scorer: <model>)`).
-   - **PR Template Mandate**: PR body MUST strictly follow the short 4-section template (`.github/PULL_REQUEST_TEMPLATE.md`): `Why`, `What changed`, `How it was tested` (combining root-cause reproduction evidence, runtime verification, Grok audit verdict, and PR score, with models used read dynamically from `models.yml`), and `Closes #N`.
+   - **PR Template Mandate**: PR body MUST strictly follow the short 4-section template (`.github/PULL_REQUEST_TEMPLATE.md`): `Why`, `What changed`, `How it was tested` (combining root-cause reproduction evidence, runtime verification, adversarial audit verdict, and PR score, with models used read dynamically from `models.yml`), and `Closes #N`.
    - PR body MUST include `Closes #N` so GitHub automatically closes the bug report upon merge. If the bug is the final deploy sub-issue of an epic, also include `Closes #<EPIC_NUMBER>`.
 3. **Autonomous Reviewer Agent Gate ([`review-pr`](../review-pr/SKILL.md))**:
    - After opening the PR, the builder dispatches the autonomous reviewer agent (`scripts/review_pr.py`):

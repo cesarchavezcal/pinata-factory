@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Auto-sync and auto-close parent epics upon sub-issue PR merge when all checklist sub-issues are closed ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Changed
-- Cut token usage — risk-gated audit, 1 retry, models.yml as single source ([#213](https://github.com/cesarchavezcal/subzero-agent-factory/issues/213)).
+- Cut token usage — risk-gated audit, 1 retry, models.yml as single source, Gemini-only models ([#213](https://github.com/cesarchavezcal/subzero-agent-factory/issues/213)).
 - Switch factory Gemini roles to Gemini 4 Hydrogen (builder/planners `gemini-4-hydrogen-high`, scorer `gemini-4-hydrogen-low`), remove hardcoded Grok defaults, and configure auditor as `gemini-3.8-flash-high` ([#198](https://github.com/cesarchavezcal/subzero-agent-factory/issues/198)).
 - Fix doc and code drift from factory briefing (fallback models, stale reviewer setup links, repo rename, daemon dry-run flag) ([#180](https://github.com/cesarchavezcal/subzero-agent-factory/issues/180)).
 - Wire project selection intake, workspace boundary guards, and active project fallback into runner and documentation ([#150](https://github.com/cesarchavezcal/subzero-agent-factory/issues/150)).
