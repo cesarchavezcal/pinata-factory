@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Added
+- Author interface-validation and design-system-governance skills for multi-tier validation and human-gated design system changes ([#240](https://github.com/cesarchavezcal/subzero-agent-factory/issues/240)).
 - Author interface-composition and component-evolution skills for pragmatic layout assembly and component gap governance ([#239](https://github.com/cesarchavezcal/subzero-agent-factory/issues/239)).
 - Author component-discovery and interface-planning skills for registry/codebase component search and journey deconstruction ([#238](https://github.com/cesarchavezcal/subzero-agent-factory/issues/238)).
 - Author interface-engineering orchestrator and interface-init skills with selective loading and greenfield/brownfield support ([#237](https://github.com/cesarchavezcal/subzero-agent-factory/issues/237)).
