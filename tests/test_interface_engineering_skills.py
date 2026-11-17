@@ -7,13 +7,23 @@ IE_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-engineering", 
 INIT_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-init", "SKILL.md")
 DISC_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "component-discovery", "SKILL.md")
 PLAN_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-planning", "SKILL.md")
+COMP_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-composition", "SKILL.md")
+EVOL_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "component-evolution", "SKILL.md")
 
 class TestInterfaceEngineeringSkills(unittest.TestCase):
     """Test suite validating interface-engineering orchestrator and specialized skills."""
 
     def test_skills_exist_and_bounded_size(self):
         """Verifies skills exist and are under 5 KB."""
-        for name, path in [("interface-engineering", IE_PATH), ("interface-init", INIT_PATH), ("component-discovery", DISC_PATH), ("interface-planning", PLAN_PATH)]:
+        skills = [
+            ("interface-engineering", IE_PATH),
+            ("interface-init", INIT_PATH),
+            ("component-discovery", DISC_PATH),
+            ("interface-planning", PLAN_PATH),
+            ("interface-composition", COMP_PATH),
+            ("component-evolution", EVOL_PATH),
+        ]
+        for name, path in skills:
             self.assertTrue(os.path.exists(path), f"{name} skill missing at {path}")
             size = os.path.getsize(path)
             self.assertLess(size, 5120, f"{name} exceeds 5 KB ({size} bytes)")
@@ -100,9 +110,51 @@ class TestInterfaceEngineeringSkills(unittest.TestCase):
         self.assertTrue(re.search(r"Reuse.*Compose.*Extend.*Create", content))
         self.assertIn("docs/interface-engineering/methodology.md", content)
 
+    def test_interface_composition_contracts(self):
+        """Verifies interface-composition assembles screens from existing blocks without over-atomizing."""
+        with open(COMP_PATH, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        # Composes from existing building blocks
+        self.assertTrue(re.search(r"compos(e|ing|ition)", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"existing (building blocks|components|primitives)", content, re.IGNORECASE))
+
+        # Does not turn every visual block into an extracted component / avoids over-atomization
+        self.assertTrue(re.search(r"not (every|all) visual block|does not (automatically|mechanically) become an extracted|over-atomiz", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"do not mechanically (extract|atomize)", content, re.IGNORECASE))
+
+        # Reuse -> Compose -> Extend -> Create
+        self.assertTrue(re.search(r"Reuse.*Compose.*Extend.*Create", content))
+        self.assertIn("docs/interface-engineering/methodology.md", content)
+
+    def test_component_evolution_contracts(self):
+        """Verifies component-evolution governs gaps with precedence, explicit justification, alternatives, and milestone-based promotion."""
+        with open(EVOL_PATH, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        # Precedence
+        self.assertTrue(re.search(r"Reuse.*Compose.*Extend.*Create", content))
+
+        # Search registry and codebase before extend or create
+        self.assertTrue(re.search(r"registry", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"codebase", content, re.IGNORECASE))
+
+        # Explicit justification required
+        self.assertTrue(re.search(r"explicit justification|mandatory justification", content, re.IGNORECASE))
+
+        # Surface uncertainty and alternatives
+        self.assertTrue(re.search(r"surface(s)? uncertainty|alternatives", content, re.IGNORECASE))
+
+        # Milestone-based promotion without auto-promotion
+        self.assertTrue(re.search(r"milestone-based|milestone promotion", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"do not auto-promote|not auto-promote|never auto-promote|without auto-promotion", content, re.IGNORECASE))
+
+        # Methodology linkage
+        self.assertIn("docs/interface-engineering/methodology.md", content)
+
     def test_generic_invariants_no_project_tokens(self):
         """Verifies no client project specific tokens exist in hub skills."""
-        for path in [IE_PATH, INIT_PATH, DISC_PATH, PLAN_PATH]:
+        for path in [IE_PATH, INIT_PATH, DISC_PATH, PLAN_PATH, COMP_PATH, EVOL_PATH]:
             if os.path.exists(path):
                 with open(path, "r", encoding="utf-8") as f:
                     content = f.read()
@@ -111,3 +163,4 @@ class TestInterfaceEngineeringSkills(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
