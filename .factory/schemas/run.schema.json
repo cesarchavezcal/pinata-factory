@@ -108,6 +108,24 @@
     "reviewer_model": {
       "type": ["string", "null"],
       "description": "Model identifier for the reviewer agent (auditor model) or null if unreviewed"
+    },
+    "tokens": {
+      "type": ["integer", "string", "null"],
+      "description": "Per-run token usage (integer count, 'NOT RUN', or null)"
+    },
+    "duration": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Run duration in seconds or null"
+    },
+    "attempt_count": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Attempt or rework count for the run or null"
+    },
+    "stage": {
+      "type": ["string", "null"],
+      "description": "Current or completed lifecycle stage or null"
     }
   }
 }

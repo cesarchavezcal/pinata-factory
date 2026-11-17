@@ -53,7 +53,7 @@ is_allowed() {
 # Template defaults per Decision 9
 TEMPLATE_DEFAULT_BUILDER="gemini-4-hydrogen-high"
 TEMPLATE_DEFAULT_AUDITOR="gemini-3.8-flash-high"
-TEMPLATE_DEFAULT_SUBAGENTS="cursor-small"
+TEMPLATE_DEFAULT_SUBAGENTS="gemini-3.8-flash-low"
 TEMPLATE_DEFAULT_SCORER="gemini-4-hydrogen-low"
 
 DEFAULT_BUILDER="$TEMPLATE_DEFAULT_BUILDER"
@@ -122,12 +122,12 @@ while [ $# -gt 0 ]; do
       echo "Usage: ./scripts/setup-models.sh [options]"
       echo ""
       echo "Options:"
-      echo "  --defaults                   Apply template defaults (builder: gemini-4-hydrogen-high, auditor: gemini-3.8-flash-high, subagents: cursor-small, scorer: gemini-4-hydrogen-low)"
+      echo "  --defaults                   Apply template defaults (builder: gemini-4-hydrogen-high, auditor: gemini-3.8-flash-high, subagents: gemini-3.8-flash-low, scorer: gemini-4-hydrogen-low)"
       echo "  --builder <model>            Builder model"
       echo "  --auditor <model>            Auditor model (must differ from builder)"
       echo "  --planner <model>            Planner model (defaults to builder)"
       echo "  --epic-planner <model>       Epic planner model (defaults to builder)"
-      echo "  --subagents <model>          Sub-agents model (defaults to cursor-small)"
+      echo "  --subagents <model>          Sub-agents model (defaults to gemini-3.8-flash-low)"
       echo "  --scorer <model>             Scorer model (defaults to gemini-4-hydrogen-low)"
       echo "  -h, --help                   Show this help"
       exit 0
@@ -277,6 +277,58 @@ epic_planner: $CHOSEN_EPIC_PLANNER
 subagents: $CHOSEN_SUBAGENTS
 scorer: $CHOSEN_SCORER
 EOF
+
+# Synchronize .factory/config.json and .cursor/agents/* from models.yml (#213)
+python3 -c "
+import json, os, re
+root = '$ROOT_DIR'
+builder = '$CHOSEN_BUILDER'
+auditor = '$CHOSEN_AUDITOR'
+planner = '$CHOSEN_PLANNER'
+subagents = '$CHOSEN_SUBAGENTS'
+
+# 1. Update .factory/config.json
+cfg_path = os.path.join(root, '.factory', 'config.json')
+if os.path.exists(cfg_path):
+    with open(cfg_path, 'r', encoding='utf-8') as f:
+        cfg = json.load(f)
+    cfg.setdefault('intake', {})['maxConcurrency'] = 1
+    cfg.setdefault('builder', {})['maxConcurrency'] = 1
+    cfg.setdefault('gates', {})['maxRetries'] = 1
+    models = cfg.setdefault('models', {})
+    models.setdefault('rework', {})['maxRetries'] = 1
+    models.setdefault('builderStandard', {})['model'] = builder
+    models.setdefault('builderComplex', {})['model'] = builder
+    models.setdefault('rework', {})['model'] = builder
+    models.setdefault('verifier', {})['model'] = builder
+    models.setdefault('interrogator', {})['model'] = auditor
+    models.setdefault('planner', {})['model'] = planner
+    with open(cfg_path, 'w', encoding='utf-8') as f:
+        json.dump(cfg, f, indent=2)
+        f.write('\n')
+
+# 2. Update .cursor/agents/*
+agents_dir = os.path.join(root, '.cursor', 'agents')
+if os.path.exists(agents_dir):
+    def update_agent_file(fname, model_val):
+        fpath = os.path.join(agents_dir, fname)
+        if not os.path.exists(fpath):
+            return
+        with open(fpath, 'r', encoding='utf-8') as f:
+            content = f.read()
+        content = re.sub(r'(^model:\s*).*$', r'\g<1>' + model_val, content, flags=re.MULTILINE)
+        content = re.sub(r'up to 2 attempts', '1 attempt', content)
+        content = re.sub(r'max 2 attempts', '1 attempt', content)
+        content = re.sub(r'max 2 retries', '1 attempt', content)
+        with open(fpath, 'w', encoding='utf-8') as f:
+            f.write(content)
+
+    update_agent_file('builder-flash.md', builder)
+    update_agent_file('builder-grok.md', builder)
+    update_agent_file('interrogator-grok.md', auditor)
+    update_agent_file('evaluator-grok.md', auditor)
+    update_agent_file('routine-maker.md', builder)
+"
 
 # Validate written configuration
 python3 "$ROOT_DIR/scripts/validate_models.py"

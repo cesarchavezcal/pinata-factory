@@ -104,17 +104,17 @@ Before running any phase or modifying any repository file, the orchestrator MUST
    - Verify all unit, integration, and runtime checks pass cleanly (`exitCode === 0`).
    - **Required Proof File**: Save runtime verification evidence (including screenshots or Playwright traces) to `artifacts/<id>/verify.md` (or record `NOT RUN: no verify-<app> skill in target repo`).
 2. **Adversarial Audit (`interrogate` skill with Configured Auditor)**:
-   - Model: Read `auditor` from [`models.yml`](../../../models.yml) (configured `gemini-3.8-flash-high`).
+   - Model: Read `auditor` from [`models.yml`](../../../models.yml) (default `gemini-3.8-flash-high`).
    - Invariant: A builder thread cannot be treated as its own auditor (`auditor != builder`).
-   - Launch Mechanism: `$orchestrate` Phase 4b launches the audit as a separate read-only T3 thread with the configured `auditor` model using [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md), running the pstack `interrogate` skill after poteto-mode builds (`python3 scripts/run_audit.py --issue <id>`), configuring `interrogate reviewers: gemini-3.8-flash-high`.
+   - Risk-Gated Policy: Skipped for `low-risk` PRs; for `high-risk` PRs, `$orchestrate` launches the audit as a separate read-only T3 thread with the configured `auditor` model using [`.cursor/agents/interrogator-grok.md`](../../../.cursor/agents/interrogator-grok.md), running the pstack `interrogate` skill after poteto-mode builds (`python3 scripts/run_audit.py --issue <id>`), configuring `interrogate reviewers: <auditor>`.
    - Adversarial review: reviewer agents try to break the PR diff. A finding counts only when proven by a real run (command + output). Reports and never fixes.
    - **Required Proof File**: Findings and verdict (`PASS`) are saved to `artifacts/<id>/audit.json` (command + output per verified finding, or "no verified findings"). The merge verdict counts the audit as RUN only when this artifact exists. CI fails the PR if `audit.json` lists the same model as the builder or if a builder thread self-audits.
    - **NOT RUN Guard**: If reviewer agents cannot start (e.g. T3 thread cannot spawn sub-agents or model is unavailable), the audit is marked `NOT RUN: <exact reason>`, never faked.
 3. **Rework Rule**:
    - If verification fails or audit returns findings:
      - Escalate rework using configured `planner` or `builder` model distinct from `auditor`.
-     - Maximum 2 rework attempts (`maxRetries: 2`).
-     - If still unresolved after 2 retries, stop and report blocker in the thread final message.
+     - Maximum 1 rework attempt (`maxRetries: 1`).
+     - If still unresolved after 1 retry, stop and report blocker in the thread final message.
 
 ---
 
@@ -191,7 +191,7 @@ The orchestrator's final report in the thread MUST include a step checklist show
 | **Phase 2: Planning & Grilling** | Plan specification generation | `artifacts/<id>/plan.md` |
 | **Phase 3: Build (`poteto-mode` + `tdd`)** | `python3 -m unittest ...` | `artifacts/<id>/test-evidence.txt` |
 | **Phase 4a: Verification** | Look for `.agents/skills/verify-<app>/SKILL.md` in target repo worktree; if missing, mark verify `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy) | `artifacts/<id>/verify.md` (or NOT RUN: no verify-<app> skill in target repo) |
-| **Phase 4b: Adversarial Audit** | Run pstack `interrogate` skill (`interrogate reviewers: grok-4.7`) via `python3 scripts/run_audit.py --issue <id>` (or mark `NOT RUN: <exact reason>`) | `artifacts/<id>/audit.json` (findings with command + output, or "no verified findings") |
+| **Phase 4b: Adversarial Audit** | Risk-gated: Skipped for low-risk; for high-risk, run pstack `interrogate` skill (`interrogate reviewers: <auditor>`) via `python3 scripts/run_audit.py --issue <id>` (or mark `NOT RUN: <exact reason>`) | `artifacts/<id>/audit.json` (findings with command + output, or "no verified findings") |
 | **Phase 5: PR & Lint Gate** | `python3 scripts/review_pr.py` | PR #`<number>` |
 
 ---

@@ -116,16 +116,16 @@ Enforce root-cause engineering discipline directly in the fix:
 
 ## Phase 6: Independent Audit & Rework
 
-1. **Independent Adversarial Audit (`interrogate` skill with grok-4.7)**:
-   - Model: Read `auditor` from [`models.yml`](../../../models.yml) (configured `grok-4.7`).
+1. **Risk-Gated Adversarial Audit (`interrogate` skill with Configured Auditor)**:
+   - Model: Read `auditor` from [`models.yml`](../../../models.yml).
    - Invariant: Auditor MUST differ from builder (`auditor != builder`).
-   - Runs pstack `interrogate` skill (`interrogate reviewers: grok-4.7`) via `python3 scripts/run_audit.py --issue <id>`.
+   - Risk-Gated Policy: Skipped for `low-risk` PRs; for `high-risk` PRs, runs pstack `interrogate` skill (`interrogate reviewers: <auditor>`) via `python3 scripts/run_audit.py --issue <id>`.
    - Adversaries attempt to break the fix; findings count only when proven by a real run (command + output).
    - Findings saved to proof artifact `artifacts/<id>/audit.json` with command + output per verified finding, or "no verified findings". The merge verdict counts the audit as RUN only when this artifact exists.
    - If reviewer agents cannot start (e.g. T3 thread cannot spawn sub-agents or model unavailable), marked `NOT RUN: <exact reason>`, never faked.
 2. **Rework Rule**:
    - If audit fails, rework is assigned to the configured `planner` or `builder` model, strictly distinct from the `auditor`.
-   - **Max Retries**: Exactly **2 rework attempts** (`maxRetries: 2`). If still unresolved after 2 attempts, stop immediately and report the blocker in the thread final message.
+   - **Max Retries**: Exactly **1 rework attempt** (`maxRetries: 1`). If still unresolved after 1 attempt, stop immediately and report the blocker in the thread final message.
 
 ---
 
@@ -149,7 +149,7 @@ Enforce root-cause engineering discipline directly in the fix:
      - T3 scores each opened PR diff using the configured `scorer` model from `models.yml` (default `gemini-4-hydrogen-low`, signed-in model session, zero paid API keys).
      - If the scorer model is unavailable, stop immediately and report in thread final message with zero fallback or retries.
      - The PR score (1–10 + concise rationale) is placed in the PR body under `## How it was tested` (`- **PR Score**: <score>/10 — <short reason> (scorer: <model>)`).
-   - **PR Template Mandate**: PR body MUST strictly follow the short 4-section template (`.github/PULL_REQUEST_TEMPLATE.md`): `Why`, `What changed`, `How it was tested` (combining root-cause reproduction evidence, runtime verification, Grok audit verdict, and PR score, with models used read dynamically from `models.yml`), and `Closes #N`.
+   - **PR Template Mandate**: PR body MUST strictly follow the short 4-section template (`.github/PULL_REQUEST_TEMPLATE.md`): `Why`, `What changed`, `How it was tested` (combining root-cause reproduction evidence, runtime verification, adversarial audit verdict, and PR score, with models used read dynamically from `models.yml`), and `Closes #N`.
    - PR body MUST include `Closes #N` so GitHub automatically closes the bug report upon merge. If the bug is the final deploy sub-issue of an epic, also include `Closes #<EPIC_NUMBER>`.
 3. **Autonomous Reviewer Agent Gate ([`review-pr`](../review-pr/SKILL.md))**:
    - After opening the PR, the builder dispatches the autonomous reviewer agent (`scripts/review_pr.py`):

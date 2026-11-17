@@ -6,15 +6,19 @@ Enforces:
 2. All required roles (builder, auditor, planner, epic_planner, subagents, scorer) are specified.
 3. Every role's model is in the allowed models list.
 4. The auditor model MUST NOT be the same as the builder model.
-5. Forbidden models (Argon, Claude, GPT) are completely rejected.
+5. Forbidden models (Argon, Claude, GPT, Grok, Cursor) are completely rejected.
+6. Synchronizes and verifies .factory/config.json and .cursor/agents/* models.
+7. Ensures poteto-mode Task defaults do not hardcode model slugs.
 """
 
+import json
 import os
+import re
 import sys
 import yaml
 
 REQUIRED_ROLES = ["builder", "auditor", "planner", "epic_planner", "subagents", "scorer"]
-FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic"]
+FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
 
 
 def load_yaml(filepath):
@@ -83,14 +87,149 @@ def validate_models(models_path, allowed_path):
     return data
 
 
+def validate_config_sync(models_path, config_path):
+    """Validate that .factory/config.json is synchronized with models.yml and token cuts."""
+    if not os.path.exists(config_path):
+        return
+    models_data = load_yaml(models_path)
+    with open(config_path, "r", encoding="utf-8") as f:
+        config = json.load(f)
+
+    errors = []
+    # Concurrency and retries limits (Issue #213)
+    intake_concurrency = config.get("intake", {}).get("maxConcurrency")
+    if intake_concurrency is not None and intake_concurrency > 1:
+        errors.append(f"Config drift: intake.maxConcurrency is {intake_concurrency}, must be 1")
+
+    builder_concurrency = config.get("builder", {}).get("maxConcurrency")
+    if builder_concurrency is not None and builder_concurrency > 1:
+        errors.append(f"Config drift: builder.maxConcurrency is {builder_concurrency}, must be 1")
+
+    gates_retries = config.get("gates", {}).get("maxRetries")
+    if gates_retries is not None and gates_retries > 1:
+        errors.append(f"Config drift: gates.maxRetries is {gates_retries}, must be 1")
+
+    rework_retries = config.get("models", {}).get("rework", {}).get("maxRetries")
+    if rework_retries is not None and rework_retries > 1:
+        errors.append(f"Config drift: models.rework.maxRetries is {rework_retries}, must be 1")
+
+    # Models sync
+    builder_model = str(models_data.get("builder", "")).strip()
+    auditor_model = str(models_data.get("auditor", "")).strip()
+    planner_model = str(models_data.get("planner", "")).strip()
+
+    cfg_models = config.get("models", {})
+    cfg_builder = str(cfg_models.get("builderStandard", {}).get("model", "")).strip()
+    if cfg_builder and builder_model and cfg_builder.lower() != builder_model.lower():
+        errors.append(f"Config drift: models.builderStandard.model ('{cfg_builder}') does not match models.yml builder ('{builder_model}')")
+
+    cfg_interrogator = str(cfg_models.get("interrogator", {}).get("model", "")).strip()
+    if cfg_interrogator and auditor_model and cfg_interrogator.lower() != auditor_model.lower():
+        errors.append(f"Config drift: models.interrogator.model ('{cfg_interrogator}') does not match models.yml auditor ('{auditor_model}')")
+
+    cfg_planner = str(cfg_models.get("planner", {}).get("model", "")).strip()
+    if cfg_planner and planner_model and cfg_planner.lower() != planner_model.lower():
+        errors.append(f"Config drift: models.planner.model ('{cfg_planner}') does not match models.yml planner ('{planner_model}')")
+
+    if errors:
+        raise ValueError("\n".join(errors))
+
+
+def extract_frontmatter(content):
+    if content.startswith("---"):
+        parts = content.split("---", 2)
+        if len(parts) >= 3:
+            try:
+                data = yaml.safe_load(parts[1])
+                return data if isinstance(data, dict) else {}
+            except Exception:
+                pass
+    return {}
+
+
+def validate_agents_sync(models_path, agents_dir, allowed_path=None):
+    """Validate that .cursor/agents/* frontmatter models match models.yml and allowed list."""
+    if not os.path.exists(agents_dir):
+        return
+    models_data = load_yaml(models_path)
+    builder_model = str(models_data.get("builder", "")).strip()
+    auditor_model = str(models_data.get("auditor", "")).strip()
+
+    allowed_models = []
+    if allowed_path and os.path.exists(allowed_path):
+        allowed_models = get_allowed_models(allowed_path)
+
+    errors = []
+    for fname in os.listdir(agents_dir):
+        if not fname.endswith(".md"):
+            continue
+        fpath = os.path.join(agents_dir, fname)
+        with open(fpath, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        fm = extract_frontmatter(content)
+        agent_model = str(fm.get("model", "")).strip()
+        if not agent_model:
+            continue
+
+        for forbidden in FORBIDDEN_PATTERNS:
+            if forbidden in agent_model.lower():
+                errors.append(f"Agent '{fname}' uses forbidden model '{agent_model}'")
+
+        if agent_model.lower() in ("inherit", "auto", "inherit-parent"):
+            continue
+
+        if allowed_models and agent_model not in allowed_models:
+            errors.append(f"Agent '{fname}' uses unauthorized model '{agent_model}' not in allowed models")
+
+        # Specific agent role checks
+        if "builder-flash" in fname or fname == "builder.md":
+            if builder_model and agent_model != builder_model:
+                errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml builder '{builder_model}'")
+
+        if "interrogator" in fname:
+            if auditor_model and agent_model != auditor_model:
+                errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml auditor '{auditor_model}'")
+
+        if "builder-grok" in fname:
+            if builder_model and agent_model != builder_model and (allowed_models and agent_model not in allowed_models):
+                errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml builder '{builder_model}'")
+
+    if errors:
+        raise ValueError("\n".join(errors))
+
+
+def validate_poteto_mode_defaults(skill_path):
+    """Validate that poteto-mode does not hardcode model slugs."""
+    if not os.path.exists(skill_path):
+        return
+    with open(skill_path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    forbidden_patterns = ["grok-4.7-xhigh-fast", "claude-opus-5-5-xhigh"]
+    found = [slug for slug in forbidden_patterns if slug in content]
+    if found:
+        raise ValueError(
+            f"Hardcoded model slugs found in poteto-mode Task defaults: {', '.join(found)}. "
+            "Defaults must read models.yml."
+        )
+
+
 def main():
     root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     models_path = os.environ.get("MODELS_YML", os.path.join(root_dir, "models.yml"))
     allowed_path = os.environ.get("MODELS_ALLOWED_YML", os.path.join(root_dir, "models.allowed.yml"))
+    config_path = os.path.join(root_dir, ".factory", "config.json")
+    agents_dir = os.path.join(root_dir, ".cursor", "agents")
+    poteto_path = os.path.join(root_dir, ".agents", "skills", "poteto-mode", "SKILL.md")
 
     try:
         data = validate_models(models_path, allowed_path)
-        print("✓ models.yml is valid:")
+        validate_config_sync(models_path, config_path)
+        validate_agents_sync(models_path, agents_dir, allowed_path)
+        validate_poteto_mode_defaults(poteto_path)
+
+        print("✓ models.yml is valid and synchronized:")
         for role in REQUIRED_ROLES:
             print(f"  - {role}: {data.get(role)}")
         sys.exit(0)

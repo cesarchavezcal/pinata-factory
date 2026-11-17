@@ -1,0 +1,12 @@
+{
+  "status": "NOT RUN",
+  "verdict": null,
+  "summary": "NOT RUN: user explicitly instructed 'don't run any grok model'",
+  "reason": "user explicitly instructed 'don't run any grok model'",
+  "proof_artifact": null,
+  "reviewers": [],
+  "findings": [],
+  "auditor_model": "gemini-3.8-flash-high",
+  "builder_model": "gemini-4-hydrogen-high",
+  "issue": 213
+}

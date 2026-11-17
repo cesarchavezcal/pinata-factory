@@ -388,12 +388,15 @@ def compute_merge_verdict(
     checks_not_run_list = list(checks_not_run) if checks_not_run else []
     order_str = merge_order.strip() if merge_order else "None (direct on main)"
 
-    # Audit proof artifact check (#195):
+    # Audit proof artifact check (#195 / #213):
     # Audit counts as RUN only when the proof artifact physically exists.
+    # For low-risk PRs with reviewer approval, interrogate is optional/skipped.
+    has_review = bool(reviewer_approved and reviewer_model)
     if audit_passed and not audit_proof_artifact:
         audit_passed = False
-        if not any("missing audit proof" in c.lower() for c in checks_not_run_list):
-            checks_not_run_list.append("audit: NOT RUN (missing audit proof artifact: proof artifact required to count as RUN)")
+        if not (tier == "low-risk" and has_review):
+            if not any("missing audit proof" in c.lower() for c in checks_not_run_list):
+                checks_not_run_list.append("audit: NOT RUN (missing audit proof artifact: proof artifact required to count as RUN)")
 
     if audit_proof_artifact is not None:
         art_path = Path(audit_proof_artifact)
@@ -725,7 +728,10 @@ def compute_merge_verdict(
         }
 
     # Mapping: merge-risk low + no proven interrogate findings + green CI -> AUTO-MERGE
-    reason = "Low-risk (merge-risk: low) + CI green + independent audit passed"
+    if has_audit:
+        reason = "Low-risk (merge-risk: low) + CI green + independent audit passed"
+    else:
+        reason = "Low-risk (merge-risk: low) + CI green + reviewer approved"
     return {
         "status": "AUTO-MERGE",
         "verdict_line": f"AUTO-MERGE ({reason})",

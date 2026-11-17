@@ -49,11 +49,12 @@ This repository follows the **Subzero Agent Factory** autonomous workflow. Read 
 
 ## 4. Build, Verification & Merge
 - Building runs exclusively through official pstack `/poteto-mode` (`.agents/skills/poteto-mode/SKILL.md`) using the **`Autopilot-full`** playbook (`.agents/skills/poteto-mode/playbooks/autopilot-full.md`) and seam-first [`tdd`](.agents/skills/tdd/SKILL.md).
-- **Max Concurrency**: `3` isolated Git worktrees off `main` in parallel (never stacked).
+- **Max Concurrency**: `1` isolated Git worktree off `main`.
 - **Proof & Merge Gate**:
   1. Green CI check (`ci`).
-  2. Independent runtime verification via `.agents/skills/verify-app` (or `verify-<app>`) with `exitCode === 0` using the configured `builder` model.
-  3. Independent cross-model adversarial interrogation using the configured `auditor` model from `models.yml` (e.g. `gemini-3.8-flash-high`, `reasoningEffort: "high"`) returning `PASS`.
+  2. Independent runtime verification via `.agents/skills/verify-<app>` with `exitCode === 0` using the configured `builder` model (or `NOT RUN: no verify-<app> skill in target repo`).
+  3. Risk-Gated Independent Audit: Skipped for `low-risk`; for `high-risk` changes, strictly requires passing cross-model adversarial interrogation using configured `auditor` from `models.yml` (`artifacts/<id>/audit.json`).
+  4. Merge Governance: `low-risk` auto-merges on green CI + passing review; `high-risk` produces `WAIT FOR CÉSAR` and never auto-merges.
 - **Squash Merge (Never Delete Branches)**:
   - Merge using `gh pr merge <PR_NUMBER> --squash`.
   - **Strict Rule**: NEVER pass `--delete-branch`. Never delete branches.
@@ -65,7 +66,7 @@ This repository follows the **Subzero Agent Factory** autonomous workflow. Read 
   - `planner`: Architecture discovery, specification, and ticket planning.
   - `epic_planner`: Decomposition of initiative epics into vertical sub-issues.
   - `subagents`: Background subagents and auxiliary workers.
-- **Allowed Models (`models.allowed.yml`)**: Allowed options are `gemini-4-hydrogen-low`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-high`, `gemini-3.8-flash-low`, `gemini-3.8-flash-medium`, `gemini-3.8-flash-high`, `grok-4.7`, and `cursor-small`.
+- **Allowed Models (`models.allowed.yml`)**: Allowed options are `gemini-4-hydrogen-low`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-high`, `gemini-3.8-flash-low`, `gemini-3.8-flash-medium`, and `gemini-3.8-flash-high`.
 - **Model Not Available Rule**: If a configured model is unavailable, **stop and tell the user immediately**. No fallback model, no retries.
-- **Rework Escalation**: On verification or audit failure, escalate rework using the configured `planner` or `builder` model — strictly distinct from the `auditor` — for a maximum of **2 attempts** (`maxRetries: 2`). Stop and block if still failing after 2 attempts.
+- **Rework Escalation**: On verification or audit failure, escalate rework using the configured `planner` or `builder` model — strictly distinct from the `auditor` — for a maximum of **1 attempt** (`maxRetries: 1`). Stop and block if still failing after 1 attempt.
 - **Invariants**: Never use Claude or GPT models (`disallowClaude: true`), never use Argon models (retired), and never require paid API keys (`strictZeroCost: true`).
