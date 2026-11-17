@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Update Quick Start to Hub-and-Spoke architecture, document project scaffolding and selection, and fix init.sh step indexing ([#244](https://github.com/cesarchavezcal/subzero-agent-factory/issues/244)).
+- Author interface-validation and design-system-governance skills for multi-tier validation and human-gated design system changes ([#240](https://github.com/cesarchavezcal/subzero-agent-factory/issues/240)).
+- Author interface-composition and component-evolution skills for pragmatic layout assembly and component gap governance ([#239](https://github.com/cesarchavezcal/subzero-agent-factory/issues/239)).
 - Author component-discovery and interface-planning skills for registry/codebase component search and journey deconstruction ([#238](https://github.com/cesarchavezcal/subzero-agent-factory/issues/238)).
 - Author interface-engineering orchestrator and interface-init skills with selective loading and greenfield/brownfield support ([#237](https://github.com/cesarchavezcal/subzero-agent-factory/issues/237)).
 - Author shared interface engineering methodology and contracts document (`docs/interface-engineering/methodology.md`) defining vocabulary, decision rules, and schemas ([#236](https://github.com/cesarchavezcal/subzero-agent-factory/issues/236)).
