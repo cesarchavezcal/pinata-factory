@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Added
+- Author shared rules file and central skill index for the five runner skills architecture ([#220](https://github.com/cesarchavezcal/subzero-agent-factory/issues/220)).
 - Add cheap $brief pre-prompt phase before $orchestrate ([#214](https://github.com/cesarchavezcal/subzero-agent-factory/issues/214)).
 - Auto-archive merged artifacts/<id>/ into artifacts/archive/<id>/ via post-merge workflow and pre-flight sweep ([#209](https://github.com/cesarchavezcal/subzero-agent-factory/issues/209)).
 - Route plan and build artifacts to target project repository and carry planning artifacts into worktrees ([#208](https://github.com/cesarchavezcal/subzero-agent-factory/issues/208)).
