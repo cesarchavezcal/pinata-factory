@@ -1,7 +1,7 @@
 # 0003: Dual-Track Design Director Meta-Skill for Impeccable Execution
 
 ## Status
-Accepted
+Superseded by Epic #235 (`interface-engineering` system; see `docs/interface-engineering/methodology.md`)
 
 ## Context
 While the `$impeccable` design suite provides high-craft UI generation and refinement capabilities, its extensive syntax, strict surface modes (Operate, Persuade, Read, Experience), craft floors, and anti-slop rules create significant cognitive overhead. Non-designers struggle to articulate token systems and avoid category ruts (resulting in generic AI slop), while experienced designers are slowed down by open-ended back-and-forth prompting. Furthermore, AI-generated interfaces frequently invent mock data instead of reflecting real repository domain truth.

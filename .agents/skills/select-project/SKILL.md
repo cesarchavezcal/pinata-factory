@@ -13,7 +13,7 @@ This skill provides an interactive project intake mechanism for T3 Code threads 
 Trigger this intake flow when:
 1. A new thread starts in the **Factory Core Hub** (`subzero-agent-factory`) and the prompt does not specify an explicit `--repo` or issue identifier.
 2. The user explicitly asks to switch or choose a project (e.g. `$select-project`, "which project should we use?").
-3. A cross-project skill (like `$design-director`, `$orchestrate`, `$implement-ticket`) is invoked without project context.
+3. A cross-project skill (like `interface-engineering`, `$orchestrate`, `$implement-ticket`) is invoked without project context.
 
 ---
 
@@ -59,7 +59,7 @@ This updates `.factory/active_project.json`.
 
 ## 4. In-Workspace Staging & Execution Routing
 
-### Path A: In-Workspace Interactive UI Design (`$design-director`, `$impeccable`)
+### Path A: In-Workspace Interactive UI Design (`interface-engineering`, `/interface-init`)
 Interactive design and live preview tools operate directly within the Hub by creating an in-workspace staging worktree:
 - Prepare an in-workspace staging worktree:
   ```bash

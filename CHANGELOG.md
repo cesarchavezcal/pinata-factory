@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reset `in_plan_mode` after planning phase completes so implementation writes are not flagged as violations ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
+### Changed
+- Repoint $plan, $work, $orchestrate, $select-project, SKILL-INDEX.md, and documentation to interface-engineering ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
+
+### Removed
+- Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
+
 ### Added
 - Author interface-engineering end-to-end examples, multi-stack adaptation guide, and entry points with project test coverage ([#242](https://github.com/cesarchavezcal/subzero-agent-factory/issues/242)).
 - Author interface-audit skill for multidimensional interface audits with strict discovery-first separation ([#241](https://github.com/cesarchavezcal/subzero-agent-factory/issues/241)).

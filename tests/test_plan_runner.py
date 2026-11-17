@@ -30,7 +30,7 @@ class TestPlanRunner(unittest.TestCase):
         self.assertIn(".factory/briefs/", content)
 
         # Must dynamically load sub-skills
-        sub_skills = ["wayfinder", "to-spec", "to-tickets", "design-director"]
+        sub_skills = ["wayfinder", "to-spec", "to-tickets", "interface-engineering"]
         for sub in sub_skills:
             self.assertIn(sub, content, f"Plan runner must reference sub-skill: '{sub}'")
 

@@ -41,7 +41,7 @@ $orchestrate <issue>
 | :--- | :--- | :--- |
 | **`tdd`** | Test-driven development discipline | Always loaded first: write failing unit tests isolating expected behavior before fixing code |
 | **`poteto-mode`** | Production playbooks & patterns | Loaded on-demand for specific playbooks (e.g. `autopilot-full`), never preloading the whole 250 KB folder |
-| **Project Design Skills** | UI polish, typography, copy, motion | Loaded only if explicitly prescribed in `plan.md` (e.g. `impeccable`, `copy`, `color`, `motion`) |
+| **Project Design Skills** | UI polish, typography, copy, motion | Loaded only if explicitly prescribed in `plan.md` (e.g. `interface-engineering`, `copy`, `color`, `motion`) |
 
 ---
 

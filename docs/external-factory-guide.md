@@ -99,7 +99,7 @@ python3 scripts/select_project.py --select "my-project"
 ### Workspace Boundary & Pre-Tool Hook Guard
 When operating within T3 Code:
 - **Autonomous Engineering** (`$orchestrate code`, `$orchestrate bug`): Executes via `factory_runner.py` inside isolated Git staging worktrees.
-- **Interactive Design** (`$design-director`, `$impeccable`): If an external project is chosen from the Hub, the agent triggers `t3_thread_launch` to create a dedicated thread bound to that `projectId`, giving direct workspace access and avoiding IDE sandbox pre-tool hook denials.
+- **Interactive Design** (`interface-engineering`, `/interface-init`): If an external project is chosen from the Hub, the agent triggers `t3_thread_launch` to create a dedicated thread bound to that `projectId`, giving direct workspace access and avoiding IDE sandbox pre-tool hook denials.
 
 ---
 
