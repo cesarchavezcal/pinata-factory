@@ -5,19 +5,18 @@ import unittest
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IE_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-engineering", "SKILL.md")
 INIT_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-init", "SKILL.md")
+DISC_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "component-discovery", "SKILL.md")
+PLAN_PATH = os.path.join(REPO_ROOT, ".agents", "skills", "interface-planning", "SKILL.md")
 
 class TestInterfaceEngineeringSkills(unittest.TestCase):
-    """Test suite validating interface-engineering orchestrator and interface-init skills."""
+    """Test suite validating interface-engineering orchestrator and specialized skills."""
 
     def test_skills_exist_and_bounded_size(self):
-        """Verifies both skills exist and are under 5 KB."""
-        self.assertTrue(os.path.exists(IE_PATH), f"interface-engineering skill missing at {IE_PATH}")
-        self.assertTrue(os.path.exists(INIT_PATH), f"interface-init skill missing at {INIT_PATH}")
-        
-        ie_size = os.path.getsize(IE_PATH)
-        init_size = os.path.getsize(INIT_PATH)
-        self.assertLess(ie_size, 5120, f"interface-engineering exceeds 5 KB ({ie_size} bytes)")
-        self.assertLess(init_size, 5120, f"interface-init exceeds 5 KB ({init_size} bytes)")
+        """Verifies skills exist and are under 5 KB."""
+        for name, path in [("interface-engineering", IE_PATH), ("interface-init", INIT_PATH), ("component-discovery", DISC_PATH), ("interface-planning", PLAN_PATH)]:
+            self.assertTrue(os.path.exists(path), f"{name} skill missing at {path}")
+            size = os.path.getsize(path)
+            self.assertLess(size, 5120, f"{name} exceeds 5 KB ({size} bytes)")
 
     def test_orchestrator_contracts(self):
         """Verifies interface-engineering selective loading and lifecycle coordination."""
@@ -58,9 +57,52 @@ class TestInterfaceEngineeringSkills(unittest.TestCase):
         # Methodology linkage
         self.assertIn("docs/interface-engineering/methodology.md", content)
 
+    def test_component_discovery_contracts(self):
+        """Verifies component-discovery inspects registry and codebase, enforces milestone promotion separation, and prevents over-atomization."""
+        with open(DISC_PATH, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        # Search both registry and codebase
+        self.assertTrue(re.search(r"registry", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"codebase", content, re.IGNORECASE))
+
+        # Separate promotion from discovery / no auto-promotion
+        self.assertTrue(re.search(r"separate.*promotion|promotion.*separate", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"do not auto-promote|not auto-promote|never auto-promote", content, re.IGNORECASE))
+
+        # Do not mechanically extract every child element
+        self.assertTrue(re.search(r"do not mechanically extract|over-atomiz|not mechanically", content, re.IGNORECASE))
+
+        # Reuse -> Compose -> Extend -> Create
+        self.assertTrue(re.search(r"Reuse.*Compose.*Extend.*Create", content))
+        self.assertIn("docs/interface-engineering/methodology.md", content)
+
+    def test_interface_planning_contracts(self):
+        """Verifies interface-planning translates intent into plans without implementing or approving changes."""
+        with open(PLAN_PATH, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        # Translate intent, journeys, functional requirements
+        self.assertTrue(re.search(r"intent", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"journeys|requirements", content, re.IGNORECASE))
+
+        # Actionable interface plan
+        self.assertTrue(re.search(r"actionable interface plan|interface plan", content, re.IGNORECASE))
+
+        # Does not implement components or approve registry changes
+        self.assertTrue(re.search(r"does not (independently )?implement", content, re.IGNORECASE))
+        self.assertTrue(re.search(r"(does not|never) approve registry changes|not approve registry", content, re.IGNORECASE))
+
+        # Flexible Atomic design reference
+        self.assertTrue(re.search(r"without forcing Atomic Design|Atomic Design.*reference", content, re.IGNORECASE))
+
+        # Reuse -> Compose -> Extend -> Create
+        self.assertTrue(re.search(r"Reuse.*Compose.*Extend.*Create", content))
+        self.assertIn("docs/interface-engineering/methodology.md", content)
+
     def test_generic_invariants_no_project_tokens(self):
         """Verifies no client project specific tokens exist in hub skills."""
-        for path in [IE_PATH, INIT_PATH]:
+        for path in [IE_PATH, INIT_PATH, DISC_PATH, PLAN_PATH]:
             if os.path.exists(path):
                 with open(path, "r", encoding="utf-8") as f:
                     content = f.read()
