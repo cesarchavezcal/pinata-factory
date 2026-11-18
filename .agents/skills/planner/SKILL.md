@@ -29,9 +29,11 @@ $orchestrate <issue>
 2. **Input Handoff**:
    - Reads strictly from `.factory/briefs/<N>.md`.
    - If the brief file is missing or has unanswered questions, `$planner` halts immediately and directs the workflow back to `$brief`.
-3. **Pure Planning Invariant**:
+3. **Pure Planning Invariant (Mechanical Stage Boundary Guard)**:
    - **Zero Application Code Edits**: Strictly forbidden from editing application source files, making git commits, or altering branches.
-   - Outputs are strictly confined to planning documentation artifacts.
+   - Outputs are strictly confined to planning documentation artifacts under `<target_repo_root>/artifacts/<id>/`.
+   - **Mechanical Abort Guard**: If an agent attempts to call code modification tools (`replace_file_content`, `write_to_file` on application source, or git commit commands) while in `$planner`, the run is mechanically aborted as a Rule 0 violation.
+
 
 ---
 
