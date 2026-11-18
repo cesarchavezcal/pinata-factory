@@ -1,0 +1,42 @@
+{
+  "issue": 259,
+  "status": "RUN",
+  "model": "gemini-3.8-flash-high",
+  "builder": "gemini-4-hydrogen-high",
+  "verdict": "PASS",
+  "summary": "Independent review verified: Rule 0 (Issue-Anchor Hard Gate) codified under STEP 0 in orchestrate/SKILL.md and enforced across brief/SKILL.md, planner/SKILL.md, scripts/brief.py, and scripts/factory_runner.py. Programmatic canonical issue generator scripts/create_issue.py tested and conforming to #219 structure. Full factory test suite passes 100% with zero regressions.",
+  "reviewers": [
+    {
+      "model": "gemini-3.8-flash-high",
+      "thread_id": "independent-auditor-259",
+      "commands": [
+        {
+          "command": "python3 -B -m unittest tests/test_orchestrate_gate.py",
+          "output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK"
+        },
+        {
+          "command": "python3 -B -m unittest tests/test_create_issue.py",
+          "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.040s\n\nOK"
+        },
+        {
+          "command": "python3 -B -m unittest tests/test_brief_phase.py",
+          "output": ".............\n----------------------------------------------------------------------\nRan 13 tests in 0.002s\n\nOK"
+        },
+        {
+          "command": "python3 -B -m unittest tests/test_factory_runner.py",
+          "output": "..................\n----------------------------------------------------------------------\nRan 18 tests in 1.400s\n\nOK"
+        },
+        {
+          "command": "python3 -B -m unittest discover tests",
+          "output": "Ran 451 tests in 27.807s\n\nOK"
+        },
+        {
+          "command": "python3 scripts/validate_models.py",
+          "output": "✓ models.yml is valid and synchronized"
+        }
+      ],
+      "findings": []
+    }
+  ],
+  "findings": []
+}
