@@ -51,14 +51,18 @@ class TestSharedRulesAndSkillIndex(unittest.TestCase):
         core_skills = [
             "wayfinder", "to-spec", "to-tickets", "domain-modeling",
             "poteto-mode", "tdd", "review-pr", "interrogate", "merge-risk",
-            "design-director", "select-project", "verify-app"
+            "interface-engineering", "select-project", "verify-app"
         ]
         for skill in core_skills:
             self.assertIn(f"`{skill}`", content, f"SKILL-INDEX.md must index skill: '{skill}'")
 
+        # Must not index removed skills
+        self.assertNotIn("`design-director`", content)
+        self.assertNotIn("`impeccable`", content)
+
         # Must index project-specific skills
         project_skills = [
-            "verify-<app>", "impeccable", "copy", "color", "defaults",
+            "verify-<app>", "copy", "color", "defaults",
             "icons", "emil-design-eng", "animate", "motion",
             "animation-performance", "mobile-native"
         ]

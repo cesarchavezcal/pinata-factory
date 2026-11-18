@@ -48,7 +48,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 5. **Thin Dispatcher**: `$orchestrate` is a thin coordinator calling runners in sequence; all runners remain independently runnable by hand.
 6. **Pre-Brief Intake**: `select-project` remains a lightweight interactive pre-flight step before `$brief` when the target workspace or repo is ambiguous.
 7. **Removal of `run-epic`**: Fully autonomous epic self-looping is decommissioned; César manages and dispatches epic sub-issues directly.
-8. **Automated Design Direction**: `$plan` automatically loads and delegates to `design-director` whenever an issue touches frontend UI, design systems, or visual redesigns.
+8. **Automated Design Direction**: `$plan` automatically loads and delegates to `interface-engineering` whenever an issue touches frontend UI, design systems, or visual redesigns.
 9. **Hub Global Layer Ownership**: The Subzero hub maintains exclusive ownership over the global factory workflow layer.
 
 ---
@@ -65,7 +65,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 │ • Build Core: poteto-mode, tdd                                         │
 │ • Review Core: break-ui, match, viewports, review-pr, interrogate      │
 │ • Ship Core: merge-risk                                                │
-│ • Design Meta-Skill: design-director                                   │
+│ • Design Meta-Skill: interface-engineering                             │
 │ • Verification Template: verify-app (template only)                    │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ consumes / validates
@@ -74,7 +74,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 │                   PROJECT TARGET LAYER (<repo>/.agents/skills/)         │
 ├────────────────────────────────────────────────────────────────────────┤
 │ • Runtime Verification: verify-<app> (required per project)            │
-│ • Visual / Design Craft: impeccable, copy, color, defaults, icons,     │
+│ • Visual / Design Craft: copy, color, defaults, icons,                 │
 │   emil-design-eng, animate, choreograph, motion,                       │
 │   animation-performance, mobile-native                                 │
 └────────────────────────────────────────────────────────────────────────┘
@@ -87,7 +87,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 | Runner | Role (`models.yml`) | Primary Responsibility | Dynamic Sub-Skills Loaded | Handoff Output |
 | :--- | :--- | :--- | :--- | :--- |
 | **`$brief`** | `briefer` | Normalizes task card, resolves ambiguity (max 3–4 questions), verifies scope constraints | `brief` | `.factory/briefs/<N>.md` |
-| **`$plan`** | `planner` / `epic_planner` | Repo reconnaissance, spec synthesis, tracer-bullet sub-task decomposition | `wayfinder`, `to-spec`, `to-tickets`, `domain-modeling`, `design-director` (UI only) | `artifacts/<id>/plan.md`<br>`artifacts/<id>/context.md` |
+| **`$plan`** | `planner` / `epic_planner` | Repo reconnaissance, spec synthesis, tracer-bullet sub-task decomposition | `wayfinder`, `to-spec`, `to-tickets`, `domain-modeling`, `interface-engineering` (UI only) | `artifacts/<id>/plan.md`<br>`artifacts/<id>/context.md` |
 | **`$work`** | `builder` | Test-driven implementation (Red-Green-Refactor loop) | `tdd`, targeted `poteto-mode` pages, project visual skills (if UI) | `artifacts/<id>/test-evidence.txt` |
 | **`$review`** | `auditor` | Proof verification, UI layout testing, independent PR review, adversarial audit | `verify-<app>`, `break-ui`, `match`, `viewports`, `review-pr`, `interrogate` (high-risk) | `artifacts/<id>/verify.md`<br>`artifacts/<id>/audit.json` |
 | **`$ship`** | `scorer` | Merge-risk scoring (5 categories), CI verification, authorized auto-merge | `merge-risk` | `artifacts/<id>/merge-risk.json`<br>Merge Verdict |
@@ -109,7 +109,7 @@ Agents look up skills via a concise table:
 | Skill Name | Layer | Primary Role | When to Load |
 | :--- | :--- | :--- | :--- |
 | `wayfinder` | Global | Codebase scout | In Plan phase to locate relevant architecture and seams |
-| `design-director` | Global | Design orchestrator | In Plan phase when issue touches UI, layout, or styling |
+| `interface-engineering` | Global | Design orchestrator | In Plan phase when issue touches UI, layout, or styling |
 | `tdd` | Global | Test discipline | In Work phase before modifying application code |
 | `review-pr` | Global | Code review | In Review phase to review git diff against task card |
 | `interrogate` | Global | Adversarial audit | In Review phase for high-risk changes (auditor != builder) |
@@ -135,7 +135,7 @@ Based on the audit of 32 non-runner skills in the hub:
 1. **Phase 1: Foundation (Shared Rules & Skill Index)**
    - Author `docs/shared-rules.md` and `SKILL-INDEX.md`.
 2. **Phase 2: Planning Runner (`$plan`)**
-   - Implement `.agents/skills/plan/SKILL.md` with dynamic loading of `wayfinder`, `to-spec`, `to-tickets`, and automatic `design-director` hook.
+   - Implement `.agents/skills/plan/SKILL.md` with dynamic loading of `wayfinder`, `to-spec`, `to-tickets`, and automatic `interface-engineering` hook.
 3. **Phase 3: Work Runner (`$work`)**
    - Implement `.agents/skills/work/SKILL.md` with `tdd` and on-demand `poteto-mode` page loading.
 4. **Phase 4: Review Runner (`$review`)**

@@ -47,8 +47,7 @@ High-craft frontend aesthetics, typography, color palettes, and component design
 
 | Skill | Path | Description | When to Use |
 | :--- | :--- | :--- | :--- |
-| **`design-director`** | [SKILL.md](.agents/skills/design-director/SKILL.md) | Meta-orchestrator compiling intent, tokens, and domain truth into master prompts for `$impeccable`. | Driving top-level design overhauls and design systems. |
-| **`impeccable`** | [SKILL.md](.agents/skills/impeccable/SKILL.md) | Elite design engineering engine: hierarchy, layout, typography, responsive behavior, polish. | Refining UI components, landing pages, and web apps. |
+| **`interface-engineering`** | [SKILL.md](.agents/skills/interface-engineering/SKILL.md) | Autonomous interface engineering orchestrator selecting specialized UI skills (init, planning, discovery, composition, evolution, validation, audit). | Coordinating frontend architecture, UI components, and design systems. |
 | **`emil-design-eng`** | [SKILL.md](.agents/skills/emil-design-eng/SKILL.md) | Emil Kowalski's philosophy on UI craft, tactile feedback, micro-details, and component feel. | Polishing interactions, spring transitions, and widget details. |
 | **`apple-design`** | [SKILL.md](.agents/skills/apple-design/SKILL.md) | Apple's interface design translated for web: physical motion, materials, depth, optical typography. | Building native-feeling iOS or macOS styled web apps. |
 | **`color`** | [SKILL.md](.agents/skills/color/SKILL.md) | Contrast ratio enforcement, semantic role tokens, and independent dark mode palettes. | Setting up theme tokens and accessible contrast. |
@@ -107,9 +106,9 @@ $orchestrate code <#N | request>
 ### Recipe B: Frontend Redesign / Brand Overhaul
 ```
 $orchestrate <redesign request>
-  ├── 1. Scoping: grill-with-docs (Clean Slate Gate: declare deleted legacy components)
-  ├── 2. Design Director: design-director (Master Prompt Block)
-  ├── 3. Polish: impeccable + emil-design-eng + copy
+  ├── 1. Planning: interface-engineering (/interface-init + interface-planning)
+  ├── 2. Discovery & Composition: component-discovery + interface-composition
+  ├── 3. Polish: emil-design-eng + copy + color + defaults
   ├── 4. Motion: animate + choreograph (living SVG / micro-interactions)
   └── 5. Delivery: isolated worktree -> TDD verify -> PR -> squash merge
 ```

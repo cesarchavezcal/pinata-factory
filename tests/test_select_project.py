@@ -113,9 +113,9 @@ class TestSelectProject(unittest.TestCase):
             "path": "/Users/test/Personal/pinata-website",
             "framework": "node",
         }
-        payload = generate_thread_launch_payload(proj, initial_prompt="$design-director")
+        payload = generate_thread_launch_payload(proj, initial_prompt="/interface-init")
         self.assertEqual(payload["title"], "pinata-website")
-        self.assertEqual(payload["message"], "$design-director")
+        self.assertEqual(payload["message"], "/interface-init")
         self.assertIn("projectId", payload)
 
 

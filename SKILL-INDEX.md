@@ -46,7 +46,7 @@ Skills residing in the central factory hub that govern the engineering pipeline 
 | Skill Name | Category | Primary Purpose | When to Load |
 | :--- | :--- | :--- | :--- |
 | **`merge-risk`** | Ship | Scores PR across 5 risk dimensions (1x–2x weights) | In Ship step to calculate merge readiness |
-| **`design-director`** | Design Meta | Bridges high-level design vision with craft execution | In Plan step automatically for UI tickets |
+| **`interface-engineering`** | Frontend Meta | Autonomous interface engineering orchestrator selecting specialized UI skills | In Plan/Work steps for UI tickets |
 | **`select-project`** | Intake | Interactively discovers and selects active target workspace | Pre-brief when target repository is ambiguous |
 | **`verify-app`** | Template | Starter template for project runtime verification | Reference only when initializing a new repo |
 
@@ -59,7 +59,6 @@ Skills residing strictly inside target project repositories. **Never move or cop
 | Skill Name | Category | Primary Purpose | When to Load |
 | :--- | :--- | :--- | :--- |
 | **`verify-<app>`** | Verification | Project-specific runtime verification test suite | In Review step (required in target repo) |
-| **`impeccable`** | UI Polish | Design craftsmanship, typography, layout, token systems | In Work step for frontend styling |
 | **`copy`** | UX Copy | Short, plain interface copy in Title Case | In Work step when writing UI labels |
 | **`color`** | Design | Contrast ratios, dark mode palettes, semantic tokens | In Work step when adjusting palettes |
 | **`defaults`** | UI Defaults | House defaults for focus, surfaces, forms, hotkeys | In Work step when building controls |

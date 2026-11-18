@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Second runner skill in the Subzero daily workflow ($plan <issue>). Reads .factory/briefs/<N>.md, scouts repository architecture with wayfinder, and synthesizes specifications (to-spec) and tickets (to-tickets). Automatically invokes design-director for UI tickets. Strictly zero application code modifications.
+description: Second runner skill in the Subzero daily workflow ($plan <issue>). Reads .factory/briefs/<N>.md, scouts repository architecture with wayfinder, and synthesizes specifications (to-spec) and tickets (to-tickets). Automatically invokes interface-engineering for UI tickets. Strictly zero application code modifications.
 ---
 
 # Plan Runner (`plan`)
@@ -45,7 +45,7 @@ $orchestrate <issue>
 | **`to-spec`** | Synthesizes findings into testable specification | Loaded to generate `artifacts/<id>/plan.md` |
 | **`to-tickets`** | Decomposes spec into vertical tracer-bullet sub-issues | Loaded when planning an epic (`epic_planner`) |
 | **`domain-modeling`** | Sharpens terminology and updates domain models | Loaded when encountering complex entity boundaries |
-| **`design-director`** | Visual tokens, craft floor, and design orchestration | Loaded automatically when the brief touches UI, styling, or redesigns |
+| **`interface-engineering`** | Frontend architecture, component discovery, and interface planning | Loaded automatically when the brief touches UI, styling, or redesigns |
 
 ---
 

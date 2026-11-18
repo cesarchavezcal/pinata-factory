@@ -1,0 +1,6 @@
+Ran 425 tests in 37.866s
+
+OK
+(0 failures, 0 errors)
+Coverage: tests/test_plan_runner.py, tests/test_shared_rules_and_skill_index.py, tests/test_interface_engineering_e2e.py, and all repository unit tests.
+Deleted obsolete test suite tests/test_design_director_skill.py.
