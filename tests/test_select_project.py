@@ -21,7 +21,9 @@ from scripts.select_project import (
     load_active_project,
     is_workspace_boundary_crossed,
     generate_thread_launch_payload,
+    sync_remote_default_branch,
 )
+
 
 
 class TestSelectProject(unittest.TestCase):
@@ -156,6 +158,85 @@ class TestSelectProject(unittest.TestCase):
         self.assertTrue((wt_path / "index.js").exists())
         mgr.cleanup_worktree(wt_path, repo_path=repo_dir)
 
+    @patch("subprocess.run")
+    def test_sync_remote_default_branch_success(self, mock_run):
+        repo_dir = Path(self.test_dir) / "git_repo"
+        (repo_dir / ".git").mkdir(parents=True, exist_ok=True)
+        proj = {"name": "test-repo", "path": str(repo_dir)}
+
+        def side_effect(cmd, cwd=None, capture_output=None, text=None):
+            m = MagicMock()
+            m.returncode = 0
+            if "symbolic-ref" in cmd:
+                m.stdout = "refs/remotes/origin/main\n"
+            elif "fetch" in cmd:
+                m.stdout = ""
+            elif "status" in cmd:
+                m.stdout = ""  # clean working tree
+            elif "rev-parse" in cmd and "--abbrev-ref" in cmd:
+                m.stdout = "main\n"  # on main branch
+            elif "pull" in cmd:
+                m.stdout = "Already up to date.\n"
+            elif "rev-parse" in cmd and "--short" in cmd:
+                m.stdout = "4d8b12d\n"
+            return m
+
+        mock_run.side_effect = side_effect
+        result = sync_remote_default_branch(proj)
+        self.assertTrue(result)
+
+    @patch("subprocess.run")
+    def test_sync_remote_default_branch_dirty_tree(self, mock_run):
+        repo_dir = Path(self.test_dir) / "git_repo"
+        (repo_dir / ".git").mkdir(parents=True, exist_ok=True)
+        proj = {"name": "test-repo", "path": str(repo_dir)}
+
+        def side_effect(cmd, cwd=None, capture_output=None, text=None):
+            m = MagicMock()
+            m.returncode = 0
+            if "symbolic-ref" in cmd:
+                m.stdout = "refs/remotes/origin/main\n"
+            elif "fetch" in cmd:
+                m.stdout = ""
+            elif "status" in cmd:
+                m.stdout = " M modified_file.txt\n"  # dirty!
+            return m
+
+        mock_run.side_effect = side_effect
+        result = sync_remote_default_branch(proj)
+        self.assertFalse(result)
+
+    def test_sync_remote_default_branch_non_git(self):
+        non_git_dir = Path(self.test_dir) / "plain_dir"
+        non_git_dir.mkdir(parents=True, exist_ok=True)
+        proj = {"name": "plain", "path": str(non_git_dir)}
+        result = sync_remote_default_branch(proj)
+        self.assertFalse(result)
+
+    @patch("subprocess.run")
+    def test_sync_remote_default_branch_mismatched_branch(self, mock_run):
+        repo_dir = Path(self.test_dir) / "git_repo"
+        (repo_dir / ".git").mkdir(parents=True, exist_ok=True)
+        proj = {"name": "test-repo", "path": str(repo_dir)}
+
+        def side_effect(cmd, cwd=None, capture_output=None, text=None):
+            m = MagicMock()
+            m.returncode = 0
+            if "symbolic-ref" in cmd:
+                m.stdout = "refs/remotes/origin/main\n"
+            elif "fetch" in cmd:
+                m.stdout = ""
+            elif "status" in cmd:
+                m.stdout = ""  # clean
+            elif "rev-parse" in cmd and "--abbrev-ref" in cmd:
+                m.stdout = "feature/experimental\n"  # not on main!
+            return m
+
+        mock_run.side_effect = side_effect
+        result = sync_remote_default_branch(proj)
+        self.assertFalse(result)
+
 
 if __name__ == "__main__":
     unittest.main()
+

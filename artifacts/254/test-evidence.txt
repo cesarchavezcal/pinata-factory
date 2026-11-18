@@ -1,0 +1,162 @@
+================================================================================
+TEST EVIDENCE: Issue #254 (Remote Sync on Intake & Pinata UI Reconciliation)
+================================================================================
+Timestamp: 2026-11-18T18:22:30Z
+Executor: Subzero Agent Factory Builder (gemini-4-hydrogen-high)
+
+--------------------------------------------------------------------------------
+1. Factory Hub Test Suite: python3 -m unittest discover tests
+--------------------------------------------------------------------------------
+Command: python3 -m unittest discover tests
+Working Directory: /Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory
+
+Ran 429 tests in 43.126s
+OK
+
+Key Verified Tests:
+- tests/test_select_project.py::TestSelectProject::test_sync_remote_default_branch_success (PASSED)
+- tests/test_select_project.py::TestSelectProject::test_sync_remote_default_branch_dirty_tree (PASSED)
+- tests/test_select_project.py::TestSelectProject::test_sync_remote_default_branch_mismatched_branch (PASSED)
+- tests/test_select_project.py::TestSelectProject::test_sync_remote_default_branch_non_git (PASSED)
+- tests/test_select_project.py::TestSelectProject::test_staging_worktree_lifecycle (PASSED)
+- tests/test_interface_engineering_e2e.py::TestInterfaceEngineeringE2E (PASSED)
+
+--------------------------------------------------------------------------------
+2. Target Repository Test Suite: npm test
+--------------------------------------------------------------------------------
+Command: npm test (npm run lint && tsx --test 'tests/**/*.test.ts')
+Working Directory: .factory/worktrees/cesarchavezcal/pinata-website/workspace
+
+> pinata-website@0.1.0 test
+> npm run lint && tsx --test 'tests/**/*.test.ts'
+
+> pinata-website@0.1.0 lint
+> eslint
+
+▶ i18n configuration
+  ✔ defines en and es as supported locales (0.5225ms)
+  ✔ validates locales correctly (0.146167ms)
+✔ i18n configuration (1.279417ms)
+▶ detectLocale
+  ▶ Vercel Geo Country Detection (no cookie present)
+    ✔ detects Spanish for Mexico (MX) (0.165959ms)
+    ✔ handles lowercase mx country header (0.045875ms)
+    ✔ handles padded country header '  MX  ' (0.038375ms)
+    ✔ falls back to English for United States (US) (0.103792ms)
+    ✔ falls back to English for other countries (e.g., DE, CA, GB, BR) (0.047417ms)
+    ✔ falls back to English when country header is empty or missing (0.219584ms)
+  ✔ Vercel Geo Country Detection (no cookie present) (0.822041ms)
+  ▶ Cookie Preference Persistence (beats geo)
+    ✔ saved Spanish cookie beats US geo (0.131584ms)
+    ✔ saved English cookie beats MX geo (0.196875ms)
+    ✔ saved Spanish cookie works without country header (0.038834ms)
+    ✔ saved English cookie works without country header (0.027792ms)
+  ✔ Cookie Preference Persistence (beats geo) (0.462375ms)
+  ▶ Invalid Cookie Handling
+    ✔ ignores invalid cookie and falls back to geo MX -> Spanish (0.04175ms)
+    ✔ ignores unsupported cookie (e.g. 'fr') and falls back to English when non-MX (0.024167ms)
+    ✔ ignores empty cookie string and falls back to English when country missing (0.022375ms)
+  ✔ Invalid Cookie Handling (0.153125ms)
+✔ detectLocale (1.537166ms)
+▶ EmojiPicker Component & /emoji-picker Showcase Route
+  ▶ Emoji Dataset & Taxonomy
+    ✔ provides rich dataset with valid structure and distinct characters (0.3815ms)
+    ✔ contains the iconic Piñata studio emoji (🪅) in objects category (0.052666ms)
+  ✔ Emoji Dataset & Taxonomy (0.669542ms)
+  ▶ Showcase Route Metadata & Static Generation
+    ✔ generateStaticParams returns localized routes for both en and es (0.339583ms)
+    ✔ generateMetadata generates localized titles, descriptions, and hreflang alternates (0.093792ms)
+  ✔ Showcase Route Metadata & Static Generation (0.49025ms)
+  ▶ Proxy Middleware Route Compatibility
+    ✔ passes /en/emoji-picker and /es/emoji-picker through without 307 redirects (1.925125ms)
+  ✔ Proxy Middleware Route Compatibility (2.005042ms)
+✔ EmojiPicker Component & /emoji-picker Showcase Route (3.476833ms)
+▶ Next.js proxy middleware
+  ✔ redirects / to /es when Vercel geo country is MX (1.8695ms)
+  ✔ redirects / to /en when Vercel geo country is US (0.295333ms)
+  ✔ redirects / to /en when Vercel geo country is another country (e.g. DE) (0.200708ms)
+  ✔ redirects / to /en when no geo header is present (0.128625ms)
+  ✔ supports request.geo.country fallback when x-vercel-ip-country header is absent (0.536583ms)
+  ✔ ignores browser Accept-Language header and uses only visitor country (0.240583ms)
+  ✔ saved cookie NEXT_LOCALE=es overrides US geo header (0.25525ms)
+  ✔ saved cookie NEXT_LOCALE=en overrides MX geo header (0.750167ms)
+  ✔ preserves query parameters during redirect (0.364667ms)
+  ✔ allows /en and /es requests to pass through without redirection (0.388083ms)
+  ✔ allows static files and files with extensions to bypass proxy redirection (0.375958ms)
+✔ Next.js proxy middleware (5.95875ms)
+▶ Consolidated /[locale] Page A experience, Swarm DAG grid, and Team Contacts
+  ✔ removes legacy /[locale]/a and /[locale]/b sub-routes (0.102084ms)
+  ✔ generateMetadata returns Page A metadata for both /en and /es with hreflang alternates (0.388917ms)
+  ✔ /en and /es render consolidated Page A content with both Cesar Chávez and Karol Piñón and no Page B links (2.4015ms)
+  ✔ Hero.tsx removes the A/B route switcher pill and points CTA mailto to both engineers (0.132167ms)
+  ✔ Navbar.tsx points CTA mailto to both engineers (0.062916ms)
+  ✔ AgentSwarmDiagram.tsx uses valid integer md:col-span-3 columns and zero fractional md:col-span-2.5 (0.080458ms)
+✔ Consolidated /[locale] Page A experience, Swarm DAG grid, and Team Contacts (3.255583ms)
+▶ SEO Metadata, OpenGraph, Twitter Cards & Alternates (en & es)
+  ✔ generatePageMetadata (/en) includes title, description, canonical, hreflang, OpenGraph (en_US, 1200x630 PNG), and Twitter card (0.714459ms)
+  ✔ generatePageMetadata (/es) includes Spanish title, description, canonical, hreflang, OpenGraph (es_MX, 1200x630 PNG), and Twitter card (0.168542ms)
+  ✔ buildLocaleMetadata configures icons (favicon, PNG icon, apple-touch-icon) and manifest (0.052666ms)
+✔ SEO Metadata, OpenGraph, Twitter Cards & Alternates (en & es) (1.311042ms)
+▶ Code-Generated 1200x630 PNG Open Graph Images & App Icons
+  ✔ opengraph-image exports 1200x630 image/png and renders valid PNG bytes for /en and /es (267.821917ms)
+  ✔ icon.tsx and apple-icon.tsx export PNG icons and render valid PNG bytes (4.952834ms)
+  ✔ manifest.ts defines web app manifest with 192x192 and 512x512 PNG icons (0.173375ms)
+✔ Code-Generated 1200x630 PNG Open Graph Images & App Icons (273.177625ms)
+▶ robots.txt, sitemap.xml, and Fact-Only JSON-LD Structured Data
+  ✔ robots.ts allows crawling and points to sitemap.xml (0.174833ms)
+  ✔ sitemap.ts includes /en and /es with hreflang alternates (0.100541ms)
+  ✔ buildOrganizationJsonLd emits valid Schema.org Organization with only real site facts and zero invented fields (0.172ms)
+✔ robots.txt, sitemap.xml, and Fact-Only JSON-LD Structured Data (0.643916ms)
+ℹ tests 46
+ℹ suites 14
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503.642542
+
+--------------------------------------------------------------------------------
+3. Next.js Production Build: npm run build
+--------------------------------------------------------------------------------
+Command: npm run build
+Working Directory: .factory/worktrees/cesarchavezcal/pinata-website/workspace
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 58ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 882ms
+  Finished TypeScript in 1841ms    ✓ Finished TypeScript in 1841ms 
+  Collecting page data using 12 workers in 437ms    ✓ Collecting page data using 12 workers in 437ms 
+✓ Generating static pages using 12 workers (16/16) in 536ms
+  Finalizing page optimization in 11ms    ✓ Finalizing page optimization in 11ms 
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ◐ /[locale]
+│ ├ ○ /en
+│ └ ○ /es
+├   /[locale]/emoji-picker
+│ ├ ◐ /[locale]/emoji-picker
+│ ├ ○ /en/emoji-picker
+│ └ ○ /es/emoji-picker
+├   /[locale]/opengraph-image
+│ ├ ● /en/opengraph-image
+│ └ ● /es/opengraph-image
+├ ○ /apple-icon
+├ ○ /icon
+├ ○ /manifest.webmanifest
+├ ○ /robots.txt
+└ ○ /sitemap.xml
+
+ƒ Proxy (Middleware)
+○  (Static)             prerendered as static content
+●  (SSG)                prerendered as static HTML (uses generateStaticParams)
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+
+Exit Code: 0
+================================================================================
