@@ -1,6 +1,6 @@
 # Shared Rules & Core Factory Constraints
 
-This document centralizes common operational invariants, model resolution policies, merge rules, and verification standards for the **Subzero Agent Factory**. All runner skills (`$brief`, `$plan`, `$work`, `$review`, `$ship`) and sub-skills inherit these rules directly instead of duplicating invariant text.
+This document centralizes common operational invariants, model resolution policies, merge rules, and verification standards for the **Subzero Agent Factory**. All runner skills (`$brief`, `$planner`, `$work`, `$review`, `$ship`) and sub-skills inherit these rules directly instead of duplicating invariant text.
 
 ---
 
@@ -19,8 +19,8 @@ This document centralizes common operational invariants, model resolution polici
 - **Zero Model Names in Skill Files**: Runner files and agent prompts are strictly forbidden from hardcoding model strings (e.g. `gemini-...`, `claude-...`, `gpt-...`).
 - **Canonical Model Roles**:
   - **`briefer`**: Pre-prompt normalization and ambiguity resolution (`$brief`).
-  - **`planner`**: Single-ticket spec synthesis and architecture planning (`$plan`).
-  - **`epic_planner`**: Initiative and epic-level decomposition (`$plan`).
+  - **`planner`**: Single-ticket spec synthesis and architecture planning (`$planner`).
+  - **`epic_planner`**: Initiative and epic-level decomposition (`$planner`).
   - **`builder`**: Test-driven implementation and code construction (`$work`).
   - **`auditor`**: Independent review and adversarial interrogation (`$review`). Strictly requires `auditor != builder`.
   - **`scorer`**: Merge-risk calculation and scoring (`$ship`).

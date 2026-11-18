@@ -3,23 +3,25 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-class TestPlanRunner(unittest.TestCase):
+class TestPlannerRunner(unittest.TestCase):
     def setUp(self):
-        self.plan_skill_path = ROOT_DIR / ".agents" / "skills" / "plan" / "SKILL.md"
+        self.planner_skill_path = ROOT_DIR / ".agents" / "skills" / "planner" / "SKILL.md"
+        self.old_plan_skill_path = ROOT_DIR / ".agents" / "skills" / "plan" / "SKILL.md"
 
-    def test_plan_skill_exists(self):
-        self.assertTrue(self.plan_skill_path.is_file(), ".agents/skills/plan/SKILL.md must exist")
+    def test_planner_skill_exists_and_old_plan_removed(self):
+        self.assertTrue(self.planner_skill_path.is_file(), ".agents/skills/planner/SKILL.md must exist")
+        self.assertFalse(self.old_plan_skill_path.exists(), "Old .agents/skills/plan/ directory must be removed")
 
-    def test_plan_skill_size_under_5kb(self):
-        self.assertTrue(self.plan_skill_path.is_file())
-        size_bytes = self.plan_skill_path.stat().st_size
+    def test_planner_skill_size_under_5kb(self):
+        self.assertTrue(self.planner_skill_path.is_file())
+        size_bytes = self.planner_skill_path.stat().st_size
         self.assertLess(size_bytes, 5120, f"SKILL.md must be under 5 KB, current size: {size_bytes} bytes")
 
-    def test_plan_skill_content(self):
-        content = self.plan_skill_path.read_text(encoding="utf-8")
+    def test_planner_skill_content(self):
+        content = self.planner_skill_path.read_text(encoding="utf-8")
 
-        # Must declare name: plan
-        self.assertIn("name: plan", content)
+        # Must declare name: planner
+        self.assertIn("name: planner", content)
 
         # Must resolve roles from models.yml without hardcoded models
         self.assertIn("models.yml", content)
@@ -32,7 +34,7 @@ class TestPlanRunner(unittest.TestCase):
         # Must dynamically load sub-skills
         sub_skills = ["wayfinder", "to-spec", "to-tickets", "interface-engineering"]
         for sub in sub_skills:
-            self.assertIn(sub, content, f"Plan runner must reference sub-skill: '{sub}'")
+            self.assertIn(sub, content, f"Planner runner must reference sub-skill: '{sub}'")
 
         # Must mandate artifacts output
         self.assertIn("artifacts/", content)

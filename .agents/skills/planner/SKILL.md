@@ -1,9 +1,9 @@
 ---
-name: plan
-description: Second runner skill in the Subzero daily workflow ($plan <issue>). Reads .factory/briefs/<N>.md, scouts repository architecture with wayfinder, and synthesizes specifications (to-spec) and tickets (to-tickets). Automatically invokes interface-engineering for UI tickets. Strictly zero application code modifications.
+name: planner
+description: Second runner skill in the Subzero daily workflow ($planner <issue>). Reads .factory/briefs/<N>.md, scouts repository architecture with wayfinder, and synthesizes specifications (to-spec) and tickets (to-tickets). Automatically invokes interface-engineering for UI tickets. Strictly zero application code modifications.
 ---
 
-# Plan Runner (`plan`)
+# Planner Runner (`planner`)
 
 The planning and specification runner for the Subzero Agent Factory. It consumes the normalized brief produced by `$brief` and performs codebase reconnaissance, spec synthesis, and ticket decomposition with on-demand loading of planning sub-skills.
 
@@ -12,7 +12,7 @@ The planning and specification runner for the Subzero Agent Factory. It consumes
 ## 1. Invocation
 
 ```bash
-$plan <issue>
+$planner <issue>
 # Or as part of the pipeline:
 $orchestrate <issue>
 ```
@@ -28,7 +28,7 @@ $orchestrate <issue>
    - Model names are never hardcoded in this skill.
 2. **Input Handoff**:
    - Reads strictly from `.factory/briefs/<N>.md`.
-   - If the brief file is missing or has unanswered questions, `$plan` halts immediately and directs the workflow back to `$brief`.
+   - If the brief file is missing or has unanswered questions, `$planner` halts immediately and directs the workflow back to `$brief`.
 3. **Pure Planning Invariant**:
    - **Zero Application Code Edits**: Strictly forbidden from editing application source files, making git commits, or altering branches.
    - Outputs are strictly confined to planning documentation artifacts.
@@ -37,7 +37,7 @@ $orchestrate <issue>
 
 ## 3. Dynamic Sub-Skill Loading
 
-`$plan` loads auxiliary skills lazily, ensuring low initial context overhead:
+`$planner` loads auxiliary skills lazily, ensuring low initial context overhead:
 
 | Sub-Skill | Purpose | When Loaded |
 | :--- | :--- | :--- |
@@ -51,7 +51,7 @@ $orchestrate <issue>
 
 ## 4. Required Planning Artifacts
 
-Before concluding, `$plan` must persist two discrete artifacts into `<target_repo_root>/artifacts/<id>/`:
+Before concluding, `$planner` must persist two discrete artifacts into `<target_repo_root>/artifacts/<id>/`:
 1. **Context Scout Brief** (`artifacts/<id>/context.md`):
    - Concise summary (<2 KB) of targeted systems, boundaries, and seams.
 2. **Plan Specification** (`artifacts/<id>/plan.md`):

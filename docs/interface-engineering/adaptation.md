@@ -24,7 +24,7 @@ In environments where slash commands are **not available** (e.g., T3 Code CLI, h
 ### A. T3 Code / Antigravity Harness
 - **Location**: `.agents/skills/interface-*` loaded automatically via T3 Code skill discovery.
 - **Context Management**: Token-efficient dynamic loading. The top-level orchestrator (`interface-engineering`) preloads only the sub-skills needed for the specific prompt turn.
-- **Handoffs**: Follows the five-runner architecture (`$brief -> $plan -> $work -> $review -> $ship`), saving artifacts under `<target_repo>/artifacts/<id>/`.
+- **Handoffs**: Follows the five-runner architecture (`$brief -> $planner -> $work -> $review -> $ship`), saving artifacts under `<target_repo>/artifacts/<id>/`.
 
 ### B. Cursor
 - **Rule Placement**: Defined in `.cursor/rules/interface-engineering.mdc` (`alwaysApply: true` or scoped to frontend files).

@@ -12,7 +12,7 @@ Skills residing in the central factory hub that govern the engineering pipeline 
 | Skill Name | Role | Purpose | When to Load |
 | :--- | :--- | :--- | :--- |
 | **`brief`** | `briefer` | Pre-prompt normalization and clarifying inquiry | On every request to produce `.factory/briefs/<N>.md` |
-| **`plan`** | `planner` / `epic_planner` | Architecture reconnaissance, spec synthesis, and slicing | In planning phase to produce `plan.md` |
+| **`planner`** | `planner` / `epic_planner` | Architecture reconnaissance, spec synthesis, and slicing | In planning phase to produce `plan.md` |
 | **`work`** | `builder` | Test-driven code construction (Red-Green-Refactor) | In build phase after plan approval |
 | **`review`** | `auditor` | Independent verification, UI checks, and adversarial audit | In review phase after build completes |
 | **`ship`** | `scorer` | Merge-risk scoring and policy-compliant merge execution | In final stage to evaluate risk and merge |
