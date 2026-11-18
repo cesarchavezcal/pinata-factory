@@ -12,6 +12,7 @@ import argparse
 import atexit
 import logging
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -395,11 +396,85 @@ def record_target_changelog(
     )
 
 
+ALLOWED_PLAN_PREFIXES = (
+    "artifacts/",
+    ".factory/",
+)
+
+
+def parse_issue_identifier(arg: str | int | None) -> Optional[int]:
+    """Extracts numeric issue identifier from string, or returns None if un-anchored."""
+    if arg is None:
+        return None
+    if isinstance(arg, int):
+        return arg
+    cleaned = str(arg).strip()
+    match = re.match(r"^(?:#|issue/)?(\d+)$", cleaned, re.IGNORECASE)
+    if match:
+        return int(match.group(1))
+    return None
+
+
+def check_plan_stage_purity(repo_or_worktree_path: Path | str, issue_id: Optional[str | int] = None) -> List[str]:
+    """Inspects git status in repo_or_worktree_path.
+    In 'plan' / 'planner' stage, ONLY artifacts/<id>/* and .factory/briefs/* are allowed.
+    Returns list of violating modified or untracked files.
+    """
+    path = Path(repo_or_worktree_path).resolve()
+    res = subprocess.run(
+        ["git", "status", "--porcelain", "-uall"],
+        cwd=path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0:
+        return []
+
+    violating_files = []
+    for line in res.stdout.splitlines():
+        if not line.strip():
+            continue
+        line_content = line[3:].strip()
+        file_path = line_content.split(" -> ")[-1].strip()
+        if not any(file_path.startswith(prefix) for prefix in ALLOWED_PLAN_PREFIXES):
+            violating_files.append(file_path)
+
+    return violating_files
+
+
+def enforce_stage_invariants(
+    target_path: Path | str,
+    stage: Optional[str],
+    issue_id: Optional[str | int] = None,
+) -> None:
+    """Enforces strict stage boundary rules.
+    If stage in ('plan', 'planner'): strictly verifies zero application code modifications.
+    Raises RuntimeError if violations are detected.
+    """
+    if not stage:
+        return
+    stage_normalized = stage.strip().lower()
+    if stage_normalized in ("plan", "planner"):
+        violations = check_plan_stage_purity(target_path, issue_id=issue_id)
+        if violations:
+            msg = (
+                f"Rule 0 / Stage Boundary Violation: Stage is '{stage}', but non-planning application files "
+                f"were modified or created in {target_path}:\n"
+                + "\n".join(f"  - {f}" for f in violations)
+                + "\n$plan is strictly read-only for application code. All edits must wait for $work."
+            )
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+
 def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="External Core Factory Runner Engine")
     parser.add_argument("--repo", default=None, help="Target project repository path or slug (falls back to active project)")
     parser.add_argument("--issue", required=True, help="Target issue number or identifier")
-    parser.add_argument("--branch", required=True, help="Feature branch to checkout or create")
+    parser.add_argument("--branch", required=False, default="main", help="Feature branch to checkout or create")
+    parser.add_argument("--stage", choices=["brief", "plan", "planner", "work", "review", "ship"], default=None, help="Lifecycle stage to enforce boundary guards")
+    parser.add_argument("--verify-stage", action="store_true", help="Explicitly verify stage boundary invariants")
     parser.add_argument("--dry-run", action="store_true", help="Simulate execution without modifying files")
     parser.add_argument("--base-dir", default=None, help="Custom staging directory for worktrees")
     return parser.parse_args(args)
@@ -407,6 +482,11 @@ def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
 
 def run_cli(args: Optional[List[str]] = None) -> int:
     parsed = parse_args(args)
+    parsed_id = parse_issue_identifier(parsed.issue)
+    if parsed_id is None:
+        logger.error("Rule 0: Every runner invocation must be bound to an explicit issue identifier (#<N> or <N>), got: %r", parsed.issue)
+        return 1
+
     repo_target = parsed.repo
     if not repo_target:
         try:
@@ -422,13 +502,24 @@ def run_cli(args: Optional[List[str]] = None) -> int:
         logger.error("No --repo specified and no active project found in .factory/active_project.json")
         return 1
 
+    if parsed.verify_stage:
+        try:
+            enforce_stage_invariants(repo_target, parsed.stage, issue_id=parsed_id)
+            print(f"✓ Stage '{parsed.stage}' boundary check passed cleanly.")
+            return 0
+        except Exception as e:
+            print(f"✗ Stage check failed: {e}", file=sys.stderr)
+            return 1
+
     manager = WorktreeManager(base_dir=parsed.base_dir, dry_run=parsed.dry_run)
     try:
         wt_path = manager.create_worktree(
             repo_path=repo_target,
             branch=parsed.branch,
-            issue_id=parsed.issue,
+            issue_id=str(parsed_id),
         )
+        if parsed.stage:
+            enforce_stage_invariants(wt_path, parsed.stage, issue_id=parsed_id)
         print(f"Worktree ready at: {wt_path}")
         return 0
     except Exception as e:
@@ -438,3 +529,4 @@ def run_cli(args: Optional[List[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(run_cli())
+

@@ -222,7 +222,7 @@ TEMPLATE_DIR="$TMP_DIR/template"
 if [ -n "$SOURCE_DIR" ]; then
   echo "📂 Using local template source: $SOURCE_DIR"
   mkdir -p "$TEMPLATE_DIR"
-  tar -C "$SOURCE_DIR" --exclude='.worktrees' --exclude='.factory/worktrees' -cf - . | tar -C "$TEMPLATE_DIR" -xf -
+  tar -C "$SOURCE_DIR" --exclude='.worktrees' --exclude='.factory/worktrees' --exclude='__pycache__' --exclude='*.pyc' -cf - . | tar -C "$TEMPLATE_DIR" -xf -
   if [ -d "$TEMPLATE_DIR/.git" ] && [ -n "$TARGET_REF" ]; then
     git -C "$TEMPLATE_DIR" checkout --quiet "$TARGET_REF" 2>/dev/null || true
   fi
@@ -293,7 +293,7 @@ TEMPLATE_DIR="$TEMPLATE_DIR" WORK_DIR="$ROOT_DIR" ACTIVE_MANIFEST="$ACTIVE_MANIF
     if (stat.isDirectory()) {
       fs.mkdirSync(dest, { recursive: true });
       for (const entry of fs.readdirSync(src)) {
-        if (entry === ".git") continue;
+        if (entry === ".git" || entry === "__pycache__" || entry.endsWith(".pyc")) continue;
         const childRel = relFromRoot ? path.posix.join(relFromRoot, entry) : entry;
         copyRecursive(path.join(src, entry), path.join(dest, entry), childRel);
       }
@@ -316,7 +316,7 @@ TEMPLATE_DIR="$TEMPLATE_DIR" WORK_DIR="$ROOT_DIR" ACTIVE_MANIFEST="$ACTIVE_MANIF
       const srcParent = path.join(templateDir, parentRel);
       if (!fs.existsSync(srcParent)) continue;
       for (const entry of fs.readdirSync(srcParent)) {
-        if (entry === ".git") continue;
+        if (entry === ".git" || entry === "__pycache__" || entry.endsWith(".pyc")) continue;
         const childRel = path.posix.join(parentRel, entry);
         copyRecursive(
           path.join(srcParent, entry),

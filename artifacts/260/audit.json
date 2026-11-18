@@ -1,0 +1,33 @@
+{
+  "issue_id": 260,
+  "timestamp": "2026-11-18T20:14:30Z",
+  "status": "PASS",
+  "verdict": "PASS",
+  "model": "gemini-3.8-flash-high",
+  "auditor_model": "gemini-3.8-flash-high",
+  "builder_model": "gemini-4-hydrogen-high",
+  "auditor_builder_independent": true,
+  "risk_tier": "high",
+  "findings": [],
+  "reviewers": [
+    {
+      "model": "gemini-3.8-flash-high",
+      "thread_id": "t3-audit-260",
+      "findings": [],
+      "commands": [
+        {
+          "command": "python3 -m unittest tests/test_create_issue.py tests/test_orchestrate_gate.py tests/test_brief_phase.py tests/test_factory_runner.py",
+          "output": "Ran 44 tests in 1.702s\n\nOK"
+        },
+        {
+          "command": "python3 -m unittest discover tests",
+          "output": "Ran 451 tests in 29.745s\n\nOK"
+        },
+        {
+          "command": "python3 scripts/create_issue.py --title 'test' --dry-run",
+          "output": "Error: Missing required canonical issue sections: --why, --plan, --done-when, --dont-touch\nExit code: 1"
+        }
+      ]
+    }
+  ]
+}
