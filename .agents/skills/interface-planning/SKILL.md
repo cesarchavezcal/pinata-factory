@@ -19,6 +19,10 @@ Follows the contracts in [`docs/interface-engineering/methodology.md`](../../../
 2. **Actionable Interface Plan Formulation**:
    - Define concrete layout containers, surface hierarchy, and responsive layout behavior.
    - Identify required components and map them against **Reuse → Compose → Extend → Create**.
+   - **Interactive Component Planning (`ui-sdk` Part Schema)**:
+     - Apply the **Framework Adapter Gate** (check `package.json` for React/Next.js -> `@ui-sdk/react`, Vue -> `@ui-sdk/vue`, Svelte -> `@ui-sdk/svelte`, or native ARIA/semantic HTML).
+     - Decompose interactive widgets (menus, dialogs, selects, command palettes) into canonical **`ui-sdk` Part Schemas**: `Root`, `Trigger`, `Content`, `Item`, `Search`, `Indicator`, `Announcer`.
+     - Follow the **Progressive Migration Protocol**: preserve existing `@base-ui` or `@radix-ui` primitives; plan migration to `ui-sdk` only when actively touching component behavior.
 3. **Flexible Composition Modeling**:
    - Choose appropriate composition levels without forcing rigid Atomic Design categories.
    - Treat Atomic Design as a flexible reference only, not a mandatory taxonomy or folder structure.
@@ -33,5 +37,7 @@ Follows the contracts in [`docs/interface-engineering/methodology.md`](../../../
 An actionable interface plan produced by this skill includes:
 - **Surface & Layout Hierarchy**: Structural sections and responsive adaptations.
 - **State Handling Matrix**: Initial, loading, empty, success, and error UI presentations.
+- **Interactive Component Anatomy**: Breakdown of interactive widgets into `ui-sdk` Part Schemas and framework adapter targets.
 - **Component Requirements**: Candidate components to discover in registry or codebase via `component-discovery`.
 - **Open Boundaries**: Explicit edge cases requiring user confirmation.
+
