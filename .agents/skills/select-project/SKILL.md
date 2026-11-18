@@ -48,11 +48,18 @@ If running in an interactive T3 Code thread, prompt the user using `ask_question
 }
 ```
 
-### 3. Persist Active Selection
+### 3. Persist Active Selection & Sync Remote Default Branch
 Save the selected project to session state:
 ```bash
 python3 scripts/select_project.py --select "<USER_SELECTED_OPTION>"
 ```
+By default, this command automatically synchronizes the target repository with its remote default branch (`origin/main` or `origin/master`):
+- Runs `git fetch origin <default-branch>` and `git pull --ff-only origin <default-branch>` on clean working trees.
+- If the working tree has uncommitted edits or is on a feature branch, it warns and skips fast-forwarding to avoid collisions.
+- Use `--no-pull` if you explicitly want to skip remote synchronization:
+  ```bash
+  python3 scripts/select_project.py --select "<USER_SELECTED_OPTION>" --no-pull
+  ```
 This updates `.factory/active_project.json`.
 
 ---

@@ -191,6 +191,8 @@ def resolve_or_create_staging_worktree(
         repo_slug=slug,
         expected_repo_url=project.get("repo_url"),
     )
+    # Staging worktree is intended to persist for interactive session use
+    mgr.unregister_active_worktree(wt_path)
     return wt_path
 
 
@@ -206,6 +208,138 @@ def generate_thread_launch_payload(
     }
 
 
+def sync_remote_default_branch(
+    project: Dict[str, Any],
+    force: bool = False,
+) -> bool:
+    """Synchronizes target project repository with latest remote default branch (main/master).
+
+    Prevents stale local clones from breaking design foundations or causing code drift.
+    """
+    repo_path_str = project.get("path")
+    if not repo_path_str:
+        return False
+
+    repo_p = Path(repo_path_str).resolve()
+    if not (repo_p / ".git").exists():
+        logger.debug("Project path %s is not a git repository; skipping remote sync.", repo_p)
+        return False
+
+    import shutil
+    import subprocess
+
+    # Ensure gh auth credential helper is wired if gh is available
+    if shutil.which("gh"):
+        subprocess.run(
+            ["git", "config", "credential.helper", "!gh auth git-credential"],
+            cwd=repo_p,
+            capture_output=True,
+        )
+
+    # Check for git remotes
+    remotes_res = subprocess.run(["git", "remote"], cwd=repo_p, capture_output=True, text=True)
+    if remotes_res.returncode != 0 or not remotes_res.stdout.strip():
+        logger.debug("No git remotes configured for %s; skipping remote sync.", repo_p)
+        return False
+
+    remote = "origin" if "origin" in remotes_res.stdout.split() else remotes_res.stdout.split()[0]
+
+    # Resolve default branch: inspect origin/HEAD, or fallback to main, then master
+    default_branch = "main"
+    head_res = subprocess.run(
+        ["git", "symbolic-ref", f"refs/remotes/{remote}/HEAD"],
+        cwd=repo_p,
+        capture_output=True,
+        text=True,
+    )
+    if head_res.returncode == 0 and head_res.stdout.strip():
+        default_branch = head_res.stdout.strip().split("/")[-1]
+    else:
+        branch_check = subprocess.run(
+            ["git", "rev-parse", "--verify", "main"],
+            cwd=repo_p,
+            capture_output=True,
+            text=True,
+        )
+        if branch_check.returncode != 0:
+            default_branch = "master"
+
+    # Fetch latest remote commits for default branch
+    logger.info("Fetching latest %s/%s for %s...", remote, default_branch, project.get("name"))
+    fetch_res = subprocess.run(
+        ["git", "fetch", remote, default_branch],
+        cwd=repo_p,
+        capture_output=True,
+        text=True,
+    )
+    if fetch_res.returncode != 0:
+        logger.warning(
+            "Could not fetch %s/%s for %s: %s",
+            remote,
+            default_branch,
+            project.get("name"),
+            fetch_res.stderr.strip(),
+        )
+        return False
+
+    # Check working tree cleanliness
+    status_res = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=repo_p,
+        capture_output=True,
+        text=True,
+    )
+    if status_res.stdout.strip():
+        logger.warning(
+            "Target repository %s has uncommitted working tree changes. Skipping automatic fast-forward to prevent conflicts.",
+            repo_p,
+        )
+        return False
+
+    # Check current branch
+    cur_branch_res = subprocess.run(
+        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+        cwd=repo_p,
+        capture_output=True,
+        text=True,
+    )
+    cur_branch = cur_branch_res.stdout.strip()
+    if cur_branch != default_branch:
+        logger.info(
+            "Current branch is '%s' (not default '%s'). Skipping fast-forward pull.",
+            cur_branch,
+            default_branch,
+        )
+        return False
+
+    # Fast-forward pull
+    pull_res = subprocess.run(
+        ["git", "pull", "--ff-only", remote, default_branch],
+        cwd=repo_p,
+        capture_output=True,
+        text=True,
+    )
+    if pull_res.returncode == 0:
+        rev_res = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo_p, capture_output=True, text=True)
+        head_sha = rev_res.stdout.strip()
+        logger.info(
+            "Successfully synchronized %s with %s/%s (HEAD at %s).",
+            project.get("name"),
+            remote,
+            default_branch,
+            head_sha,
+        )
+        return True
+    else:
+        logger.warning(
+            "Fast-forward merge of %s/%s failed: %s",
+            remote,
+            default_branch,
+            pull_res.stderr.strip(),
+        )
+        return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Interactive Project Selector")
     parser.add_argument("--list", action="store_true", help="Print formatted project choices")
@@ -213,6 +347,8 @@ def main() -> int:
     parser.add_argument("--select", help="Project identifier to set as active session project")
     parser.add_argument("--staging", action="store_true", help="Create in-workspace staging worktree for selected project")
     parser.add_argument("--branch", default="staging/workspace", help="Branch for in-workspace staging worktree")
+    parser.add_argument("--pull", action="store_true", default=True, help="Synchronize project with latest remote default branch upon selection (default: True)")
+    parser.add_argument("--no-pull", dest="pull", action="store_false", help="Skip remote synchronization")
     parser.add_argument("--show", action="store_true", help="Show currently active session project")
     parser.add_argument("--check-boundary", help="Check if project path violates current workspace")
 
@@ -250,6 +386,8 @@ def main() -> int:
                     break
 
         if matched:
+            if args.pull:
+                sync_remote_default_branch(matched)
             if args.staging:
                 wt_path = resolve_or_create_staging_worktree(matched, branch=args.branch)
                 matched["staging_path"] = str(wt_path)
