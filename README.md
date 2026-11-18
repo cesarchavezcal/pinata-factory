@@ -114,6 +114,9 @@ $brief ──▶ $planner ──▶ $work ──▶ $review ──▶ $ship
 
 1. **Intake & Dispatch Routing (`agent`, `bug`, `epic` labels)**:
    - **Local / Manual Execution**: You can run any issue or initiative directly inside T3 Code / Cursor via **`$orchestrate <#N>`** (full pipeline) or run any runner standalone (`$brief`, `$planner`, `$work`, `$review`, `$ship`) without needing external webhooks or bots.
+   - **Rule 0 (Issue-Anchor Hard Gate)**: Every `$orchestrate` and `$brief` invocation **must be bound to an explicit GitHub issue identifier** (`#<N>` or `<N>`). Invoking with freeform text or an unanchored idea halts immediately. Run `python3 scripts/create_issue.py` (which enforces 100% #219 canonical Task Card structure) to provision the issue on GitHub before running runners.
+   - **Target Remote Synchronization**: On project intake (`$orchestrate select <project>` or `python3 scripts/select_project.py --select <project>`), the factory automatically fetches and fast-forwards the target repository's default branch (`--pull`, default: `true`; opt-out via `--no-pull`), preventing branch drift.
+   - **Interface Engineering with UI-SDK**: The `interface-engineering` suite integrates `@ui-sdk/react` primitives and the `ui-sdk` skill for accessible, headless component composition.
    - **Optional Grok Bot Dispatch**: When using an external Grok Bot queue listener, label an issue with **`agent`**. [`.github/workflows/notify-grok.yml`](.github/workflows/notify-grok.yml) triggers on `issues` (`types: [labeled]`) when `github.event.label.name == 'agent'` and passes the full event payload to `GROK_WEBHOOK_URL`. If secrets are absent or the webhook returns a 4xx/5xx error, it emits a non-fatal warning so CI remains green.
    - **Double-Fire Prevention**: Triggering strictly on `labeled` for `agent` eliminates duplicate webhook runs when issues are created with initial template labels. Concurrency per issue (`cancel-in-progress: false`) ensures reliable sequential delivery.
    - **Unified Manual Entry Point (`$orchestrate`)**: Manual runs in T3 Code use **[`$orchestrate`](.agents/skills/orchestrate/SKILL.md)**:
@@ -183,12 +186,18 @@ Committed defaults in [`models.yml`](models.yml): `builder: gemini-4-hydrogen-hi
 ├── models.allowed.yml                           # Allowed model list for the template
 ├── models.yml                                   # Configured roles to model mappings
 ├── skills-lock.json                             # Locked official skills (mattpocock/skills + pstack)
-├── .agents/skills/                              # Official skills + orchestrators + verify-app template
+├── .agents/skills/                              # Official skills + five runners + interface engineering
 │   ├── orchestrate/                             # Unified top-level orchestrator interface
-│   ├── run-epic/                                # Autonomous epic initiative runner skill
-│   ├── implement-ticket/                        # High-level feature orchestrator skill
-│   ├── fix-bug/                                 # High-level bug fixing orchestrator skill
-│   ├── plan-epic/                               # High-level epic planning orchestrator skill
+│   ├── brief/                                   # Stage 1: Pre-prompt task card normalization
+│   ├── planner/                                 # Stage 2: Spec synthesis & codebase scout
+│   ├── work/                                    # Stage 3: Test-driven implementation (tdd)
+│   ├── review/                                  # Stage 4: Independent verification & audit
+│   ├── ship/                                    # Stage 5: Merge-risk scoring & release gate
+│   ├── interface-engineering/                   # Frontend architecture & component evolution
+│   ├── ui-sdk/                                  # Accessible component composition with ui-sdk
+│   ├── select-project/                          # Interactive project intake & remote sync
+│   ├── scaffold-project/                        # Greenfield project scaffolding wizard
+│   ├── factory-doctor/                          # Factory health audit & transcript retros
 │   ├── wayfinder/
 │   ├── grill-with-docs/
 │   ├── grilling/
@@ -225,15 +234,23 @@ Committed defaults in [`models.yml`](models.yml): `builder: gemini-4-hydrogen-hi
 │   ├── metrics.js                               # Run log parser and metric calculation engine
 │   └── setup.md                                 # Setup, models, branch protection, Pages & sync guide
 ├── scripts/
+│   ├── brief.py                                 # $brief CLI runner with task-card normalization
 │   ├── classify_pr_risk.py                      # Three-tier PR diff risk classifier
+│   ├── create_issue.py                          # Programmatic issue generator (Rule 0 / #219)
 │   ├── evaluate_run.py                          # Post-merge evaluation runner
 │   ├── evaluator.py                             # Lesson extraction against quality rubrics
-│   ├── find_or_create_issue.py                  # Issue search and task-card creator for $orchestrate
+│   ├── factory_daemon.py                        # Autonomous daemon listener for agent issues
+│   ├── factory_doctor.py                        # Factory diagnostic & retro recorder
+│   ├── factory_runner.py                        # External core worktree runner & stage guards
+│   ├── find_or_create_issue.py                  # Issue search and fallback creator
 │   ├── init.sh                                  # Idempotent `template init` bootstrap script
 │   ├── memory_store.py                          # Process-safe memory store client with flock
+│   ├── merge_risk.py                            # 5-dimension merge risk scorer
+│   ├── projects_registry.py                     # Target projects discovery & registry engine
 │   ├── routine_maker.py                         # Synthesizes patterns into skill PRs
 │   ├── scaffold_project.py                      # Scaffolds projects, installs skills, provisions .github
 │   ├── score_pr.py                              # Zero-paid-API PR diff scorer (1-10)
+│   ├── select_project.py                        # Project switcher with remote default branch sync
 │   ├── setup-labels.sh                          # Idempotent GitHub labels script (+ Linear note)
 │   ├── setup-models.sh                          # Model setup script (writes models.yml)
 │   ├── setup-models                             # Executable symlink to setup-models.sh

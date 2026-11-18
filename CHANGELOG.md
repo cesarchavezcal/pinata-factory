@@ -17,12 +17,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Changed
+- Rename $plan runner skill to $planner to eliminate verb collisions with plan mode ([#255](https://github.com/cesarchavezcal/subzero-agent-factory/issues/255)).
 - Repoint $plan, $work, $orchestrate, $select-project, SKILL-INDEX.md, and documentation to interface-engineering ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Removed
 - Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Added
+- Enforce Rule 0 Issue-Anchor hard gate on $orchestrate and $brief intake to prevent unanchored prompt drift ([#259](https://github.com/cesarchavezcal/subzero-agent-factory/issues/259)).
+- Integrate ui-sdk skill into interface-engineering and component evolution pipeline ([#258](https://github.com/cesarchavezcal/subzero-agent-factory/issues/258)).
+- Synchronize remote default branch on project selection intake in `scripts/select_project.py` with `--pull`/`--no-pull` flags ([#254](https://github.com/cesarchavezcal/subzero-agent-factory/issues/254)).
 - Programmatic issue generation and runner stage guards for Gemini models ([#260](https://github.com/cesarchavezcal/subzero-agent-factory/issues/260)).
 - Author interface-engineering end-to-end examples, multi-stack adaptation guide, and entry points with project test coverage ([#242](https://github.com/cesarchavezcal/subzero-agent-factory/issues/242)).
 - Author interface-audit skill for multidimensional interface audits with strict discovery-first separation ([#241](https://github.com/cesarchavezcal/subzero-agent-factory/issues/241)).
