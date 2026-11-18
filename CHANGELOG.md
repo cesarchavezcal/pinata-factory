@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Added
+- Programmatic issue generation and runner stage guards for Gemini models ([#260](https://github.com/cesarchavezcal/subzero-agent-factory/issues/260)).
 - Author interface-engineering end-to-end examples, multi-stack adaptation guide, and entry points with project test coverage ([#242](https://github.com/cesarchavezcal/subzero-agent-factory/issues/242)).
 - Author interface-audit skill for multidimensional interface audits with strict discovery-first separation ([#241](https://github.com/cesarchavezcal/subzero-agent-factory/issues/241)).
 - Update Quick Start to Hub-and-Spoke architecture, document project scaffolding and selection, and fix init.sh step indexing ([#244](https://github.com/cesarchavezcal/subzero-agent-factory/issues/244)).

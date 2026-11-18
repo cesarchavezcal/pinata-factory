@@ -96,6 +96,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
 
 class FactoryDaemonServer(HTTPServer):
     """HTTP Server listening for GitHub issue webhooks with thread pool dispatch."""
+    allow_reuse_address = True
 
     def __init__(self, host: str = "127.0.0.1", port: int = 8088, max_workers: int = 2, dry_run: bool = True):
         super().__init__((host, port), WebhookHandler)

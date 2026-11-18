@@ -4,6 +4,18 @@ This document centralizes common operational invariants, model resolution polici
 
 ---
 
+## 0. CRITICAL INVARIANTS (Mechanical Stage & Negative Constraint Guards)
+
+Under high context windows, agents (specifically Gemini models) must strictly respect these negative constraints and stage invariants:
+1. **Rule 0 (Issue-Anchor Hard Gate)**: Every `$orchestrate` or `$brief` invocation MUST be bound to an explicit issue identifier (`#<N>` or `<N>`). Never proceed on freeform prompts without provisioning an issue via `scripts/create_issue.py` first.
+2. **Pure Planning Invariant (`$plan` / `$planner`)**: Strictly zero application code modifications or git commits during planning. Only documentation artifacts under `<target_repo_root>/artifacts/<id>/` and `.factory/briefs/` may be created. Any application code edits during `$plan` constitute an immediate rule violation. All implementation edits must wait for `$work`.
+3. **Canonical Issue Format Compliance**: Issues created must programmatically follow the canonical #219 structure via `scripts/create_issue.py` (Summary, Why, Plan, Done when, Don't touch, Open question, and Mexico City signature). Improvised formats are prohibited.
+4. **Auditor != Builder Constraint**: The builder role may never audit or approve its own PR (`auditor != builder`).
+5. **Zero Branch Deletion**: Never delete branches on merge (no `--delete-branch`).
+6. **Zero Issue/PR Comments**: Never post comments on issues or PRs. Output questions exclusively in thread final messages.
+
+---
+
 ## 1. Single-Thread Discipline
 
 - **One Thread at a Time**: Factory operations proceed through a single active execution thread per task/issue.

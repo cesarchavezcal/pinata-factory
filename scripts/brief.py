@@ -379,6 +379,19 @@ def fetch_issue_from_gh(issue_id: str | int) -> Dict[str, Any]:
         return json.loads(res.stdout)
 
 
+def parse_issue_identifier(arg: str | int | None) -> Optional[int]:
+    """Extracts numeric issue identifier from string, or returns None if un-anchored."""
+    if arg is None:
+        return None
+    if isinstance(arg, int):
+        return arg
+    cleaned = str(arg).strip()
+    match = re.match(r"^(?:#|issue/)?(\d+)$", cleaned, re.IGNORECASE)
+    if match:
+        return int(match.group(1))
+    return None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="$brief pre-prompt phase")
     parser.add_argument("--issue", required=True, help="Issue number or identifier")
@@ -390,9 +403,22 @@ def main() -> None:
     args = parser.parse_args()
 
     repo_root = resolve_repo_root(args.repo_root)
-    issue_id = args.issue
+    raw_issue = args.issue
+    parsed_id = parse_issue_identifier(raw_issue)
+    if parsed_id is None:
+        err_msg = (
+            f"Rule 0 Violation: '$brief' requires an explicit anchored issue identifier (#<N> or <N>), "
+            f"got: {raw_issue!r}. Run scripts/create_issue.py to provision an issue first."
+        )
+        if args.json:
+            print(json.dumps({"status": "unanchored", "error": err_msg, "action": "create_issue"}))
+        else:
+            print(f"✗ {err_msg}", file=sys.stderr)
+        sys.exit(1)
 
+    issue_id = str(parsed_id)
     start_time = time.monotonic()
+
 
     if args.check:
         try:

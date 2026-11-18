@@ -25,10 +25,18 @@ $brief ──▶ $planner ──▶ $work ──▶ $review ──▶ $ship
 
 ---
 
-## 2. STEP 0: Verification & Placement Gates
+## 2. STEP 0: Verification, Issue-Anchor & Placement Gates
 
-1. **STEP 0 Check**: Verify `poteto-mode` is present. Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree. If missing, mark `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy) and stop and ask César to configure `verify-<app>` in the target repository.
-2. **Skill Placement Rule**: Before adding any skill, ask César: *"Is this skill generic or project-specific?"*. Generic skills live in the hub, project-specific skills in the target repo.
+1. **Rule 0 (Issue-Anchor Hard Gate)**: Every `$orchestrate` invocation **must be bound to an explicit issue identifier** (`#<N>` or `<N>`).
+   - If `$orchestrate` is invoked with freeform prompt text or an idea instead of an issue number:
+     - **HALT immediately**. Do not run `$planner` and do not modify application code.
+     - Draft the issue sections (Summary, Why, Plan, Done when, Don't touch).
+     - Run `python3 scripts/create_issue.py` (enforcing 100% #219 canonical format) to provision the issue on GitHub.
+     - Capture the newly created issue number `#<N>` and emit it in the thread.
+     - Only then proceed to `$brief <N>` ➔ `$planner <N>` ➔ `$work <N>`.
+   - Never proceed with synthetic, un-anchored, or floating execution IDs.
+2. **STEP 0 Verification Check**: Verify `poteto-mode` is present. Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree. If missing, mark `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy) and stop and ask César to configure `verify-<app>` in the target repository.
+3. **Skill Placement Rule**: Before adding any skill, ask César: *"Is this skill generic or project-specific?"*. Generic skills live in the hub, project-specific skills in the target repo.
 
 ---
 

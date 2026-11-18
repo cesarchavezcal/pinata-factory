@@ -19,14 +19,16 @@ class TestFactoryDaemonE2E(unittest.TestCase):
         self.root = Path(self.temp_dir.name)
 
         # Start a local daemon on an ephemeral port
-        self.port = 18088
-        self.daemon = FactoryDaemonServer(host="127.0.0.1", port=self.port, max_workers=2)
+        self.daemon = FactoryDaemonServer(host="127.0.0.1", port=0, max_workers=2)
+        self.port = self.daemon.server_address[1]
         self.server_thread = threading.Thread(target=self.daemon.serve_forever, daemon=True)
         self.server_thread.start()
         time.sleep(0.1)
 
     def tearDown(self):
         self.daemon.shutdown()
+        self.daemon.server_close()
+        self.server_thread.join(timeout=1.0)
         self.temp_dir.cleanup()
 
     def test_health_check_endpoint(self):

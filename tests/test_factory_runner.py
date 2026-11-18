@@ -178,5 +178,63 @@ class TestWorktreeManager(unittest.TestCase):
         self.manager.cleanup_worktree(wt_path, repo_path=self.repo_dir)
 
 
+class TestStageGuards(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.repo_dir = Path(self.temp_dir.name) / "mock_repo"
+        self.repo_dir.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "init", "-b", "main"], cwd=self.repo_dir, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "Test User"], cwd=self.repo_dir, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=self.repo_dir, check=True)
+        (self.repo_dir / "README.md").write_text("# Test\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.md"], cwd=self.repo_dir, check=True)
+        subprocess.run(["git", "commit", "-m", "Initial commit"], cwd=self.repo_dir, check=True, capture_output=True)
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_check_plan_stage_purity_with_only_artifacts(self):
+        from scripts.factory_runner import check_plan_stage_purity
+        # Create allowed planning files
+        artifacts_dir = self.repo_dir / "artifacts" / "260"
+        artifacts_dir.mkdir(parents=True, exist_ok=True)
+        (artifacts_dir / "plan.md").write_text("# Plan\n", encoding="utf-8")
+        (artifacts_dir / "context.md").write_text("# Context\n", encoding="utf-8")
+        brief_dir = self.repo_dir / ".factory" / "briefs"
+        brief_dir.mkdir(parents=True, exist_ok=True)
+        (brief_dir / "260.md").write_text("# Brief\n", encoding="utf-8")
+
+        violations = check_plan_stage_purity(self.repo_dir, issue_id=260)
+        self.assertEqual(violations, [])
+
+    def test_check_plan_stage_purity_detects_application_edits(self):
+        from scripts.factory_runner import check_plan_stage_purity
+        # Modify application file
+        (self.repo_dir / "app.py").write_text("print('hello')\n", encoding="utf-8")
+        violations = check_plan_stage_purity(self.repo_dir, issue_id=260)
+        self.assertIn("app.py", violations)
+
+    def test_enforce_stage_invariants_raises_on_plan_violations(self):
+        from scripts.factory_runner import enforce_stage_invariants
+        (self.repo_dir / "src").mkdir()
+        (self.repo_dir / "src" / "index.js").write_text("console.log(1);", encoding="utf-8")
+
+        with self.assertRaises(RuntimeError) as ctx:
+            enforce_stage_invariants(self.repo_dir, stage="plan", issue_id=260)
+        self.assertIn("Rule 0 / Stage Boundary Violation", str(ctx.exception))
+        self.assertIn("src/index.js", str(ctx.exception))
+
+    def test_enforce_stage_invariants_allows_work_stage(self):
+        from scripts.factory_runner import enforce_stage_invariants
+        (self.repo_dir / "app.py").write_text("code", encoding="utf-8")
+        # In work stage, edits are permitted
+        enforce_stage_invariants(self.repo_dir, stage="work", issue_id=260)
+
+    def test_run_cli_rejects_unanchored_issue(self):
+        res = run_cli(["--issue", "unanchored-text", "--branch", "main", "--repo", str(self.repo_dir)])
+        self.assertEqual(res, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
+

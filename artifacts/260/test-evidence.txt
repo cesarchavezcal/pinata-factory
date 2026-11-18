@@ -1,0 +1,78 @@
+================================================================================
+TEST EVIDENCE: Issue #260 (Programmatic Issue Generation & Runner Stage Guards)
+================================================================================
+Timestamp: 2026-11-18T20:13:30Z
+Executor: Subzero Agent Factory Builder (gemini-4-hydrogen-high)
+
+--------------------------------------------------------------------------------
+1. Targeted Issue #260 Test Suite:
+--------------------------------------------------------------------------------
+Command: python3 -m unittest tests/test_create_issue.py tests/test_orchestrate_gate.py tests/test_brief_phase.py tests/test_factory_runner.py
+
+Ran 44 tests in 1.702s
+OK
+
+Verified test suites:
+- tests/test_create_issue.py:
+  • test_format_checkbox_list (PASSED)
+  • test_format_bullet_list (PASSED)
+  • test_format_numbered_list (PASSED)
+  • test_build_issue_body_sections_and_signature (PASSED)
+  • test_validate_required_inputs_missing (PASSED)
+  • test_create_github_issue_success (PASSED)
+  • test_cli_missing_required_sections_exits_code_1 (PASSED)
+  • test_cli_dry_run_success (PASSED)
+
+- tests/test_orchestrate_gate.py:
+  • test_numeric_issue_passes (PASSED)
+  • test_hash_prefix_issue_passes (PASSED)
+  • test_issue_slash_prefix_passes (PASSED)
+  • test_freeform_prompt_triggers_halt_and_issue_creation (PASSED)
+  • test_empty_prompt_triggers_halt (PASSED)
+  • test_descriptive_idea_triggers_halt (PASSED)
+
+- tests/test_brief_phase.py:
+  • test_briefer_role_required_in_models_yml (PASSED)
+  • test_models_yml_has_briefer_role (PASSED)
+  • test_validation_rejects_missing_briefer_role (PASSED)
+  • test_complete_issue_normalizes_without_questions (PASSED)
+  • test_incomplete_issue_asks_questions_and_stops (PASSED)
+  • test_incorporate_answers_resolves_incomplete_brief (PASSED)
+  • test_orchestrate_reads_existing_complete_brief (PASSED)
+  • test_orchestrate_fails_clearly_if_brief_has_unanswered_questions (PASSED)
+  • test_orchestrate_fails_clearly_if_brief_missing_and_no_issue_data (PASSED)
+  • test_brief_logs_tokens_and_duration (PASSED)
+  • test_brief_skill_exists_in_hub (PASSED)
+  • test_brief_documented_in_agents_md (PASSED)
+  • test_parse_issue_identifier_valid (PASSED)
+  • test_parse_issue_identifier_invalid (PASSED)
+  • test_cli_unanchored_issue_fails_rule_0 (PASSED)
+
+- tests/test_factory_runner.py:
+  • test_worktree_path_resolution (PASSED)
+  • test_create_and_cleanup_worktree (PASSED)
+  • test_dry_run_does_not_modify_filesystem (PASSED)
+  • test_cli_argument_parsing (PASSED)
+  • test_cli_repo_fallback_to_active_project (PASSED)
+  • test_default_base_dir_in_factory_workspace (PASSED)
+  • test_gitignore_contains_factory_worktrees (PASSED)
+  • test_worktree_remote_isolation_and_hub_rejection (PASSED)
+  • test_verify_push_destination_success_and_rejection (PASSED)
+  • test_record_target_changelog (PASSED)
+  • test_check_plan_stage_purity_with_only_artifacts (PASSED)
+  • test_check_plan_stage_purity_detects_application_edits (PASSED)
+  • test_enforce_stage_invariants_raises_on_plan_violations (PASSED)
+  • test_enforce_stage_invariants_allows_work_stage (PASSED)
+  • test_run_cli_rejects_unanchored_issue (PASSED)
+
+--------------------------------------------------------------------------------
+2. Full Factory Hub Test Suite: python3 -m unittest discover tests
+--------------------------------------------------------------------------------
+Command: python3 -m unittest discover tests
+Working Directory: /Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory
+
+Ran 451 tests in 29.745s
+OK
+
+Exit Code: 0
+================================================================================

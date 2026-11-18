@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -310,5 +311,31 @@ class TestBriefSkillAndDocs(unittest.TestCase):
         self.assertIn("briefer", content)
 
 
+class TestBriefIssueAnchor(unittest.TestCase):
+    def test_parse_issue_identifier_valid(self):
+        self.assertEqual(brief.parse_issue_identifier(260), 260)
+        self.assertEqual(brief.parse_issue_identifier("260"), 260)
+        self.assertEqual(brief.parse_issue_identifier("#260"), 260)
+        self.assertEqual(brief.parse_issue_identifier("issue/260"), 260)
+
+    def test_parse_issue_identifier_invalid(self):
+        self.assertIsNone(brief.parse_issue_identifier(None))
+        self.assertIsNone(brief.parse_issue_identifier(""))
+        self.assertIsNone(brief.parse_issue_identifier("the brief"))
+        self.assertIsNone(brief.parse_issue_identifier("add feature without issue"))
+
+    def test_cli_unanchored_issue_fails_rule_0(self):
+        import subprocess
+        res = subprocess.run(
+            [sys.executable, str(REPO_ROOT / "scripts" / "brief.py"), "--issue", "freeform idea"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("Rule 0 Violation", res.stderr)
+        self.assertIn("scripts/create_issue.py", res.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
+
