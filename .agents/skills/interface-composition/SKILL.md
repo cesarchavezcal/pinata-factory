@@ -50,13 +50,21 @@ Inspect the project registry (e.g., `.factory/interface-manifest.json` or UI dir
 ### 2. Assemble Layout Inline
 Compose components using standard flex/grid containers. Ensure layout-level styles (margins, positioning) belong to the composition container, not hardcoded into the reusable primitives.
 
-### 3. Guard Against Over-Atomization
+### 3. Headless Interaction Assembly (`ui-sdk` + Design Tokens)
+When composing interactive components (dropdowns, dialogs, sheets, menus, popups):
+- Resolve headless primitives via the **Framework Adapter Gate** (e.g. `@ui-sdk/react/*` for React/Next.js subprojects).
+- Wrap headless `ui-sdk` parts (`Root`, `Trigger`, `Content`, `Item`, `Search`, `Indicator`, `Announcer`) with host project design tokens and utility classes (such as brand tokens, cards, status badges, and typography scales).
+- Apply styling via `data-slot` and interactive state selectors (`data-open`, `data-pressed`, `data-selected`, `data-focus-visible`) rather than inline CSS or state flags.
+- Follow the **Progressive Migration Protocol**: leave existing `@base-ui` or `@radix-ui` primitives intact unless the active ticket explicitly updates their behavior.
+
+### 4. Guard Against Over-Atomization
 Before extracting any sub-layout into a dedicated file or component, ask:
 - Will this block be reused in at least 2 distinct screens?
 - Does it encapsulate self-contained state or complex behavioral lifecycle?
 If the answer is no, keep it inline as a composition. Do not mechanically atomize or extract.
 
 ---
+
 
 ## Hub Invariants
 - This skill is a pure hub orchestrator skill. It contains zero client design tokens, colors, or project-specific styling.

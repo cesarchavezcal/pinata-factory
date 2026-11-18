@@ -146,6 +146,93 @@ class TestInterfaceEngineeringE2E(unittest.TestCase):
                 # Verify no specific private hex values or tokens leaked as hub definitions
                 self.assertNotIn("pinata_private_key", content)
 
+    def test_ui_sdk_skill_installed_and_valid(self):
+        """Verifies .agents/skills/ui-sdk/SKILL.md exists with valid YAML frontmatter."""
+        ui_sdk_path = os.path.join(REPO_ROOT, ".agents", "skills", "ui-sdk", "SKILL.md")
+        self.assertTrue(os.path.exists(ui_sdk_path), "ui-sdk/SKILL.md missing from hub")
+        with open(ui_sdk_path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        # Verify YAML frontmatter
+        self.assertTrue(content.startswith("---\n"), "Missing frontmatter start delimiter")
+        parts = content.split("---", 2)
+        self.assertGreaterEqual(len(parts), 3, "Malformed YAML frontmatter")
+        frontmatter = parts[1]
+        self.assertIn("name: ui-sdk", frontmatter)
+        self.assertIn("description:", frontmatter)
+        self.assertIn("@ui-sdk/core", content)
+
+    def test_methodology_documents_framework_adapter_gate_and_migration(self):
+        """Verifies methodology.md documents Framework Adapter Gate, Part Schema, and Migration Protocol."""
+        methodology_path = os.path.join(REPO_ROOT, "docs", "interface-engineering", "methodology.md")
+        self.assertTrue(os.path.exists(methodology_path), "methodology.md missing")
+        with open(methodology_path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        # Framework Adapter Gate
+        self.assertIn("Framework Adapter Gate", content)
+        self.assertIn("@ui-sdk/react", content)
+        self.assertIn("@ui-sdk/core", content)
+
+        # Canonical ui-sdk Part Schema
+        for part in ["Root", "Trigger", "Content", "Item", "Search", "Indicator", "Announcer"]:
+            self.assertIn(f"`{part}`", content, f"Canonical part `{part}` missing from schema")
+
+        # Progressive Migration Protocol
+        self.assertIn("Progressive Migration Protocol", content)
+        self.assertIn("@base-ui", content)
+        self.assertIn("@radix-ui", content)
+        self.assertIn("Zero-Break Invariant", content)
+        self.assertIn("Opportunistic Migration", content)
+
+    def test_sub_skills_ui_sdk_integration(self):
+        """Verifies interface-planning, interface-composition, and component-evolution contain ui-sdk instructions."""
+        plan_path = os.path.join(REPO_ROOT, ".agents", "skills", "interface-planning", "SKILL.md")
+        comp_path = os.path.join(REPO_ROOT, ".agents", "skills", "interface-composition", "SKILL.md")
+        evol_path = os.path.join(REPO_ROOT, ".agents", "skills", "component-evolution", "SKILL.md")
+
+        with open(plan_path, "r", encoding="utf-8") as f:
+            plan_content = f.read()
+        self.assertIn("Framework Adapter Gate", plan_content)
+        self.assertIn("ui-sdk", plan_content)
+        self.assertIn("Part Schemas", plan_content)
+
+        with open(comp_path, "r", encoding="utf-8") as f:
+            comp_content = f.read()
+        self.assertIn("ui-sdk", comp_content)
+        self.assertIn("Framework Adapter Gate", comp_content)
+        self.assertIn("Progressive Migration Protocol", comp_content)
+
+        with open(evol_path, "r", encoding="utf-8") as f:
+            evol_content = f.read()
+        self.assertIn("Progressive Migration Protocol", evol_content)
+        self.assertIn("@ui-sdk", evol_content)
+        self.assertIn("@base-ui", evol_content)
+
+    def test_framework_adapter_gate_detection_logic(self):
+        """Tests framework adapter detection from package.json dependencies."""
+        def resolve_adapter(pkg_data):
+            deps = {**pkg_data.get("dependencies", {}), **pkg_data.get("devDependencies", {})}
+            if "react" in deps or "next" in deps:
+                return "@ui-sdk/react"
+            elif "vue" in deps or "nuxt" in deps:
+                return "@ui-sdk/vue"
+            elif "svelte" in deps or "@sveltejs/kit" in deps:
+                return "@ui-sdk/svelte"
+            elif "solid-js" in deps:
+                return "@ui-sdk/solid"
+            return "semantic-html-aria"
+
+        # React / Next.js
+        self.assertEqual(resolve_adapter({"dependencies": {"next": "15.0.0", "react": "19.0.0"}}), "@ui-sdk/react")
+        # Vue / Nuxt
+        self.assertEqual(resolve_adapter({"dependencies": {"vue": "3.5.0"}}), "@ui-sdk/vue")
+        # Svelte
+        self.assertEqual(resolve_adapter({"dependencies": {"svelte": "5.0.0"}}), "@ui-sdk/svelte")
+        # Vanilla / Unknown
+        self.assertEqual(resolve_adapter({"dependencies": {"express": "4.21.0"}}), "semantic-html-aria")
+
 
 if __name__ == "__main__":
     unittest.main()
+

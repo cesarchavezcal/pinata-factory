@@ -194,3 +194,52 @@ Each target project configured for interface engineering maintains an `interface
 ```
 
 This manifest provides immediate, zero-guesswork context for `$planner`, `interface-engineering`, and `$work` across all Subzero runs.
+
+---
+
+## 10. Headless Interaction Foundation & Framework Adapter Gate (`ui-sdk`)
+
+Interactive components across Subzero target projects require robust, accessible interaction behaviors (focus trapping, roving tabindex, modal dismissal, screen-reader announcements) without coupling them to opinionated visual styles. The factory adopts `@ui-sdk` as its canonical headless foundation, governed by the **Framework Adapter Gate**.
+
+### Framework Adapter Gate
+When planning or composing interactive widgets, agents must inspect the target project's `package.json` dependencies before selecting interaction primitives:
+
+1. **React / Next.js Ecosystem (`react`, `next`)**:
+   - Resolve `@ui-sdk/react` (and `@ui-sdk/core`).
+   - Import parts directly from their entries (e.g. `@ui-sdk/react/select`, `@ui-sdk/react/dialog`).
+2. **Alternative Modern Frameworks**:
+   - **Vue / Nuxt (`vue`, `nuxt`)**: Resolve `@ui-sdk/vue`.
+   - **Svelte / SvelteKit (`svelte`, `@sveltejs/kit`)**: Resolve `@ui-sdk/svelte`.
+   - **Solid (`solid-js`)**: Resolve `@ui-sdk/solid`.
+3. **Non-React / Vanilla / Legacy Stacks**:
+   - Web components via `@ui-sdk/core` or fallback to semantic HTML5 with native WAI-ARIA attributes (`dialog`, `popover`, `aria-expanded`, `aria-controls`).
+   - Under no circumstances should React or JSX dependencies be introduced into a non-React project.
+
+### Canonical `ui-sdk` Part Schema
+Interactive widgets are decomposed into standard part schemas that separate stateful behavior from host styling:
+
+| Part Name | Role & Semantic Responsibility | Example Target Element |
+| :--- | :--- | :--- |
+| `Root` | Top-level context provider managing state, open/closed lifecycle, and focus boundaries | `<div>`, `<section>`, or headless wrapper |
+| `Trigger` | Focusable activator that opens, closes, or toggles the widget | `<button type="button">` |
+| `Content` | Floating panel, popover, sheet, or dropdown container (portalled when modal) | `<div role="dialog">`, `<ul role="listbox">` |
+| `Item` | Individual selectable or navigable item participating in roving tabindex | `<li role="option">`, `<div role="menuitem">` |
+| `Search` | Query/filter input within searchable menus, command palettes, or comboboxes | `<input type="text">` |
+| `Indicator` | Visual feedback element reflecting selection, radio state, or accordion expansion | Chevron icon, checkmark SVG |
+| `Announcer` | Screen-reader notification region broadcasting state transitions | `<div aria-live="polite">` |
+
+---
+
+## 11. Progressive Migration Protocol for Existing Primitives
+
+In brownfield codebases that currently utilize earlier headless libraries (e.g., `@base-ui`, `@radix-ui`, or hand-rolled primitives):
+
+1. **Zero-Break Invariant**:
+   - Existing primitives must remain intact and functional.
+   - Do NOT execute automated, blanket rewrites of working primitives during discovery or initial audit.
+2. **Opportunistic Migration Trigger**:
+   - A primitive is migrated to `ui-sdk` *only* when an assigned feature ticket actively modifies its behavioral contract, accessibility features, or interactive capabilities.
+3. **Contract Preservation**:
+   - Migrated primitives must preserve identical exported component names, public prop signatures, and styling contracts (e.g., `cva` variant definitions and host design tokens).
+   - Existing caller sites across the project must require zero downstream modifications when a primitive is upgraded to `ui-sdk`.
+

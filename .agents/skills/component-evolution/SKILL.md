@@ -43,6 +43,13 @@ Always evaluate options strictly in this order:
    - **Do not auto-promote** candidates. Record candidate components in `.factory/interface-manifest.json` under `candidate_components`.
    - Promotion to the global registry requires human review or explicit governance approval during milestone reviews.
 
+5. **Progressive Migration Protocol for Headless Primitives**:
+   - In projects with existing headless libraries (e.g. `@base-ui` or `@radix-ui`), preserve existing primitives untouched during audits and routine work.
+   - **Zero-Break Invariant**: Do not break existing imports or rewrite primitives wholesale.
+   - **Opportunistic Migration**: Migrate an existing primitive to `@ui-sdk` only when a feature ticket actively modifies its interactive behavior or accessibility contract.
+   - **Contract Preservation**: Maintain the existing exported component names, prop types, and styling hooks (`cva` variants, design tokens) so existing callers require zero changes.
+
+
 ---
 
 ## Evolution Decision Matrix

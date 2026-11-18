@@ -1,0 +1,151 @@
+.........2026-11-18 14:15:08,961 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmp8qqr0uwm/worktrees/test-owner/pinata-website/90 on branch feat/90-i18n
+2026-11-18 14:15:08,987 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmp8qqr0uwm/worktrees/test-owner/pinata-website/90
+................................................................................2026-11-18 14:15:11,168 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpqr8r0zog/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
+2026-11-18 14:15:11,197 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpqr8r0zog/worktrees/mock/test-e2e/110
+...2026-11-18 14:15:12,696 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
+2026-11-18 14:15:12,696 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+2026-11-18 14:15:12,697 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
+2026-11-18 14:15:12,697 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+..2026-11-18 14:15:13,810 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
+2026-11-18 14:15:13,811 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
+2026-11-18 14:15:13,859 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.worktrees/258/.factory/worktrees/mock-repo.git/110
+..........2026-11-18 14:15:14,481 [INFO] Using active project from session state: Mock App (/Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpzp2kvuat/mock_repo)
+Worktree ready at: <MagicMock name='create_worktree()' id='4432506768'>
+.2026-11-18 14:15:14,595 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpheijt_v9/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
+2026-11-18 14:15:14,626 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpheijt_v9/factory_worktrees/test-owner/mock-repo/105
+..2026-11-18 14:15:14,769 [INFO] [dry-run] Would create worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmp_1ls9skn/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
+..2026-11-18 14:15:14,950 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmp5ajknivp/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
+2026-11-18 14:15:14,978 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmp5ajknivp/factory_worktrees/test-owner/target-app/301
+.2026-11-18 14:15:15,098 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpwe1j_a91/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
+2026-11-18 14:15:15,170 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpwe1j_a91/factory_worktrees/test-owner/target-app/300
+..2026-11-18 14:15:15,404 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpvagar5p3/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
+2026-11-18 14:15:15,456 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpvagar5p3/factory_worktrees/test-owner/mock-repo/200
+........................2026-11-18 14:15:15,475 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-18 14:15:15,475 [INFO] Restoring previous active gh account: ace-cesar-c
+.2026-11-18 14:15:15,475 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-18 14:15:15,476 [INFO] Restoring previous active gh account: ace-cesar-c
+..................................................................................................✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+................................................................................................................2026-11-18 14:15:21,704 [INFO] [dry-run] Would install project skills ['find-skills'] into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpm31p4vum/test-project
+.2026-11-18 14:15:21,705 [INFO] Installing skill 'find-skills' into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpssharxr1/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+.2026-11-18 14:15:21,705 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpvrzwhh1h/projects/my-app
+2026-11-18 14:15:21,705 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
+2026-11-18 14:15:21,705 [INFO] Wrote adapter config to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpvrzwhh1h/projects/my-app/.factory.yml
+2026-11-18 14:15:21,705 [INFO] Installing skill 'find-skills' into /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpvrzwhh1h/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+2026-11-18 14:15:21,706 [INFO] Synced 5 GitHub template(s) to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpvrzwhh1h/projects/my-app/.github
+.2026-11-18 14:15:21,708 [INFO] Synced 5 GitHub template(s) to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmp_mvb9r33/test-repo/.github
+.2026-11-18 14:15:21,709 [INFO] [dry-run] Would sync issue and PR templates to /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmpm07k6j1o/test-repo/.github
+.2026-11-18 14:15:21,709 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
+.2026-11-18 14:15:21,709 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
+.2026-11-18 14:15:21,709 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
+.2026-11-18 14:15:21,710 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
+................2026-11-18 14:15:21,938 [INFO] Successfully created worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmp24ai7mh4/worktrees/test/mock-target/workspace on branch staging/workspace
+2026-11-18 14:15:21,967 [INFO] Cleaned up worktree at /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmp24ai7mh4/worktrees/test/mock-target/workspace
+..2026-11-18 14:15:21,971 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4431703616'>/main for test-repo...
+2026-11-18 14:15:21,972 [WARNING] Target repository /Users/cesaradalbertochavezcalderon/.t3/userdata/antigravity-tmp/ac0a3dfd6ddd/run-eYxhs2/tmphp45z5tr/git_repo has uncommitted working tree changes. Skipping automatic fast-forward to prevent conflicts.
+.2026-11-18 14:15:21,972 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4432505424'>/main for test-repo...
+2026-11-18 14:15:21,973 [INFO] Current branch is 'feature/experimental' (not default 'main'). Skipping fast-forward pull.
+..2026-11-18 14:15:21,974 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4432494672'>/main for test-repo...
+2026-11-18 14:15:21,974 [INFO] Successfully synchronized test-repo with <MagicMock name='mock.stdout.split().__getitem__()' id='4432494672'>/main (HEAD at 4d8b12d).
+.................................................
+----------------------------------------------------------------------
+Ran 433 tests in 19.096s
+
+OK
