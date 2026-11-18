@@ -3,6 +3,7 @@
   "timestamp": "2026-11-18T18:24:50Z",
   "status": "PASS",
   "verdict": "PASS",
+  "model": "gemini-3.8-flash-high",
   "auditor_model": "gemini-3.8-flash-high",
   "builder_model": "gemini-4-hydrogen-high",
   "auditor_builder_independent": true,
