@@ -193,4 +193,4 @@ Each target project configured for interface engineering maintains an `interface
 }
 ```
 
-This manifest provides immediate, zero-guesswork context for `$plan`, `interface-engineering`, and `$work` across all Subzero runs.
+This manifest provides immediate, zero-guesswork context for `$planner`, `interface-engineering`, and `$work` across all Subzero runs.

@@ -13,7 +13,7 @@ Top-level entry points for driving issues, bug fixes, planning, scaffolding, and
 | :--- | :--- | :--- | :--- |
 | **`orchestrate`** | [SKILL.md](.agents/skills/orchestrate/SKILL.md) | Unified top-level orchestrator interface coordinating the five runners in sequence. | The default command for any user engineering request. |
 | **`brief`** | [SKILL.md](.agents/skills/brief/SKILL.md) | Pre-prompt task card normalization and clarifying questions (`briefer` role). | Pre-flight before every planning or build session. |
-| **`plan`** | [SKILL.md](.agents/skills/plan/SKILL.md) | Spec synthesis, codebase reconnaissance, and vertical slicing (`plan.md`). | Architecture planning and ticket specification. |
+| **`planner`** | [SKILL.md](.agents/skills/planner/SKILL.md) | Spec synthesis, codebase reconnaissance, and vertical slicing (`plan.md`). | Architecture planning and ticket specification. |
 | **`work`** | [SKILL.md](.agents/skills/work/SKILL.md) | Test-driven implementation and code construction (`tdd` + `poteto-mode`). | Code construction and bug fixing. |
 | **`review`** | [SKILL.md](.agents/skills/review/SKILL.md) | Independent runtime verification, UI layout testing, and adversarial PR audit. | Code review and independent quality gating. |
 | **`ship`** | [SKILL.md](.agents/skills/ship/SKILL.md) | 5-category merge-risk scoring and 100% green CI auto-merge gate. | PR merge decision and deployment release. |

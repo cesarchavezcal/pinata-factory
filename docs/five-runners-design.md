@@ -10,7 +10,7 @@
 
 The **Five Runner Skills Architecture** restructures the Subzero Agent Factory software development lifecycle from a large, monolithic prompt library into five discrete, narrowly-scoped runner skills:
 1. **`$brief`**: Pre-prompt normalization and ambiguity resolution.
-2. **`$plan`**: Spec synthesis, codebase reconnaissance, and vertical tracer-bullet slicing.
+2. **`$planner`**: Spec synthesis, codebase reconnaissance, and vertical tracer-bullet slicing.
 3. **`$work`**: Test-driven implementation and code construction.
 4. **`$review`**: Independent verification, visual UI testing, and adversarial PR audit.
 5. **`$ship`**: Merge-risk classification, CI status verification, and policy-driven merging.
@@ -32,7 +32,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 - **Skill Index**: Replaces eager documentation loading with an on-demand `SKILL-INDEX.md` lookup table.
 - **File-Based Handoffs**: Rather than passing full chat trajectories between stages, each runner writes a small, focused proof or handoff file. Subsequent stages read *only* that file:
   - `$brief` $\to$ `.factory/briefs/<N>.md`
-  - `$plan` $\to$ `artifacts/<id>/plan.md` (and `context.md`)
+  - `$planner` $\to$ `artifacts/<id>/plan.md` (and `context.md`)
   - `$work` $\to$ `artifacts/<id>/test-evidence.txt`
   - `$review` $\to$ `artifacts/<id>/verify.md` and `artifacts/<id>/audit.json`
   - `$ship` $\to$ `artifacts/<id>/merge-risk.json`
@@ -48,7 +48,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 5. **Thin Dispatcher**: `$orchestrate` is a thin coordinator calling runners in sequence; all runners remain independently runnable by hand.
 6. **Pre-Brief Intake**: `select-project` remains a lightweight interactive pre-flight step before `$brief` when the target workspace or repo is ambiguous.
 7. **Removal of `run-epic`**: Fully autonomous epic self-looping is decommissioned; César manages and dispatches epic sub-issues directly.
-8. **Automated Design Direction**: `$plan` automatically loads and delegates to `interface-engineering` whenever an issue touches frontend UI, design systems, or visual redesigns.
+8. **Automated Design Direction**: `$planner` automatically loads and delegates to `interface-engineering` whenever an issue touches frontend UI, design systems, or visual redesigns.
 9. **Hub Global Layer Ownership**: The Subzero hub maintains exclusive ownership over the global factory workflow layer.
 
 ---
@@ -59,7 +59,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        GLOBAL HUB LAYER (.agents/skills/)              │
 ├────────────────────────────────────────────────────────────────────────┤
-│ • Five Runners: brief, plan, work, review, ship                        │
+│ • Five Runners: brief, planner, work, review, ship                     │
 │ • Orchestration: orchestrate (thin router), select-project             │
 │ • Planning: wayfinder, to-spec, to-tickets, domain-modeling, plan-epic │
 │ • Build Core: poteto-mode, tdd                                         │
@@ -87,7 +87,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 | Runner | Role (`models.yml`) | Primary Responsibility | Dynamic Sub-Skills Loaded | Handoff Output |
 | :--- | :--- | :--- | :--- | :--- |
 | **`$brief`** | `briefer` | Normalizes task card, resolves ambiguity (max 3–4 questions), verifies scope constraints | `brief` | `.factory/briefs/<N>.md` |
-| **`$plan`** | `planner` / `epic_planner` | Repo reconnaissance, spec synthesis, tracer-bullet sub-task decomposition | `wayfinder`, `to-spec`, `to-tickets`, `domain-modeling`, `interface-engineering` (UI only) | `artifacts/<id>/plan.md`<br>`artifacts/<id>/context.md` |
+| **`$planner`** | `planner` / `epic_planner` | Repo reconnaissance, spec synthesis, tracer-bullet sub-task decomposition | `wayfinder`, `to-spec`, `to-tickets`, `domain-modeling`, `interface-engineering` (UI only) | `artifacts/<id>/plan.md`<br>`artifacts/<id>/context.md` |
 | **`$work`** | `builder` | Test-driven implementation (Red-Green-Refactor loop) | `tdd`, targeted `poteto-mode` pages, project visual skills (if UI) | `artifacts/<id>/test-evidence.txt` |
 | **`$review`** | `auditor` | Proof verification, UI layout testing, independent PR review, adversarial audit | `verify-<app>`, `break-ui`, `match`, `viewports`, `review-pr`, `interrogate` (high-risk) | `artifacts/<id>/verify.md`<br>`artifacts/<id>/audit.json` |
 | **`$ship`** | `scorer` | Merge-risk scoring (5 categories), CI verification, authorized auto-merge | `merge-risk` | `artifacts/<id>/merge-risk.json`<br>Merge Verdict |
@@ -134,8 +134,8 @@ Based on the audit of 32 non-runner skills in the hub:
 
 1. **Phase 1: Foundation (Shared Rules & Skill Index)**
    - Author `docs/shared-rules.md` and `SKILL-INDEX.md`.
-2. **Phase 2: Planning Runner (`$plan`)**
-   - Implement `.agents/skills/plan/SKILL.md` with dynamic loading of `wayfinder`, `to-spec`, `to-tickets`, and automatic `interface-engineering` hook.
+2. **Phase 2: Planning Runner (`$planner`)**
+   - Implement `.agents/skills/planner/SKILL.md` with dynamic loading of `wayfinder`, `to-spec`, `to-tickets`, and automatic `interface-engineering` hook.
 3. **Phase 3: Work Runner (`$work`)**
    - Implement `.agents/skills/work/SKILL.md` with `tdd` and on-demand `poteto-mode` page loading.
 4. **Phase 4: Review Runner (`$review`)**

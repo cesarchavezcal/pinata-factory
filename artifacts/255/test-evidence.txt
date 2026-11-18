@@ -1,0 +1,73 @@
+======================================================================
+TEST EXECUTION EVIDENCE FOR ISSUE #255: RENAME $PLAN TO $PLANNER
+======================================================================
+Target Repository: /Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory
+Date: 2026-11-18
+Branch: feat/255-rename-plan-runner-to-planner
+
+----------------------------------------------------------------------
+1. Unit Tests for Planner Runner (tests/test_planner_runner.py)
+----------------------------------------------------------------------
+$ python3 -m unittest tests/test_planner_runner.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+Checks verified:
+- .agents/skills/planner/SKILL.md exists and old .agents/skills/plan/ is removed
+- .agents/skills/planner/SKILL.md size < 5 KB
+- name: planner frontmatter present
+- models.yml roles planner and epic_planner resolved dynamically
+- Dynamic sub-skills loaded: wayfinder, to-spec, to-tickets, interface-engineering
+- Artifact outputs: artifacts/, context.md, plan.md
+- Pure planning invariant (zero application edits)
+
+----------------------------------------------------------------------
+2. Five Runners Pipeline Tests (tests/test_five_runners_pipeline.py)
+----------------------------------------------------------------------
+$ python3 -m unittest tests/test_five_runners_pipeline.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.027s
+
+OK
+
+Checks verified:
+- All five runners exist and are under 5 KB (brief, planner, work, review, ship)
+- Role mappings against models.yml: planner -> planner role
+- Standalone invocations documented ($planner)
+- Pipeline sequential order in orchestrator: brief -> planner -> work -> review -> ship
+- File-based handoff contracts simulation
+
+----------------------------------------------------------------------
+3. Orchestrator Thin Harness Tests (tests/test_orchestrate_thin_harness.py)
+----------------------------------------------------------------------
+$ python3 -m unittest tests/test_orchestrate_thin_harness.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+
+----------------------------------------------------------------------
+4. Shared Rules & Skill Index Tests (tests/test_shared_rules_and_skill_index.py)
+----------------------------------------------------------------------
+$ python3 -m unittest tests/test_shared_rules_and_skill_index.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
+
+----------------------------------------------------------------------
+5. Full Regression Suite (python3 -m unittest discover tests)
+----------------------------------------------------------------------
+$ python3 -m unittest discover tests
+......................................................................
+Ran 425 tests in 39.662s
+
+OK
+
+ALL 425 TESTS PASSED WITH ZERO REGRESSIONS.

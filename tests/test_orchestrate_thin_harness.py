@@ -30,7 +30,7 @@ class TestOrchestrateThinHarness(unittest.TestCase):
         content = self.orchestrate_skill_path.read_text(encoding="utf-8")
 
         # Must coordinate the five runner skills in order
-        runners = ["brief", "plan", "work", "review", "ship"]
+        runners = ["brief", "planner", "work", "review", "ship"]
         indices = []
         for r in runners:
             idx = content.find(f"${r}")
@@ -39,8 +39,8 @@ class TestOrchestrateThinHarness(unittest.TestCase):
             self.assertNotEqual(idx, -1, f"Orchestrator must reference runner '{r}'")
             indices.append(idx)
 
-        # Confirm sequential ordering: brief < plan < work < review < ship
-        self.assertEqual(indices, sorted(indices), "Runners must be ordered sequentially: brief -> plan -> work -> review -> ship")
+        # Confirm sequential ordering: brief < planner < work < review < ship
+        self.assertEqual(indices, sorted(indices), "Runners must be ordered sequentially: brief -> planner -> work -> review -> ship")
 
     def test_standalone_runner_invocability(self):
         content = self.orchestrate_skill_path.read_text(encoding="utf-8")

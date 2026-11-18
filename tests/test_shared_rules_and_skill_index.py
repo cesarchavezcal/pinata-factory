@@ -43,7 +43,7 @@ class TestSharedRulesAndSkillIndex(unittest.TestCase):
         self.assertIn("Project Layer", content)
 
         # Must index the five runners
-        runners = ["brief", "plan", "work", "review", "ship", "orchestrate"]
+        runners = ["brief", "planner", "work", "review", "ship", "orchestrate"]
         for runner in runners:
             self.assertIn(f"`{runner}`", content, f"SKILL-INDEX.md must index runner: '{runner}'")
 

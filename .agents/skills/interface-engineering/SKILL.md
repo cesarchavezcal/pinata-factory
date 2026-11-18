@@ -41,6 +41,6 @@ Map the active user request or task card to the minimal required sub-skills:
 
 ## 3. Entry Points & Invariants
 
-- **Invoked via**: `$plan` on UI tickets, slash commands (`/interface-plan`, `/interface-audit`), or explicit request.
+- **Invoked via**: `$planner` on UI tickets, slash commands (`/interface-plan`, `/interface-audit`), or explicit request.
 - **Project Boundary**: All design tokens, component registries, manifests, and runtime checks remain in target project repositories (`.factory/` and `.agents/`), never in the hub.
 - **Never Guess**: If project manifest is missing required paths, pause and request setup via `interface-init`.

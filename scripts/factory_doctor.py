@@ -73,7 +73,7 @@ class TranscriptScorer:
                         or (src is None and tp is None and not tool_calls)
                     )
                     if is_user_turn:
-                        if "/plan" in content.lower() or "/builtinslashcommandname.plan" in content.lower():
+                        if any(cmd in content.lower() for cmd in ("/plan", "/builtinslashcommandname.plan", "$planner", "/planner", "$plan")):
                             in_plan_mode = True
                         elif in_plan_mode:
                             in_plan_mode = False

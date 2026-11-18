@@ -11,7 +11,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 class TestFiveRunnersPipeline(unittest.TestCase):
     def setUp(self):
         self.skills_dir = ROOT_DIR / ".agents" / "skills"
-        self.runners = ["brief", "plan", "work", "review", "ship"]
+        self.runners = ["brief", "planner", "work", "review", "ship"]
 
     def test_all_five_runners_exist_and_under_5kb(self):
         for runner in self.runners:
@@ -34,7 +34,7 @@ class TestFiveRunnersPipeline(unittest.TestCase):
 
         expected_roles = {
             "brief": "briefer",
-            "plan": "planner",
+            "planner": "planner",
             "work": "builder",
             "review": "auditor",
             "ship": "scorer",
@@ -59,7 +59,7 @@ class TestFiveRunnersPipeline(unittest.TestCase):
         indices = [content.find(f"${r}") for r in self.runners]
         for r, idx in zip(self.runners, indices):
             self.assertNotEqual(idx, -1, f"orchestrate must reference '${r}'")
-        self.assertEqual(indices, sorted(indices), "orchestrate must reference runners in sequence: brief -> plan -> work -> review -> ship")
+        self.assertEqual(indices, sorted(indices), "orchestrate must reference runners in sequence: brief -> planner -> work -> review -> ship")
 
     def test_handoff_files_contract_simulation(self):
         with tempfile.TemporaryDirectory() as tmpdir:

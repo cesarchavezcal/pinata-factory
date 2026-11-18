@@ -17,7 +17,7 @@ Only GitHub or Linear issues carrying the **`agent`** label are processed. Ignor
 
 The unified orchestrator is **`$orchestrate`** ([`.agents/skills/orchestrate/SKILL.md`](.agents/skills/orchestrate/SKILL.md)), coordinating the five runners in sequence:
 - **`$brief <#N>`** ([`brief`](.agents/skills/brief/SKILL.md)): Cheap pre-prompt phase on `briefer` model normalizing task cards into `.factory/briefs/<N>.md`.
-- **`$plan <#N>`** ([`plan`](.agents/skills/plan/SKILL.md)): Architecture reconnaissance, spec synthesis, and vertical slicing (`plan.md`).
+- **`$planner <#N>`** ([`planner`](.agents/skills/planner/SKILL.md)): Architecture reconnaissance, spec synthesis, and vertical slicing (`plan.md`).
 - **`$work <#N>`** ([`work`](.agents/skills/work/SKILL.md)): Test-driven code construction via `tdd` and on-demand `poteto-mode` pages (`test-evidence.txt`).
 - **`$review <#N>`** ([`review`](.agents/skills/review/SKILL.md)): Independent runtime verification, UI checks, and adversarial audit (`verify.md`, `audit.json`).
 - **`$ship <#N>`** ([`ship`](.agents/skills/ship/SKILL.md)): 5-category merge-risk scoring and strict 100% green CI gate for low-risk auto-merging (`merge-risk.json`).
