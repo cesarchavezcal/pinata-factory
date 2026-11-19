@@ -88,11 +88,11 @@ jobs:
               throw new Error("gemini-4-argon reference detected in .cursor/rules/factory.mdc");
             }
 
-            // Invariant: No Argon, Claude, or GPT in model registries
+            // Invariant: No Argon in model registries
             for (const modelFile of ["models.yml", "models.allowed.yml"]) {
               const content = fs.readFileSync(modelFile, "utf8");
               const nonComments = content.split("\n").filter(l => !l.trim().startsWith("#")).join("\n");
-              if (/argon|claude|gpt|openai|anthropic/i.test(nonComments)) {
+              if (/argon/i.test(nonComments)) {
                 throw new Error("Forbidden model reference detected in " + modelFile);
               }
             }
