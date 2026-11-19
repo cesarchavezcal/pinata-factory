@@ -129,24 +129,25 @@ class TestRiskGatedAuditAndVerdict(unittest.TestCase):
 
 
 class TestModelsValidationAndSync(unittest.TestCase):
-    def test_validate_models_rejects_grok_and_cursor_as_forbidden(self):
-        """grok and cursor are strictly forbidden in models.yml per Gemini-only cleanup."""
-        for forbidden_model in ["grok-4.7-build-fast", "cursor-small"]:
+    def test_validate_models_rejects_unauthorized_models(self):
+        """Unlisted models in models.yml are rejected by validate_models."""
+        for unauthorized_model in ["unauthorized-model-x", "random-custom-slug"]:
             with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
                 f.write(
-                    f"builder: {forbidden_model}\n"
+                    f"builder: {unauthorized_model}\n"
                     "auditor: gemini-3.8-flash-high\n"
                     "planner: gemini-4-hydrogen-high\n"
                     "epic_planner: gemini-4-hydrogen-high\n"
                     "subagents: gemini-3.8-flash-low\n"
                     "scorer: gemini-4-hydrogen-low\n"
+                    "briefer: gemini-3.8-flash-low\n"
                 )
                 temp_models = f.name
 
             try:
                 with self.assertRaises(ValueError) as ctx:
                     validate_models.validate_models(temp_models, str(REPO_ROOT / "models.allowed.yml"))
-                self.assertIn("forbidden model", str(ctx.exception).lower())
+                self.assertIn("unauthorized model", str(ctx.exception).lower())
             finally:
                 os.remove(temp_models)
 

@@ -1,0 +1,52 @@
+=== Test Evidence: Issue #267 ===
+Date: 2026-11-19 13:22:55 (America/Mexico_City)
+Target: models.allowed.yml and scripts/validate_models.py multi-provider support
+
+Command: python3 -m unittest tests/test_models.py
+Output:
+----------------------------------------------------------------------
+Ran 12 tests in 11.605s
+
+OK
+
+Command: python3 -m unittest discover tests
+Output:
+----------------------------------------------------------------------
+Ran 458 tests in 36.524s
+
+OK
+
+Command: python3 scripts/validate_models.py
+Output:
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+
+Command: ./scripts/setup-models.sh --builder gpt-4o --auditor claude-3-5-sonnet --subagents cursor-small
+Output:
+✓ models.yml is valid and synchronized:
+  - builder: gpt-4o
+  - auditor: claude-3-5-sonnet
+  - planner: gpt-4o
+  - epic_planner: gpt-4o
+  - subagents: cursor-small
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml
+
+Command: ./scripts/setup-models.sh --defaults
+Output:
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+✓ Successfully configured models in models.yml

@@ -1,10 +1,21 @@
 # Allowed models for Grok Bot Agent Factory
 # Only models listed here may be used in models.yml.
-# Prohibited model families are strictly disallowed.
 models:
+  # Gemini models
   - gemini-4-hydrogen-low
   - gemini-4-hydrogen-medium
   - gemini-4-hydrogen-high
   - gemini-3.8-flash-low
   - gemini-3.8-flash-medium
   - gemini-3.8-flash-high
+  # Grok models
+  - grok-2
+  - grok-beta
+  # OpenAI models
+  - gpt-4o
+  - gpt-4o-mini
+  # Anthropic models
+  - claude-3-5-sonnet
+  - claude-3-5-haiku
+  # Cursor models
+  - cursor-small
