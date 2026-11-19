@@ -150,7 +150,7 @@ def parse_task_card(content: str) -> Dict[str, Any]:
         r"(?:^|\n)##\s*Goal\s*\n(.*?)(?=\n##|\Z)", content, re.DOTALL | re.IGNORECASE
     )
     done_match = re.search(
-        r"(?:^|\n)##\s*Done\s*when\s*\n(.*?)(?=\n##|\Z)", content, re.DOTALL | re.IGNORECASE
+        r"(?:^|\n)##\s*Done\s*when(?:\s*\(testable\))?\s*\n(.*?)(?=\n##|\Z)", content, re.DOTALL | re.IGNORECASE
     )
     dont_match = re.search(
         r"(?:^|\n)##\s*Don['’]?t\s*touch\s*\n(.*?)(?=\n##|\Z)", content, re.DOTALL | re.IGNORECASE
