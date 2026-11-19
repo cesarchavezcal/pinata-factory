@@ -45,12 +45,12 @@ The unified orchestrator is **`$orchestrate`** ([`.agents/skills/orchestrate/SKI
 ## 2. Models & Architecture (`models.yml`)
 
 Models are configured exclusively in [`models.yml`](models.yml) (single source of truth) and synchronized via `./scripts/setup-models.sh` (validated via `scripts/validate_models.py`):
-- **`builder`**: Implementation, verification, and bug fixes (`gemini-4-hydrogen-high`).
-- **`auditor`**: Adversarial review and interrogate audit (`gemini-3.8-flash-high`). **Must differ from builder**.
+- **`builder`**: Implementation, verification, and bug fixes (configured in `models.yml`).
+- **`auditor`**: Adversarial review and interrogate audit (configured in `models.yml`). **Must differ from builder**.
 - **`planner` / `epic_planner`**: Architecture, spec authoring, and epic decomposition.
-- **`subagents`**: Background worker tasks (`gemini-3.8-flash-low`).
-- **`scorer`**: PR diff quality scoring (`gemini-4-hydrogen-low`).
-- **`briefer`**: Cheap pre-prompt issue normalization and clarifying questions (`gemini-3.8-flash-low`).
+- **`subagents`**: Background worker tasks.
+- **`scorer`**: PR diff quality scoring.
+- **`briefer`**: Cheap pre-prompt issue normalization and clarifying questions.
 
 **Invariants**:
 - Zero paid API keys; authenticated sessions only.

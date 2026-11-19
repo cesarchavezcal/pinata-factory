@@ -159,9 +159,13 @@ def validate_agents_sync(models_path, agents_dir, allowed_path=None):
     if allowed_path and os.path.exists(allowed_path):
         allowed_models = get_allowed_models(allowed_path)
 
+    deprecated_agents = {"builder-flash.md", "builder-grok.md", "interrogator-grok.md", "evaluator-grok.md"}
     errors = []
     for fname in os.listdir(agents_dir):
         if not fname.endswith(".md"):
+            continue
+        if fname in deprecated_agents:
+            errors.append(f"Deprecated agent '{fname}' found in {agents_dir}. Consolidate to builder.md and interrogator.md.")
             continue
         fpath = os.path.join(agents_dir, fname)
         with open(fpath, "r", encoding="utf-8") as f:
@@ -183,20 +187,140 @@ def validate_agents_sync(models_path, agents_dir, allowed_path=None):
             errors.append(f"Agent '{fname}' uses unauthorized model '{agent_model}' not in allowed models")
 
         # Specific agent role checks
-        if "builder-flash" in fname or fname == "builder.md":
+        if fname == "builder.md":
             if builder_model and agent_model != builder_model:
                 errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml builder '{builder_model}'")
 
-        if "interrogator" in fname:
+        elif fname == "interrogator.md":
             if auditor_model and agent_model != auditor_model:
                 errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml auditor '{auditor_model}'")
 
-        if "builder-grok" in fname:
-            if builder_model and agent_model != builder_model and (allowed_models and agent_model not in allowed_models):
+        elif fname == "routine-maker.md":
+            if builder_model and agent_model != builder_model:
                 errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml builder '{builder_model}'")
 
     if errors:
         raise ValueError("\n".join(errors))
+
+
+def sync_agent_models(root_dir=None, models_path=None):
+    """Synchronize .cursor/agents/*.md model frontmatter from models.yml."""
+    from pathlib import Path
+    root = Path(root_dir).resolve() if root_dir else Path(__file__).resolve().parent.parent
+    m_path = Path(models_path).resolve() if models_path else root / "models.yml"
+    if not m_path.is_file():
+        return
+    models_data = load_yaml(m_path)
+    builder_model = str(models_data.get("builder", "")).strip()
+    auditor_model = str(models_data.get("auditor", "")).strip()
+
+    agents_dir = root / ".cursor" / "agents"
+    if not agents_dir.is_dir():
+        return
+
+    def update_agent(fname, model_slug):
+        fpath = agents_dir / fname
+        if not fpath.is_file():
+            return
+        content = fpath.read_text(encoding="utf-8")
+        updated = re.sub(r"(^model:\s*).*$", r"\g<1>" + model_slug, content, flags=re.MULTILINE)
+        if updated != content:
+            fpath.write_text(updated, encoding="utf-8")
+
+    if builder_model:
+        update_agent("builder.md", builder_model)
+        update_agent("routine-maker.md", builder_model)
+    if auditor_model:
+        update_agent("interrogator.md", auditor_model)
+
+
+def scan_for_hardcoded_slugs(root_dir=None):
+    """Scan codebase for hardcoded model slugs outside models.yml and models.allowed.yml.
+    
+    Raises ValueError listing file and line of each violation.
+    """
+    from pathlib import Path
+    root = Path(root_dir).resolve() if root_dir else Path(__file__).resolve().parent.parent
+
+    # Regex pattern matching forbidden model slugs: gemini-[0-9], grok-[0-9], cursor-small, claude-[0-9|opus|sonnet|haiku], gpt-[0-9]
+    slug_regex = re.compile(
+        r"(?i)\b(gemini-[0-9][0-9a-z.-]*|grok-[0-9][0-9a-z.-]*|cursor-small|claude-[0-9][0-9a-z.-]*|claude-opus[0-9a-z.-]*|claude-sonnet[0-9a-z.-]*|claude-haiku[0-9a-z.-]*|gpt-[0-9][0-9a-z.-]*)"  # forbidden slug regex pattern
+    )
+
+    excluded_dir_names = {
+        ".git",
+        ".github",
+        ".factory",
+        ".worktrees",
+        "artifacts",
+        "tests",
+        "__pycache__",
+        "node_modules",
+        ".venv",
+        "venv",
+        "target",
+        "dist",
+        "build",
+    }
+    excluded_files = {
+        "models.yml",
+        "models.allowed.yml",
+        "CHANGELOG.md",
+        "package-lock.json",
+        "bun.lock",
+        "skills-lock.json",
+    }
+    valid_extensions = {".md", ".mdc", ".py", ".sh", ".json", ".txt", ".yml", ".yaml"}
+
+    errors = []
+
+    for dirpath, dirnames, filenames in os.walk(str(root)):
+        # Prune excluded directories immediately so we never walk into them
+        dirnames[:] = [d for d in dirnames if d not in excluded_dir_names]
+
+        for fname in filenames:
+            if fname in excluded_files:
+                continue
+            ext = os.path.splitext(fname)[1].lower()
+            if ext not in valid_extensions:
+                continue
+
+            full_path = Path(dirpath) / fname
+            # Skip self (validate_models.py) to prevent regex definitions triggering
+            if full_path.resolve() == Path(__file__).resolve():
+                continue
+
+            try:
+                rel_path = full_path.relative_to(root)
+            except ValueError:
+                continue
+            rel_str = str(rel_path).replace("\\", "/")
+
+            try:
+                with open(full_path, "r", encoding="utf-8", errors="replace") as f:
+                    lines = f.readlines()
+            except Exception:
+                continue
+
+            is_cursor_agent = ".cursor/agents" in rel_str and rel_str.endswith(".md")
+
+            for line_num, line in enumerate(lines, start=1):
+                # In .cursor/agents/*.md, allow frontmatter model: <slug> line generated from models.yml
+                if is_cursor_agent and line_num <= 10 and re.match(r"^model:\s*\S+", line.strip()):
+                    continue
+
+                matches = slug_regex.findall(line)
+                if matches:
+                    matched_slugs = ", ".join(sorted(set(matches)))
+                    errors.append(
+                        f"{rel_str}:{line_num}: Hardcoded model slug '{matched_slugs}' found outside models.yml/models.allowed.yml: {line.strip()}"
+                    )
+
+    if errors:
+        raise ValueError(
+            "Hardcoded model slugs detected outside models.yml and models.allowed.yml:\n"
+            + "\n".join(errors)
+        )
 
 
 def validate_poteto_mode_defaults(skill_path):
@@ -223,11 +347,15 @@ def main():
     agents_dir = os.path.join(root_dir, ".cursor", "agents")
     poteto_path = os.path.join(root_dir, ".agents", "skills", "poteto-mode", "SKILL.md")
 
+    if "--sync-agents" in sys.argv:
+        sync_agent_models(root_dir, models_path)
+
     try:
         data = validate_models(models_path, allowed_path)
         validate_config_sync(models_path, config_path)
         validate_agents_sync(models_path, agents_dir, allowed_path)
         validate_poteto_mode_defaults(poteto_path)
+        scan_for_hardcoded_slugs(root_dir)
 
         print("✓ models.yml is valid and synchronized:")
         for role in REQUIRED_ROLES:

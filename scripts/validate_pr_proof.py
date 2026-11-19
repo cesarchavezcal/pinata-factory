@@ -277,12 +277,10 @@ def validate_pr_proof(
                     raise ProofValidationError(
                         f"Reviewer in {af} lists builder model '{r_model}'. Builder cannot self-audit."
                     )
-                if "gemini" in effective_builder.lower() and "gemini" in r_model.lower():
-                    is_designated_auditor = bool(auditor and r_model.lower() == auditor.lower())
-                    if not is_designated_auditor and "gemini-4" not in r_model.lower():
-                        raise ProofValidationError(
-                            f"Reviewer in {af} uses Gemini model '{r_model}' against Gemini builder."
-                        )
+                if auditor and r_model.lower() != auditor.lower():
+                    raise ProofValidationError(
+                        f"Reviewer in {af} uses unauthorized auditor '{r_model}'. Must use designated auditor '{auditor}' from models.yml."
+                    )
                 r_findings = r.get("findings")
                 if isinstance(r_findings, dict) and len(r_findings) > 0:
                     raise ProofValidationError(

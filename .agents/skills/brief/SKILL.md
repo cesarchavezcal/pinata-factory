@@ -22,7 +22,7 @@ python3 scripts/brief.py --issue <issue_number>
 ## Operating Protocol
 
 1. **Issue Anchor Requirement**: `$brief` requires a valid GitHub issue identifier (`<issue_number>`). If invoked with raw un-anchored text, halt and instruct the user or orchestrator to run `gh issue create` first.
-2. **Cheap Model Role**: Runs on the configured `briefer` model role from `models.yml` (default `gemini-3.8-flash-low`). Model names are never hardcoded.
+2. **Cheap Model Role**: Runs on the configured `briefer` model role from `models.yml`. Model names are never hardcoded.
 3. **Read Issue Context**: Reads only the issue (title, body, labels, issue link) and strictly necessary repo files.
 
 3. **Structured Task Card Formulation**: Formulates or normalizes the issue into 6 mandatory sections:

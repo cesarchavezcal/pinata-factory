@@ -2,7 +2,7 @@
 """PR Scoring utility powered by T3 cheap model session (scorer role).
 
 Evaluates PR diffs and verification evidence to produce a 1-10 numeric score
-and concise reason using the configured `scorer` model (default: gemini-4-hydrogen-low).
+and concise reason using the configured `scorer` model from `models.yml`.
 
 Invariants:
 - Zero paid API keys: uses signed-in model sessions only.
@@ -55,7 +55,7 @@ def load_allowed_models(allowed_path: Optional[Path] = None) -> List[str]:
 
 
 def get_configured_scorer_model(models_path: Optional[Path] = None) -> str:
-    """Reads configured scorer role from models.yml, defaulting to gemini-4-hydrogen-low."""
+    """Reads configured scorer role from models.yml."""
     path = models_path or MODELS_FILE
     if path.exists():
         import yaml
@@ -63,7 +63,7 @@ def get_configured_scorer_model(models_path: Optional[Path] = None) -> str:
             data = yaml.safe_load(f)
             if isinstance(data, dict) and "scorer" in data and data["scorer"]:
                 return str(data["scorer"]).strip()
-    return "gemini-4-hydrogen-low"
+    return "scorer"
 
 
 def check_scorer_availability(
@@ -208,7 +208,7 @@ def format_pr_score_markdown(score_result: Dict[str, Any]) -> str:
     """Formats score result into markdown for inclusion in PR template."""
     score = score_result.get("score", 0.0)
     reason = score_result.get("reason", "")
-    model = score_result.get("model", "gemini-4-hydrogen-low")
+    model = score_result.get("model") or get_configured_scorer_model()
     return f"- **PR Score**: {score:.1f}/10 — {reason} (scorer: `{model}`)"
 
 

@@ -2,6 +2,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 import yaml
 
 from scripts.validate_models import (
@@ -253,6 +254,60 @@ class TestModelsConfig(unittest.TestCase):
 
         # Reset back to template defaults
         subprocess.run([SETUP_SCRIPT, "--defaults"], check=True)
+
+    def test_scan_for_hardcoded_slugs_detects_slug_with_file_and_line(self):
+        from scripts.validate_models import scan_for_hardcoded_slugs
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            script_file = tmp / "scripts" / "foo.py"
+            script_file.parent.mkdir(parents=True)
+            script_file.write_text("# Line 1\n# Line 2\nmodel = 'gemini-4-hydrogen-high'\n", encoding="utf-8")
+
+            with self.assertRaises(ValueError) as ctx:
+                scan_for_hardcoded_slugs(root_dir=tmp)
+            msg = str(ctx.exception)
+            self.assertIn("scripts/foo.py:3", msg)
+            self.assertIn("gemini-4-hydrogen-high", msg)
+
+    def test_agent_frontmatter_generated_from_models_yml(self):
+        from scripts.validate_models import sync_agent_models
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            models_file = tmp / "models.yml"
+            models_file.write_text(
+                "builder: gemini-4-hydrogen-low\n"
+                "auditor: gemini-3.8-flash-high\n"
+                "planner: gemini-4-hydrogen-low\n"
+                "epic_planner: gemini-4-hydrogen-low\n"
+                "subagents: gemini-3.8-flash-low\n"
+                "scorer: gemini-4-hydrogen-low\n"
+                "briefer: gemini-3.8-flash-low\n",
+                encoding="utf-8",
+            )
+            agents_dir = tmp / ".cursor" / "agents"
+            agents_dir.mkdir(parents=True)
+            builder_md = agents_dir / "builder.md"
+            builder_md.write_text("---\nname: builder\nmodel: old-model\n---\nBody", encoding="utf-8")
+            interrogator_md = agents_dir / "interrogator.md"
+            interrogator_md.write_text("---\nname: interrogator\nmodel: old-model\n---\nBody", encoding="utf-8")
+
+            sync_agent_models(root_dir=tmp)
+
+            b_text = builder_md.read_text(encoding="utf-8")
+            i_text = interrogator_md.read_text(encoding="utf-8")
+            self.assertIn("model: gemini-4-hydrogen-low", b_text)
+            self.assertIn("model: gemini-3.8-flash-high", i_text)
+
+    def test_only_one_builder_and_one_interrogator_agent(self):
+        agents_dir = os.path.join(ROOT_DIR, ".cursor", "agents")
+        if os.path.exists(agents_dir):
+            files = set(os.listdir(agents_dir))
+            self.assertIn("builder.md", files)
+            self.assertIn("interrogator.md", files)
+            self.assertNotIn("builder-flash.md", files)
+            self.assertNotIn("builder-grok.md", files)
+            self.assertNotIn("interrogator-grok.md", files)
+            self.assertNotIn("evaluator-grok.md", files)
 
 
 if __name__ == "__main__":

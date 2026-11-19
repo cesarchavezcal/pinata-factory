@@ -215,7 +215,7 @@ class TestModelsValidationAndSync(unittest.TestCase):
             )
             agents_dir = tmp / ".cursor" / "agents"
             agents_dir.mkdir(parents=True)
-            drifted_agent = agents_dir / "interrogator-grok.md"
+            drifted_agent = agents_dir / "interrogator.md"
             drifted_agent.write_text("---\nmodel: grok-4.7\n---\n", encoding="utf-8")
 
             with self.assertRaises(ValueError) as ctx:

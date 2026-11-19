@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pre-prompt $brief phase before $orchestrate.
 
-Runs on a cheap model (briefer role from models.yml, default gemini-3.8-flash-low)
+Runs on a cheap model (briefer role from models.yml)
 to normalize an issue into a concise, testable task card:
   - Goal
   - Done when (testable)
@@ -49,29 +49,29 @@ def resolve_brief_path(issue_id: str | int, repo_root: Optional[Path | str] = No
 def get_briefer_model(models_path: Optional[Path | str] = None) -> str:
     path = Path(models_path) if models_path else REPO_ROOT / "models.yml"
     if not path.is_file():
-        return "gemini-3.8-flash-low"
+        return "briefer"
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
-            if isinstance(data, dict):
-                return str(data.get("briefer", "gemini-3.8-flash-low")).strip()
+            if isinstance(data, dict) and data.get("briefer"):
+                return str(data.get("briefer")).strip()
     except Exception:
         pass
-    return "gemini-3.8-flash-low"
+    return "briefer"
 
 
 def get_auditor_model(models_path: Optional[Path | str] = None) -> str:
     path = Path(models_path) if models_path else REPO_ROOT / "models.yml"
     if not path.is_file():
-        return "gemini-3.8-flash-high"
+        return "auditor"
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
-            if isinstance(data, dict):
-                return str(data.get("auditor", "gemini-3.8-flash-high")).strip()
+            if isinstance(data, dict) and data.get("auditor"):
+                return str(data.get("auditor")).strip()
     except Exception:
         pass
-    return "gemini-3.8-flash-high"
+    return "auditor"
 
 
 def extract_section(content: str, header_regex: str, next_headers_regex: str) -> str:

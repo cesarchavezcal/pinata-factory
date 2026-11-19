@@ -48,6 +48,7 @@ Skills residing in the central factory hub that govern the engineering pipeline 
 | **`merge-risk`** | Ship | Scores PR across 5 risk dimensions (1x–2x weights) | In Ship step to calculate merge readiness |
 | **`interface-engineering`** | Frontend Meta | Autonomous interface engineering orchestrator selecting specialized UI skills | In Plan/Work steps for UI tickets |
 | **`select-project`** | Intake | Interactively discovers and selects active target workspace | Pre-brief when target repository is ambiguous |
+| **`setup-models`** | Config | Guided model configuration, role mapping, and agent sync | When switching factory models or reconfiguring roles |
 | **`verify-app`** | Template | Starter template for project runtime verification | Reference only when initializing a new repo |
 
 ---

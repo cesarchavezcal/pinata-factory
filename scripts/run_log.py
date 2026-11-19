@@ -20,6 +20,9 @@ from pathlib import Path
 from typing import Any, Dict, Generator, List, Optional
 
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
 class RunLogError(Exception):
     """Base exception for RunLog failures."""
 
@@ -300,8 +303,8 @@ def main() -> None:
     rec_parser.add_argument("--result", required=True, choices=["merged", "blocked", "failed"], help="Run outcome")
     rec_parser.add_argument("--pr", type=int, default=None, help="Pull request number")
     rec_parser.add_argument("--score", "--pr-score", type=float, default=None, dest="pr_score", help="PR score (e.g. 1-10)")
-    rec_parser.add_argument("--builder", default="gemini-4-hydrogen-high", help="Builder model")
-    rec_parser.add_argument("--auditor", default="gemini-3.8-flash-high", help="Auditor model")
+    rec_parser.add_argument("--builder", default=None, help="Builder model (reads models.yml if omitted)")
+    rec_parser.add_argument("--auditor", default=None, help="Auditor model (reads models.yml if omitted)")
     rec_parser.add_argument("--review-result", choices=["approved", "changes_requested", "skipped"], default=None, help="Review outcome")
     rec_parser.add_argument("--review-rounds", type=int, default=None, help="Review rounds (1-3)")
     rec_parser.add_argument("--reviewer-model", default=None, help="Reviewer model")
@@ -328,12 +331,27 @@ def main() -> None:
             tokens_val: Any = args.tokens
             if tokens_val is not None and str(tokens_val).isdigit():
                 tokens_val = int(tokens_val)
+            builder_val = args.builder
+            auditor_val = args.auditor
+            if not builder_val or not auditor_val:
+                models_file = ROOT_DIR / "models.yml"
+                if models_file.is_file():
+                    try:
+                        import yaml
+                        m_data = yaml.safe_load(models_file.read_text(encoding="utf-8"))
+                        if isinstance(m_data, dict):
+                            builder_val = builder_val or m_data.get("builder", "builder")
+                            auditor_val = auditor_val or m_data.get("auditor", "auditor")
+                    except Exception:
+                        pass
+            builder_val = builder_val or "builder"
+            auditor_val = auditor_val or "auditor"
             rec = record_run(
                 issue=issue_val,
                 pr=args.pr,
                 result=args.result,
-                builder=args.builder,
-                auditor=args.auditor,
+                builder=builder_val,
+                auditor=auditor_val,
                 pr_score=args.pr_score,
                 review_result=args.review_result,
                 review_rounds=args.review_rounds,

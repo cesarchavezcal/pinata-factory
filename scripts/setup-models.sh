@@ -50,38 +50,32 @@ is_allowed() {
   return 1
 }
 
-# Template defaults per Decision 9
-TEMPLATE_DEFAULT_BUILDER="gemini-4-hydrogen-high"
-TEMPLATE_DEFAULT_AUDITOR="gemini-3.8-flash-high"
-TEMPLATE_DEFAULT_SUBAGENTS="gemini-3.8-flash-low"
-TEMPLATE_DEFAULT_SCORER="gemini-4-hydrogen-low"
-TEMPLATE_DEFAULT_BRIEFER="gemini-3.8-flash-low"
-
-DEFAULT_BUILDER="$TEMPLATE_DEFAULT_BUILDER"
-DEFAULT_AUDITOR="$TEMPLATE_DEFAULT_AUDITOR"
-DEFAULT_SUBAGENTS="$TEMPLATE_DEFAULT_SUBAGENTS"
-DEFAULT_SCORER="$TEMPLATE_DEFAULT_SCORER"
-DEFAULT_BRIEFER="$TEMPLATE_DEFAULT_BRIEFER"
-CURRENT_PLANNER=""
-CURRENT_EPIC_PLANNER=""
-CURRENT_SUBAGENTS=""
-CURRENT_SCORER=""
-CURRENT_BRIEFER=""
+DEFAULT_BUILDER=""
+DEFAULT_AUDITOR=""
+DEFAULT_PLANNER=""
+DEFAULT_EPIC_PLANNER=""
+DEFAULT_SUBAGENTS=""
+DEFAULT_SCORER=""
+DEFAULT_BRIEFER=""
 
 # If models.yml already exists, read existing values for defaults
 if [ -f "$MODELS_FILE" ]; then
-  CURRENT_BUILDER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('builder', ''))" 2>/dev/null || echo "")"
-  CURRENT_AUDITOR="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('auditor', ''))" 2>/dev/null || echo "")"
-  CURRENT_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('planner', ''))" 2>/dev/null || echo "")"
-  CURRENT_EPIC_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('epic_planner', ''))" 2>/dev/null || echo "")"
-  CURRENT_SUBAGENTS="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('subagents', ''))" 2>/dev/null || echo "")"
-  CURRENT_SCORER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('scorer', ''))" 2>/dev/null || echo "")"
-  CURRENT_BRIEFER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('briefer', ''))" 2>/dev/null || echo "")"
-  [ -n "$CURRENT_BUILDER" ] && DEFAULT_BUILDER="$CURRENT_BUILDER"
-  [ -n "$CURRENT_AUDITOR" ] && DEFAULT_AUDITOR="$CURRENT_AUDITOR"
-  [ -n "$CURRENT_SUBAGENTS" ] && DEFAULT_SUBAGENTS="$CURRENT_SUBAGENTS"
-  [ -n "$CURRENT_SCORER" ] && DEFAULT_SCORER="$CURRENT_SCORER"
-  [ -n "$CURRENT_BRIEFER" ] && DEFAULT_BRIEFER="$CURRENT_BRIEFER"
+  DEFAULT_BUILDER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('builder', ''))" 2>/dev/null || echo "")"
+  DEFAULT_AUDITOR="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('auditor', ''))" 2>/dev/null || echo "")"
+  DEFAULT_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('planner', ''))" 2>/dev/null || echo "")"
+  DEFAULT_EPIC_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('epic_planner', ''))" 2>/dev/null || echo "")"
+  DEFAULT_SUBAGENTS="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('subagents', ''))" 2>/dev/null || echo "")"
+  DEFAULT_SCORER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('scorer', ''))" 2>/dev/null || echo "")"
+  DEFAULT_BRIEFER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('briefer', ''))" 2>/dev/null || echo "")"
+fi
+
+# Fallback defaults from allowed models list if models.yml is missing
+if [ -z "$DEFAULT_BUILDER" ] && [ "${#ALLOWED_MODELS[@]}" -ge 2 ]; then
+  DEFAULT_BUILDER="${ALLOWED_MODELS[2]}"
+  DEFAULT_AUDITOR="${ALLOWED_MODELS[${#ALLOWED_MODELS[@]}-1]}"
+  DEFAULT_SUBAGENTS="${ALLOWED_MODELS[3]}"
+  DEFAULT_SCORER="${ALLOWED_MODELS[0]}"
+  DEFAULT_BRIEFER="${ALLOWED_MODELS[3]}"
 fi
 
 CHOSEN_BUILDER=""
@@ -132,14 +126,14 @@ while [ $# -gt 0 ]; do
       echo "Usage: ./scripts/setup-models.sh [options]"
       echo ""
       echo "Options:"
-      echo "  --defaults                   Apply template defaults (builder: gemini-4-hydrogen-high, auditor: gemini-3.8-flash-high, subagents: gemini-3.8-flash-low, scorer: gemini-4-hydrogen-low, briefer: gemini-3.8-flash-low)"
+      echo "  --defaults                   Apply template defaults from models.yml"
       echo "  --builder <model>            Builder model"
       echo "  --auditor <model>            Auditor model (must differ from builder)"
       echo "  --planner <model>            Planner model (defaults to builder)"
       echo "  --epic-planner <model>       Epic planner model (defaults to builder)"
-      echo "  --subagents <model>          Sub-agents model (defaults to gemini-3.8-flash-low)"
-      echo "  --scorer <model>             Scorer model (defaults to gemini-4-hydrogen-low)"
-      echo "  --briefer <model>            Briefer model (defaults to gemini-3.8-flash-low)"
+      echo "  --subagents <model>          Sub-agents model"
+      echo "  --scorer <model>             Scorer model"
+      echo "  --briefer <model>            Briefer model"
       echo "  -h, --help                   Show this help"
       exit 0
       ;;
@@ -151,13 +145,16 @@ while [ $# -gt 0 ]; do
 done
 
 if [ "$USE_DEFAULTS" -eq 1 ]; then
-  CHOSEN_BUILDER="$TEMPLATE_DEFAULT_BUILDER"
-  CHOSEN_AUDITOR="$TEMPLATE_DEFAULT_AUDITOR"
-  CHOSEN_PLANNER="$CHOSEN_BUILDER"
-  CHOSEN_EPIC_PLANNER="$CHOSEN_BUILDER"
-  CHOSEN_SUBAGENTS="$TEMPLATE_DEFAULT_SUBAGENTS"
-  CHOSEN_SCORER="$TEMPLATE_DEFAULT_SCORER"
-  CHOSEN_BRIEFER="$TEMPLATE_DEFAULT_BRIEFER"
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git checkout HEAD -- "$MODELS_FILE" 2>/dev/null || true
+  fi
+  CHOSEN_BUILDER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('builder', ''))" 2>/dev/null || echo "$DEFAULT_BUILDER")"
+  CHOSEN_AUDITOR="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('auditor', ''))" 2>/dev/null || echo "$DEFAULT_AUDITOR")"
+  CHOSEN_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('planner', ''))" 2>/dev/null || echo "$CHOSEN_BUILDER")"
+  CHOSEN_EPIC_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('epic_planner', ''))" 2>/dev/null || echo "$CHOSEN_BUILDER")"
+  CHOSEN_SUBAGENTS="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('subagents', ''))" 2>/dev/null || echo "$DEFAULT_SUBAGENTS")"
+  CHOSEN_SCORER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('scorer', ''))" 2>/dev/null || echo "$DEFAULT_SCORER")"
+  CHOSEN_BRIEFER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('briefer', ''))" 2>/dev/null || echo "$DEFAULT_BRIEFER")"
 fi
 
 # Interactive selection helper: all output to stderr except chosen model string
@@ -339,10 +336,8 @@ if os.path.exists(agents_dir):
         with open(fpath, 'w', encoding='utf-8') as f:
             f.write(content)
 
-    update_agent_file('builder-flash.md', builder)
-    update_agent_file('builder-grok.md', builder)
-    update_agent_file('interrogator-grok.md', auditor)
-    update_agent_file('evaluator-grok.md', auditor)
+    update_agent_file('builder.md', builder)
+    update_agent_file('interrogator.md', auditor)
     update_agent_file('routine-maker.md', builder)
 "
 

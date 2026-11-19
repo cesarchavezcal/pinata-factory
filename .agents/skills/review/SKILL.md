@@ -22,7 +22,7 @@ $orchestrate <issue>
 ## 2. Operating Protocol & Model Roles
 
 1. **Model Resolution**:
-   - Resolves the **`auditor`** role from `models.yml` (e.g. `gemini-3.8-flash-high`).
+   - Resolves the **`auditor`** role from `models.yml`.
    - Helper sub-tasks and investigations utilize **`subagents`** from `models.yml`.
    - Model names are never hardcoded in this skill.
 2. **Auditor Independence Invariant**:

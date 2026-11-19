@@ -22,7 +22,7 @@ $orchestrate <issue>
 ## 2. Operating Protocol & Model Roles
 
 1. **Model Resolution**:
-   - Resolves the **`builder`** role from `models.yml` (e.g. `gemini-4-hydrogen-high`).
+   - Resolves the **`builder`** role from `models.yml`.
    - Helper sub-tasks utilize **`subagents`** from `models.yml`.
    - Model names are never hardcoded in this skill.
 2. **Input Handoff**:

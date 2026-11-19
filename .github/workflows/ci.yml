@@ -71,7 +71,7 @@ jobs:
               throw new Error("Argon reference detected in .factory/work-item.schema.json");
             }
 
-            for (const agentFile of ["builder-flash.md", "builder-grok.md", "interrogator-grok.md"]) {
+            for (const agentFile of fs.readdirSync(".cursor/agents").filter(f => f.endsWith(".md"))) {
               const content = fs.readFileSync(".cursor/agents/" + agentFile, "utf8");
               if (/argon/i.test(content)) {
                 throw new Error("Argon reference detected in .cursor/agents/" + agentFile);

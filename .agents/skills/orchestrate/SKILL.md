@@ -20,7 +20,7 @@ $brief ──▶ $planner ──▶ $work ──▶ $review ──▶ $ship
 1. **`$brief`** ([`brief`](../brief/SKILL.md)): Pre-prompt task card normalization and clarifying questions (`briefer` role). Persists `.factory/briefs/<N>.md`.
 2. **`$planner`** ([`planner`](../planner/SKILL.md)): Codebase reconnaissance and spec synthesis (`planner` / `epic_planner` role). Auto-loads `interface-engineering` for UI. Persists `<target_repo_root>/artifacts/<id>/plan.md` and `context.md`.
 3. **`$work`** ([`work`](../work/SKILL.md)): Test-driven code construction via `tdd` and on-demand `poteto-mode` pages (`builder` role). Persists `<target_repo_root>/artifacts/<id>/test-evidence.txt`.
-4. **`$review`** ([`review`](../review/SKILL.md)): Independent runtime verification (`verify-<app>`), UI checks, autonomous PR review (`review-pr`), and adversarial audit (`interrogate`) (`auditor` role, enforcing `auditor != builder`). For high-risk PRs, launches `interrogator-grok` in a separate read-only T3 thread with configured auditor (e.g. `gemini-3.8-flash-high`). Persists `verify.md` and `audit.json`.
+4. **`$review`** ([`review`](../review/SKILL.md)): Independent runtime verification (`verify-<app>`), UI checks, autonomous PR review (`review-pr`), and adversarial audit (`interrogate`) (`auditor` role, enforcing `auditor != builder`). For high-risk PRs, launches `interrogator` in a separate read-only T3 thread with configured `auditor` from `models.yml`. Persists `verify.md` and `audit.json`.
 5. **`$ship`** ([`ship`](../ship/SKILL.md)): 5-dimension merge-risk scoring (`scorer` role) and strict 100% green CI gate for auto-merging low-risk PRs. Persists `merge-risk.json`.
 
 ---
