@@ -42,13 +42,12 @@ Run the interactive model setup script (also executed during `./scripts/init.sh`
 
 ```bash
 ./scripts/setup-models.sh
-# or via CLI flags:
-./scripts/setup-models.sh --builder gemini-4-hydrogen-high --auditor gemini-3.8-flash-high
+# or apply defaults / configure roles:
 ./scripts/setup-models.sh --defaults
 ```
 
-- **Roles in [`models.yml`](../models.yml)**: `builder`, `auditor` (**must differ from `builder`**), `planner`, `epic_planner`, `subagents`, and `scorer`.
-- **Allowed Models ([`models.allowed.yml`](../models.allowed.yml))**: `gemini-4-hydrogen-low`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-high`, `gemini-3.8-flash-low`, `gemini-3.8-flash-medium`, `gemini-3.8-flash-high`, `grok-4.7`, and `cursor-small` *(Argon, Claude, and GPT models are strictly forbidden).*
+- **Roles in [`models.yml`](../models.yml)**: `builder`, `auditor` (**must differ from `builder`**), `planner`, `epic_planner`, `subagents`, `scorer`, and `briefer`.
+- **Allowed Models ([`models.allowed.yml`](../models.allowed.yml))**: Defined strictly in `models.allowed.yml` *(Argon, Claude, and GPT models are strictly forbidden).*
 - **Model Unavailability Rule**: If a configured model is unavailable, the factory stops immediately and informs the user with zero fallback and zero retries.
 
 ---

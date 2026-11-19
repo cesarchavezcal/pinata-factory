@@ -22,7 +22,7 @@ $orchestrate <issue>
 ## 2. Operating Protocol & Model Roles
 
 1. **Model Resolution**:
-   - Resolves the **`scorer`** canonical role from `models.yml` (e.g. `gemini-3.8-flash-low`).
+   - Resolves the **`scorer`** canonical role from `models.yml`.
    - Helper sub-tasks and background monitors utilize **`subagents`** from `models.yml`.
    - Specific model names must never be hardcoded in this skill.
 2. **Deterministic Governance**:

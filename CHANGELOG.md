@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Added
+- Easy model switching via roles, models.yml, and guided setup-models ([#219](https://github.com/cesarchavezcal/subzero-agent-factory/issues/219)).
 - Enforce Rule 0 Issue-Anchor hard gate on $orchestrate and $brief intake to prevent unanchored prompt drift ([#259](https://github.com/cesarchavezcal/subzero-agent-factory/issues/259)).
 - Integrate ui-sdk skill into interface-engineering and component evolution pipeline ([#258](https://github.com/cesarchavezcal/subzero-agent-factory/issues/258)).
 - Synchronize remote default branch on project selection intake in `scripts/select_project.py` with `--pull`/`--no-pull` flags ([#254](https://github.com/cesarchavezcal/subzero-agent-factory/issues/254)).

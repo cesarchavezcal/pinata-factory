@@ -39,10 +39,10 @@ A recurring failure pattern that has met or exceeded the repetition threshold, b
 The minimum number of independent occurrences of a categorized failure class (default: 3) required before the factory graduates lessons into an actionable modification.
 
 #### Routine Maker (Skill Improver)
-The meta-agent in the outer loop that analyzes repeated lessons once the repetition threshold is breached and drafts a focused pull request targeting the relevant skill or operating rule. Powered by the configured `planner` model (`gemini-4-hydrogen-high`).
+The meta-agent in the outer loop that analyzes repeated lessons once the repetition threshold is breached and drafts a focused pull request targeting the relevant skill or operating rule. Powered by the configured `planner` model from `models.yml`.
 
 #### Evaluator
-The meta-agent in the outer loop that inspects completed work-item runs and extracts structured lessons against the quality rubrics. Powered by the configured independent `auditor` model (`gemini-3.8-flash-high`).
+The meta-agent in the outer loop that inspects completed work-item runs and extracts structured lessons against the quality rubrics. Powered by the configured independent `auditor` model from `models.yml`.
 
 #### Dual-Tier Evaluation Surface
 The ingestion contract for the evaluator: primarily ingesting repo-native artifacts (`.factory/work-items/<id>.json`, git diffs, CI results, audit logs in `artifacts/`), with optional support for deep harness session transcripts (`transcript.jsonl`) when available.

@@ -149,24 +149,16 @@ $brief ──▶ $planner ──▶ $work ──▶ $review ──▶ $ship
 
 The template lets users pick their models at setup via [`./scripts/setup-models.sh`](scripts/setup-models.sh) (or `./scripts/setup-models`). Choices are stored in [`models.yml`](models.yml) at the repo root:
 
-- **`builder`**: Implementation, testing, and bug fixing (`gemini-4-hydrogen-high`).
-- **`auditor`**: Independent adversarial code interrogation (`gemini-3.8-flash-high`). **Must differ from builder**.
-- **`planner`**: Architecture discovery, spec generation, and grilling (`gemini-4-hydrogen-high`).
-- **`epic_planner`**: Initiative epic breakdown into vertical sub-issues (`gemini-4-hydrogen-high`).
-- **`subagents`**: Auxiliary subagents and background workers (`gemini-3.8-flash-low`).
-- **`scorer`**: PR diff quality scoring (`gemini-4-hydrogen-low`).
-- **`briefer`**: Cheap pre-prompt issue normalization and clarifying questions (`gemini-3.8-flash-low`).
+- **`builder`**: Implementation, testing, and bug fixing.
+- **`auditor`**: Independent adversarial code interrogation. **Must differ from builder**.
+- **`planner`**: Architecture discovery, spec generation, and grilling.
+- **`epic_planner`**: Initiative epic breakdown into vertical sub-issues.
+- **`subagents`**: Auxiliary subagents and background workers.
+- **`scorer`**: PR diff quality scoring.
+- **`briefer`**: Cheap pre-prompt issue normalization and clarifying questions.
 
 ### Allowed Models List (`models.allowed.yml`)
-The setup script and CI checks only permit models declared in [`models.allowed.yml`](models.allowed.yml) (Gemini-only quota; zero paid API keys):
-- `gemini-4-hydrogen-low`
-- `gemini-4-hydrogen-medium`
-- `gemini-4-hydrogen-high`
-- `gemini-3.8-flash-low`
-- `gemini-3.8-flash-medium`
-- `gemini-3.8-flash-high`
-
-Committed defaults in [`models.yml`](models.yml): `builder: gemini-4-hydrogen-high`, `auditor: gemini-3.8-flash-high`, `subagents: gemini-3.8-flash-low`, `scorer: gemini-4-hydrogen-low`, `briefer: gemini-3.8-flash-low`, and `planner`, `epic_planner` defaulting to `gemini-4-hydrogen-high`.
+The setup script and CI checks only permit models declared in [`models.allowed.yml`](models.allowed.yml) (Gemini-only quota; zero paid API keys). Roles are mapped to allowed models in [`models.yml`](models.yml). Run `$setup-models` or `./scripts/setup-models.sh` to configure them.
 
 ### Strict Invariants
 - **Auditor Must Differ from Builder**: The script refuses identical models, and CI check fails on it.

@@ -249,9 +249,9 @@ class TestValidatePrProof(unittest.TestCase):
         orch_skill = (self.repo_root / ".agents" / "skills" / "orchestrate" / "SKILL.md").read_text(encoding="utf-8")
 
         for content in [impl_skill, orch_skill]:
-            self.assertIn("interrogator-grok", content)
+            self.assertIn("interrogator", content)
             self.assertRegex(content, r"(?i)separate.*(t3 thread|read-only)")
-            self.assertRegex(content, r"(?i)gemini-3\.8-flash-high")
+            self.assertRegex(content, r"(?i)auditor.*(from.*models\.yml|models\.yml)")
             self.assertRegex(content, r"(?i)auditor.*!=.*builder")
 
 
