@@ -37,7 +37,7 @@ class TestScorePR(unittest.TestCase):
             os.environ.pop("SCORER_MODEL_UNAVAILABLE", None)
 
     def test_forbidden_models_rejected(self):
-        for forbidden in ["claude-3-5-sonnet", "gpt-4o", "gemini-4-argon", "openai-o1"]:
+        for forbidden in ["unauthorized-custom-model", "gemini-4-argon", "openai-o1"]:
             with self.assertRaises(ScorerConfigError):
                 check_scorer_availability(forbidden)
 

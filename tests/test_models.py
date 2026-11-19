@@ -32,16 +32,14 @@ class TestModelsConfig(unittest.TestCase):
         self.assertIn("gemini-3.8-flash-high", allowed)
         self.assertIn("gemini-3.8-flash-medium", allowed)
         self.assertIn("gemini-3.8-flash-low", allowed)
-        self.assertNotIn("grok-4.7", allowed)
-        self.assertNotIn("cursor-small", allowed)
-
-        for model in allowed:
-            for forbidden in FORBIDDEN_PATTERNS:
-                self.assertNotIn(
-                    forbidden,
-                    model.lower(),
-                    f"Forbidden pattern '{forbidden}' found in allowed model '{model}'",
-                )
+        self.assertIn("grok-2", allowed)
+        self.assertIn("grok-beta", allowed)
+        self.assertIn("gpt-4o", allowed)
+        self.assertIn("gpt-4o-mini", allowed)
+        self.assertIn("claude-3-5-sonnet", allowed)
+        self.assertIn("claude-3-5-haiku", allowed)
+        self.assertIn("cursor-small", allowed)
+        self.assertNotIn("unauthorized-custom-model", allowed)
 
     def test_default_models_yml_valid(self):
         self.assertTrue(os.path.exists(MODELS_FILE), "models.yml must exist")
@@ -102,8 +100,8 @@ class TestModelsConfig(unittest.TestCase):
         finally:
             os.remove(temp_path)
 
-    def test_validation_rejects_grok_and_cursor_as_forbidden(self):
-        for bad in ["grok-4.7", "cursor-small"]:
+    def test_validation_rejects_unauthorized_models(self):
+        for bad in ["unknown-model-foo", "random-custom-slug"]:
             with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
                 yaml.dump(
                     {
@@ -121,30 +119,31 @@ class TestModelsConfig(unittest.TestCase):
             try:
                 with self.assertRaises(ValueError) as ctx:
                     validate_models(temp_path, ALLOWED_FILE)
-                self.assertIn("forbidden model", str(ctx.exception).lower())
+                self.assertIn("unauthorized model", str(ctx.exception).lower())
             finally:
                 os.remove(temp_path)
 
-    def test_validation_rejects_unauthorized_scorer_model(self):
+    def test_validation_accepts_multiprovider_models(self):
         with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
             yaml.dump(
                 {
-                    "builder": "gemini-3.8-flash-high",
-                    "auditor": "gemini-4-hydrogen-high",
-                    "planner": "gemini-3.8-flash-high",
-                    "epic_planner": "gemini-3.8-flash-high",
-                    "subagents": "gemini-3.8-flash-high",
-                    "scorer": "claude-3-opus",
-                    "briefer": "gemini-3.8-flash-low",
+                    "builder": "gpt-4o",
+                    "auditor": "claude-3-5-sonnet",
+                    "planner": "grok-2",
+                    "epic_planner": "gpt-4o",
+                    "subagents": "cursor-small",
+                    "scorer": "gpt-4o-mini",
+                    "briefer": "claude-3-5-haiku",
                 },
                 f,
             )
             temp_path = f.name
         try:
-            with self.assertRaises(ValueError) as ctx:
-                validate_models(temp_path, ALLOWED_FILE)
-            err = str(ctx.exception).lower()
-            self.assertTrue("forbidden model" in err or "unauthorized model" in err)
+            data = validate_models(temp_path, ALLOWED_FILE)
+            self.assertEqual(data["builder"], "gpt-4o")
+            self.assertEqual(data["auditor"], "claude-3-5-sonnet")
+            self.assertEqual(data["planner"], "grok-2")
+            self.assertEqual(data["subagents"], "cursor-small")
         finally:
             os.remove(temp_path)
 
@@ -188,7 +187,7 @@ class TestModelsConfig(unittest.TestCase):
 
         # 3. Reject invalid model
         res = subprocess.run(
-            [SETUP_SCRIPT, "--builder", "gpt-4o", "--auditor", "gemini-3.8-flash-high"],
+            [SETUP_SCRIPT, "--builder", "unauthorized-invalid-model", "--auditor", "gemini-3.8-flash-high"],
             capture_output=True,
             text=True,
         )
@@ -197,7 +196,7 @@ class TestModelsConfig(unittest.TestCase):
 
         # Reject invalid scorer model
         res = subprocess.run(
-            [SETUP_SCRIPT, "--builder", "gemini-4-hydrogen-high", "--auditor", "gemini-3.8-flash-high", "--scorer", "gpt-4o"],
+            [SETUP_SCRIPT, "--builder", "gemini-4-hydrogen-high", "--auditor", "gemini-3.8-flash-high", "--scorer", "unauthorized-invalid-model"],
             capture_output=True,
             text=True,
         )

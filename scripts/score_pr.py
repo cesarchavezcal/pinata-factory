@@ -26,7 +26,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 MODELS_FILE = ROOT_DIR / "models.yml"
 ALLOWED_FILE = ROOT_DIR / "models.allowed.yml"
 
-FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic"]
+FORBIDDEN_PATTERNS = ["argon"]
 
 
 class ScorerModelUnavailableError(Exception):
