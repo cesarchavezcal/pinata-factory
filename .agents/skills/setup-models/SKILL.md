@@ -46,8 +46,8 @@ When assigning models to roles, the skill follows cost and capability tiering:
 ## 3. Interactive Protocol
 
 When executed interactively:
-1. **Query Available Models**: Reads allowed model slugs from `models.allowed.yml`.
-2. **Prompt for Selection**: Prompts César to select available models or accept proposed assignments.
+1. **Query Available Models**: First checks live environment capabilities using `orchestrator_capabilities` or runs `python3 scripts/sync_orchestrator_models.py --sync` to ensure `models.allowed.yml` contains all active, enabled models across installed providers. Reads allowed model slugs from `models.allowed.yml`.
+2. **Prompt for Selection**: Prompts César to select available models or accept proposed assignments, without artificial subset filtering.
 3. **Validate Invariants**:
    - Rejects unlisted or prohibited model families.
    - Forbids assigning the same model to both `builder` and `auditor`.

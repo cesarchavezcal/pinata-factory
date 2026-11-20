@@ -21,6 +21,16 @@ if [ ! -f "$ALLOWED_FILE" ]; then
   exit 1
 fi
 
+# If --from-orchestrator was passed in args, sync before reading allowed models
+for arg in "$@"; do
+  if [ "$arg" = "--from-orchestrator" ]; then
+    if [ -f "$ROOT_DIR/scripts/sync_orchestrator_models.py" ]; then
+      python3 "$ROOT_DIR/scripts/sync_orchestrator_models.py" --sync 2>/dev/null || true
+    fi
+    break
+  fi
+done
+
 # Load allowed models into bash array using python3
 ALLOWED_MODELS=()
 while IFS='' read -r line; do
@@ -122,11 +132,18 @@ while [ $# -gt 0 ]; do
       CHOSEN_BRIEFER="${2:-}"
       shift 2
       ;;
+    --from-orchestrator)
+      if [ -f "$ROOT_DIR/scripts/sync_orchestrator_models.py" ]; then
+        python3 "$ROOT_DIR/scripts/sync_orchestrator_models.py" --sync 2>/dev/null || true
+      fi
+      shift
+      ;;
     -h|--help)
       echo "Usage: ./scripts/setup-models.sh [options]"
       echo ""
       echo "Options:"
       echo "  --defaults                   Apply template defaults from models.yml"
+      echo "  --from-orchestrator          Sync allowed models from orchestrator capabilities first"
       echo "  --builder <model>            Builder model"
       echo "  --auditor <model>            Auditor model (must differ from builder)"
       echo "  --planner <model>            Planner model (defaults to builder)"

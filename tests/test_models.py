@@ -309,6 +309,57 @@ class TestModelsConfig(unittest.TestCase):
             self.assertNotIn("evaluator-grok.md", files)
 
 
+    def test_sync_orchestrator_models_parsing_and_fallback(self):
+        from scripts.sync_orchestrator_models import extract_allowed_models_from_capabilities, sync_models_allowed_file
+        
+        sample_caps = {
+            "providers": [
+                {
+                    "providerInstanceId": "codex",
+                    "canRunChildTask": False,
+                    "constraints": ["Provider instance is disabled."]
+                },
+                {
+                    "providerInstanceId": "antigravity",
+                    "canRunChildTask": True,
+                    "constraints": [],
+                    "models": [
+                        {"id": "gemini-4-hydrogen", "options": [{"id": "thinking_level", "values": ["low", "medium", "high"]}]},
+                        {"id": "gemini-3.8-flash", "options": [{"id": "thinking_level", "values": ["low", "medium", "high"]}]},
+                        {"id": "gemini-4-argon", "options": []}  # forbidden pattern
+                    ]
+                },
+                {
+                    "providerInstanceId": "grok",
+                    "canRunChildTask": True,
+                    "constraints": [],
+                    "models": [
+                        {"id": "grok-4.7"},
+                        {"id": "grok-4.6"}
+                    ]
+                }
+            ]
+        }
+        extracted = extract_allowed_models_from_capabilities(sample_caps)
+        self.assertIn("gemini-4-hydrogen-high", extracted)
+        self.assertIn("gemini-3.8-flash-low", extracted)
+        self.assertIn("grok-4.7", extracted)
+        # Verify forbidden argon is excluded
+        for m in extracted:
+            self.assertNotIn("argon", m.lower())
+
+        with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
+            f.write("models:\n  - gemini-4-hydrogen-high\n  - custom-existing\n")
+            temp_path = f.name
+        try:
+            updated = sync_models_allowed_file(temp_path, extracted)
+            self.assertIn("grok-4.7", updated)
+            self.assertIn("custom-existing", updated)
+        finally:
+            os.remove(temp_path)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
