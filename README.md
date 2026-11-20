@@ -88,7 +88,7 @@ For legacy self-contained repositories derived directly from the template before
 
 - **First-Time Sync Ready**: If the target repo does not yet have `.factory/template-sync.json`, the script fetches the manifest from the template ref via `gh` auth, uses it to drive the sync, and includes `.factory/template-sync.json` in the synced files.
 - **Remote Target (`--target <path>`)**: Can be run from a template checkout against another local repo; both the dirty-tree guard and the template self-guard apply to the target repo rather than the script location.
-- **Explicit Manifest ([`.factory/template-sync.json`](.factory/template-sync.json))**: Syncs only managed factory paths (`.factory/template-sync.json`, `.github/workflows/*`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `scripts/*`, `.agents/skills/*`, `.cursor/rules`, `.cursor/agents`, `AGENTS.md`, `skills-lock.json`, `.factory/work-item.schema.json`, `.factory/WORK-ITEM.example.json`) and never touches application code or `.factory/config.json`.
+- **Explicit Manifest ([`.factory/template-sync.json`](.factory/template-sync.json))**: Syncs only managed factory paths (`.factory/template-sync.json`, `.github/workflows/*`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `scripts/*`, `.agents/agents/*`, `.agents/rules/*`, `.agents/skills/*`, `AGENTS.md`, `skills-lock.json`, `.factory/work-item.schema.json`, `.factory/WORK-ITEM.example.json`) and never touches application code or `.factory/config.json`.
 - **Idempotent**: Prints a diff summary and creates no branch or PR when nothing changed.
 - **Version Tracking ([`.factory/template-version`](.factory/template-version))**: Records the synced 40-character template commit SHA.
 
@@ -178,7 +178,10 @@ The setup script and CI checks only permit models declared in [`models.allowed.y
 ├── models.allowed.yml                           # Allowed model list for the template
 ├── models.yml                                   # Configured roles to model mappings
 ├── skills-lock.json                             # Locked official skills (mattpocock/skills + pstack)
-├── .agents/skills/                              # Official skills + five runners + interface engineering
+├── .agents/
+│   ├── agents/                                  # Stage Agents (orchestrate, brief, planner, work, review, ship, routine-maker)
+│   ├── rules/                                   # Always-on factory & interface-engineering rules
+│   └── skills/                                  # Official skills + thin Stage Agent launchers + interface engineering
 │   ├── orchestrate/                             # Unified top-level orchestrator interface
 │   ├── brief/                                   # Stage 1: Pre-prompt task card normalization
 │   ├── planner/                                 # Stage 2: Spec synthesis & codebase scout
@@ -199,9 +202,6 @@ The setup script and CI checks only permit models declared in [`models.allowed.y
 │   ├── tdd/
 │   ├── poteto-mode/
 │   └── verify-app/
-├── .cursor/
-│   ├── rules/factory.mdc                        # Always-applied factory rules
-│   └── agents/                                  # Builder (Flash/Grok) & Interrogator (Grok) profiles
 ├── .factory/
 │   ├── config.json                              # Generic factory & model routing configuration
 │   ├── template-sync.json                       # Explicit manifest of managed template sync paths

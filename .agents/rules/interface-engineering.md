@@ -1,6 +1,6 @@
 ---
+trigger: always_on
 description: Interface Engineering entry points (/interface-init, /interface-plan, /interface-audit) and lifecycle orchestration rules.
-alwaysApply: true
 ---
 
 # Interface Engineering Rules & Entry Points

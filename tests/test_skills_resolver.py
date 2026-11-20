@@ -7,8 +7,10 @@ from pathlib import Path
 
 from scripts.skills_resolver import (
     clean_agents_overlay,
+    clean_rules_overlay,
     clean_skills_overlay,
     resolve_agents_overlay,
+    resolve_rules_overlay,
     resolve_skills_overlay,
 )
 
@@ -128,6 +130,25 @@ class TestSkillsResolver(unittest.TestCase):
         self.assertEqual(cleaned, 2)
         self.assertFalse((local_agents_dir / "orchestrate.md").exists())
         self.assertTrue((local_agents_dir / "planner.md").is_file())
+
+    def test_symlinks_and_cleans_global_rules_into_worktree(self):
+        global_rules_dir = self.root / "global_rules"
+        global_rules_dir.mkdir(parents=True)
+        for name in ("factory.md", "interface-engineering.md"):
+            (global_rules_dir / name).write_text(f"# Global {name}\n", encoding="utf-8")
+
+        summary = resolve_rules_overlay(
+            target_worktree=self.worktree_dir,
+            global_rules_dir=global_rules_dir,
+        )
+        local_rules_dir = self.worktree_dir / ".agents" / "rules"
+        self.assertEqual(summary["factory.md"], "global_symlink")
+        self.assertEqual(summary["interface-engineering.md"], "global_symlink")
+        self.assertTrue((local_rules_dir / "factory.md").is_symlink())
+
+        cleaned = clean_rules_overlay(self.worktree_dir)
+        self.assertEqual(cleaned, 2)
+        self.assertFalse((local_rules_dir / "factory.md").exists())
 
 
 if __name__ == "__main__":

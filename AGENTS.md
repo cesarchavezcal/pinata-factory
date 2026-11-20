@@ -6,7 +6,7 @@ Detailed references:
 - **Setup & Bootstrapping**: [`docs/setup.md`](docs/setup.md)
 - **Model Configurations**: [`models.yml`](models.yml) and [`models.allowed.yml`](models.allowed.yml)
 - **Merge & Governance Policy**: [`docs/merge-policy.md`](docs/merge-policy.md)
-- **Rules & Invariants**: [`.cursor/rules/factory.mdc`](.cursor/rules/factory.mdc)
+- **Rules & Invariants**: [`.agents/rules/factory.md`](.agents/rules/factory.md)
 - **Skills Catalog**: [`SKILLS.md`](SKILLS.md)
 
 ---

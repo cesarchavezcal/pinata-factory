@@ -7,7 +7,7 @@ import unittest
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLES_PATH = os.path.join(REPO_ROOT, "docs", "interface-engineering", "examples.md")
 ADAPTATION_PATH = os.path.join(REPO_ROOT, "docs", "interface-engineering", "adaptation.md")
-CURSOR_RULE_PATH = os.path.join(REPO_ROOT, ".cursor", "rules", "interface-engineering.mdc")
+INTERFACE_RULE_PATH = os.path.join(REPO_ROOT, ".agents", "rules", "interface-engineering.md")
 PINATA_PATH = "/Users/cesaradalbertochavezcalderon/Personal/pinata-website"
 
 
@@ -64,8 +64,8 @@ class TestInterfaceEngineeringE2E(unittest.TestCase):
 
     def test_user_facing_entry_points(self):
         """Verifies entry points /interface-init, /interface-plan, and /interface-audit are configured."""
-        self.assertTrue(os.path.exists(CURSOR_RULE_PATH), "interface-engineering.mdc rule missing")
-        with open(CURSOR_RULE_PATH, "r", encoding="utf-8") as f:
+        self.assertTrue(os.path.exists(INTERFACE_RULE_PATH), ".agents/rules/interface-engineering.md rule missing")
+        with open(INTERFACE_RULE_PATH, "r", encoding="utf-8") as f:
             rule_content = f.read()
 
         self.assertIn("/interface-init", rule_content)

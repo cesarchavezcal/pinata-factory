@@ -1,0 +1,35 @@
+{
+  "status": "RUN",
+  "model": "gemini-3.8-flash-high",
+  "auditor": "gemini-3.8-flash-high",
+  "builder": "gemini-4-hydrogen-high",
+  "skill": "interrogate",
+  "verdict": "PASS",
+  "summary": "no verified findings",
+  "reviewer_thread_id": "0cf2a474-ff49-480a-8b0f-b4bd62467afa",
+  "reviewers": [
+    {
+      "model": "gemini-3.8-flash-high",
+      "thread_id": "0cf2a474-ff49-480a-8b0f-b4bd62467afa",
+      "commands": [
+        {
+          "command": "python3 scripts/validate_models.py",
+          "output": "\u2713 models.yml is valid and synchronized"
+        },
+        {
+          "command": "python3 scripts/validate_conventions.py branch",
+          "output": "Branch 'chore/273-retire-cursor-dir' conforms to Conventional Branch."
+        },
+        {
+          "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+          "output": "Ran 469 tests in 23.310s\n\nOK"
+        }
+      ],
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "timestamp": "2026-11-20T22:21:31.153586+00:00",
+  "issue": 273,
+  "pr": null
+}

@@ -1,6 +1,6 @@
 ---
+trigger: always_on
 description: Subzero Agent Factory (Subzero) — Multi-Model Autonomous Pipeline (High-Level Orchestrators + Matt Pocock + pstack Autopilot-full)
-alwaysApply: true
 ---
 
 # Subzero Agent Factory Rules (Codename: Subzero)

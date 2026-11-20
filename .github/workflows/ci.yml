@@ -71,10 +71,10 @@ jobs:
               throw new Error("Argon reference detected in .factory/work-item.schema.json");
             }
 
-            for (const agentFile of fs.readdirSync(".cursor/agents").filter(f => f.endsWith(".md"))) {
-              const content = fs.readFileSync(".cursor/agents/" + agentFile, "utf8");
+            for (const agentFile of fs.readdirSync(".agents/agents").filter(f => f.endsWith(".md"))) {
+              const content = fs.readFileSync(".agents/agents/" + agentFile, "utf8");
               if (/argon/i.test(content)) {
-                throw new Error("Argon reference detected in .cursor/agents/" + agentFile);
+                throw new Error("Argon reference detected in .agents/agents/" + agentFile);
               }
             }
 
@@ -83,9 +83,9 @@ jobs:
               throw new Error("gemini-4-argon reference detected in AGENTS.md");
             }
 
-            const rawRules = fs.readFileSync(".cursor/rules/factory.mdc", "utf8");
+            const rawRules = fs.readFileSync(".agents/rules/factory.md", "utf8");
             if (/gemini-4-argon/i.test(rawRules)) {
-              throw new Error("gemini-4-argon reference detected in .cursor/rules/factory.mdc");
+              throw new Error("gemini-4-argon reference detected in .agents/rules/factory.md");
             }
 
             // Invariant: No Argon in model registries
@@ -102,9 +102,9 @@ jobs:
               ".factory/template-sync.json",
               ".github/workflows/*",
               "scripts/*",
+              ".agents/agents/*",
+              ".agents/rules/*",
               ".agents/skills/*",
-              ".cursor/rules",
-              ".cursor/agents",
               "AGENTS.md",
               "models.allowed.yml"
             ];

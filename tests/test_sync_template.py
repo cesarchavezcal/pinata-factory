@@ -129,6 +129,9 @@ class TestSyncTemplate(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(target_dir, ".github", "PULL_REQUEST_TEMPLATE.md")))
             self.assertTrue(os.path.exists(os.path.join(target_dir, ".agents", "agents", "orchestrate.md")))
             self.assertTrue(os.path.exists(os.path.join(target_dir, ".agents", "agents", "planner.md")))
+            self.assertTrue(os.path.exists(os.path.join(target_dir, ".agents", "rules", "factory.md")))
+            self.assertTrue(os.path.exists(os.path.join(target_dir, ".agents", "rules", "interface-engineering.md")))
+            self.assertFalse(os.path.exists(os.path.join(target_dir, ".cursor")))
 
             # 4. Check preserved paths were NOT overwritten
             with open(models_path) as f:

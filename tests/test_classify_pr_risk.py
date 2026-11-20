@@ -323,6 +323,16 @@ class TestClassifyPRRisk(unittest.TestCase):
         self.assertTrue(res['requires_cesar'])
         self.assertTrue(any('adr 0001' in r.lower() or 'agent' in r.lower() for r in res['reasons']))
 
+    def test_rules_dir_change_is_high_risk(self):
+        stats = [
+            {'path': '.agents/rules/factory.md', 'additions': 3, 'deletions': 1},
+        ]
+        res = classify_pr_risk.classify_file_stats(stats)
+        self.assertEqual(res['classification'], 'high-risk')
+        self.assertTrue(res['is_high_risk'])
+        self.assertTrue(res['requires_cesar'])
+        self.assertTrue(any('adr 0001' in r.lower() or 'rule' in r.lower() for r in res['reasons']))
+
 
 if __name__ == '__main__':
     unittest.main()

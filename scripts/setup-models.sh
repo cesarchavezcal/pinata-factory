@@ -337,24 +337,11 @@ if os.path.exists(cfg_path):
         json.dump(cfg, f, indent=2)
         f.write('\n')
 
-# 2. Update .cursor/agents/* and .agents/agents/* via validate_models.sync_agent_models
+# 2. Update .agents/agents/* via validate_models.sync_agent_models
 import sys
 sys.path.insert(0, root)
 from scripts.validate_models import sync_agent_models
 sync_agent_models(root, os.path.join(root, 'models.yml'))
-
-agents_dir = os.path.join(root, '.cursor', 'agents')
-if os.path.exists(agents_dir):
-    for fname in ('builder.md', 'interrogator.md', 'routine-maker.md'):
-        fpath = os.path.join(agents_dir, fname)
-        if not os.path.exists(fpath):
-            continue
-        with open(fpath, 'r', encoding='utf-8') as f:
-            content = f.read()
-        updated = re.sub(r'up to 2 attempts|max 2 attempts|max 2 retries', '1 attempt', content)
-        if updated != content:
-            with open(fpath, 'w', encoding='utf-8') as f:
-                f.write(updated)
 "
 
 # Validate written configuration

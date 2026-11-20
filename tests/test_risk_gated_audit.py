@@ -201,7 +201,7 @@ class TestModelsValidationAndSync(unittest.TestCase):
             self.assertIn("hardcoded", str(ctx.exception).lower())
 
     def test_validate_models_checks_agent_files_sync(self):
-        """validate_models fails if .cursor/agents/* frontmatter models drift from models.yml."""
+        """validate_models fails if .agents/agents/* frontmatter models drift from models.yml."""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
             models_file = tmp / "models.yml"
@@ -210,14 +210,15 @@ class TestModelsValidationAndSync(unittest.TestCase):
                 "auditor: gemini-3.8-flash-high\n"
                 "planner: gemini-4-hydrogen-high\n"
                 "epic_planner: gemini-4-hydrogen-high\n"
-                "subagents: cursor-small\n"
-                "scorer: gemini-4-hydrogen-low\n",
+                "subagents: gemini-3.8-flash-low\n"
+                "scorer: gemini-4-hydrogen-low\n"
+                "briefer: gemini-3.8-flash-low\n",
                 encoding="utf-8",
             )
-            agents_dir = tmp / ".cursor" / "agents"
+            agents_dir = tmp / ".agents" / "agents"
             agents_dir.mkdir(parents=True)
-            drifted_agent = agents_dir / "interrogator.md"
-            drifted_agent.write_text("---\nmodel: grok-4.7\n---\n", encoding="utf-8")
+            drifted_agent = agents_dir / "review.md"
+            drifted_agent.write_text("---\nname: review\nrole: auditor\nmodel: pro\n---\n", encoding="utf-8")
 
             with self.assertRaises(ValueError) as ctx:
                 validate_models.validate_agents_sync(models_path=models_file, agents_dir=agents_dir)
