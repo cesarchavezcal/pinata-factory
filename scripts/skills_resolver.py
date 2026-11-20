@@ -19,6 +19,70 @@ logger = logging.getLogger("skills_resolver")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_GLOBAL_SKILLS_DIR = ROOT_DIR / ".agents" / "skills"
+DEFAULT_GLOBAL_AGENTS_DIR = ROOT_DIR / ".agents" / "agents"
+
+
+def _overlay_entries(
+    global_dir: Path,
+    target_dir: Path,
+    dirs_only: bool,
+    exclude_names: Optional[List[str]] = None,
+) -> Dict[str, str]:
+    """Symlink entries from global_dir into target_dir, preserving local non-symlinks."""
+    target_dir.mkdir(parents=True, exist_ok=True)
+    excluded_set = set(exclude_names or [])
+    summary: Dict[str, str] = {}
+
+    if not global_dir.is_dir():
+        logger.warning("Global directory not found at %s", global_dir)
+        return summary
+
+    for entry in sorted(global_dir.iterdir()):
+        if entry.name.startswith("."):
+            continue
+        if dirs_only and not entry.is_dir():
+            continue
+        if not dirs_only and (not entry.is_file() or entry.suffix != ".md"):
+            continue
+
+        name = entry.name
+        if name in excluded_set:
+            summary[name] = "excluded"
+            continue
+
+        target_path = target_dir / name
+        if target_path.exists() or target_path.is_symlink():
+            if not target_path.is_symlink():
+                summary[name] = "local_preserved"
+                continue
+            try:
+                target_path.unlink()
+            except OSError:
+                pass
+
+        try:
+            target_path.symlink_to(entry.resolve(), target_is_directory=dirs_only)
+            summary[name] = "global_symlink"
+        except Exception as e:
+            logger.error("Failed to symlink %s: %s", name, e)
+            summary[name] = f"error: {e}"
+
+    return summary
+
+
+def _clean_overlay_dir(target_dir: Path) -> int:
+    """Remove symlinks inside target_dir while leaving local files/dirs intact."""
+    if not target_dir.is_dir():
+        return 0
+    removed = 0
+    for entry in target_dir.iterdir():
+        if entry.is_symlink():
+            try:
+                entry.unlink()
+                removed += 1
+            except OSError as e:
+                logger.error("Failed to remove symlink %s: %s", entry, e)
+    return removed
 
 
 def resolve_skills_overlay(
@@ -26,78 +90,31 @@ def resolve_skills_overlay(
     global_skills_dir: Optional[Path | str] = None,
     exclude_skills: Optional[List[str]] = None,
 ) -> Dict[str, str]:
-    """Overlays global core skills into worktree .agents/skills via symlinks.
-
-    Returns a summary dictionary: {skill_name: resolution_status}
-    where resolution_status is one of: 'global_symlink', 'local_preserved', 'excluded'.
-    """
+    """Overlays global core skills into worktree .agents/skills via symlinks."""
     g_dir = Path(global_skills_dir or DEFAULT_GLOBAL_SKILLS_DIR).resolve()
-    wt_dir = Path(target_worktree).resolve()
-    target_skills_dir = wt_dir / ".agents" / "skills"
+    target_skills_dir = Path(target_worktree).resolve() / ".agents" / "skills"
+    return _overlay_entries(g_dir, target_skills_dir, dirs_only=True, exclude_names=exclude_skills)
 
-    target_skills_dir.mkdir(parents=True, exist_ok=True)
-    excluded_set = set(exclude_skills or [])
-    summary: Dict[str, str] = {}
 
-    if not g_dir.is_dir():
-        logger.warning("Global skills directory not found at %s", g_dir)
-        return summary
-
-    for entry in sorted(g_dir.iterdir()):
-        if not entry.is_dir() or entry.name.startswith("."):
-            continue
-
-        skill_name = entry.name
-
-        # 1. Exclusion filter
-        if skill_name in excluded_set:
-            summary[skill_name] = "excluded"
-            continue
-
-        target_skill_path = target_skills_dir / skill_name
-
-        # 2. Local precedence collision check
-        if target_skill_path.exists() or target_skill_path.is_symlink():
-            if not target_skill_path.is_symlink():
-                # Real local directory or file -> preserve local precedence
-                summary[skill_name] = "local_preserved"
-                continue
-            else:
-                # Existing symlink -> remove and re-link cleanly
-                try:
-                    target_skill_path.unlink()
-                except OSError:
-                    pass
-
-        # 3. Create symlink from global skills to worktree
-        try:
-            target_skill_path.symlink_to(entry.resolve(), target_is_directory=True)
-            summary[skill_name] = "global_symlink"
-        except Exception as e:
-            logger.error("Failed to symlink skill %s: %s", skill_name, e)
-            summary[skill_name] = f"error: {e}"
-
-    return summary
+def resolve_agents_overlay(
+    target_worktree: Path | str,
+    global_agents_dir: Optional[Path | str] = None,
+    exclude_agents: Optional[List[str]] = None,
+) -> Dict[str, str]:
+    """Overlays global Stage Agents into worktree .agents/agents via symlinks."""
+    g_dir = Path(global_agents_dir or DEFAULT_GLOBAL_AGENTS_DIR).resolve()
+    target_agents_dir = Path(target_worktree).resolve() / ".agents" / "agents"
+    return _overlay_entries(g_dir, target_agents_dir, dirs_only=False, exclude_names=exclude_agents)
 
 
 def clean_skills_overlay(target_worktree: Path | str) -> int:
     """Removes all symlinked global skills from worktree, preserving project-local skills."""
-    wt_dir = Path(target_worktree).resolve()
-    target_skills_dir = wt_dir / ".agents" / "skills"
+    return _clean_overlay_dir(Path(target_worktree).resolve() / ".agents" / "skills")
 
-    if not target_skills_dir.is_dir():
-        return 0
 
-    removed = 0
-    for entry in target_skills_dir.iterdir():
-        if entry.is_symlink():
-            try:
-                entry.unlink()
-                removed += 1
-            except OSError as e:
-                logger.error("Failed to remove symlink %s: %s", entry, e)
-
-    return removed
+def clean_agents_overlay(target_worktree: Path | str) -> int:
+    """Removes all symlinked global agents from worktree, preserving project-local agents."""
+    return _clean_overlay_dir(Path(target_worktree).resolve() / ".agents" / "agents")
 
 
 def find_target_verify_skill(
@@ -174,13 +191,14 @@ def main(args: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="External Factory Layered Skills Resolver")
     parser.add_argument("--worktree", required=True, help="Target project worktree directory")
     parser.add_argument("--global-skills", default=None, help="Global core skills directory")
+    parser.add_argument("--global-agents", default=None, help="Global stage agents directory")
     parser.add_argument("--exclude", nargs="*", default=[], help="Skills to exclude")
     parser.add_argument("--clean", action="store_true", help="Remove all overlay symlinks")
 
     parsed = parser.parse_args(args)
 
     if parsed.clean:
-        count = clean_skills_overlay(parsed.worktree)
+        count = clean_skills_overlay(parsed.worktree) + clean_agents_overlay(parsed.worktree)
         print(f"Removed {count} overlay symlinks from {parsed.worktree}")
         return 0
 
@@ -189,6 +207,14 @@ def main(args: Optional[List[str]] = None) -> int:
         global_skills_dir=parsed.global_skills,
         exclude_skills=parsed.exclude,
     )
+    agents_dir = Path(parsed.global_agents or DEFAULT_GLOBAL_AGENTS_DIR)
+    if agents_dir.is_dir():
+        agent_summary = resolve_agents_overlay(
+            target_worktree=parsed.worktree,
+            global_agents_dir=agents_dir,
+        )
+        for name, status in agent_summary.items():
+            summary[f"agents/{name}"] = status
     for name, status in sorted(summary.items()):
         print(f"  {name}: {status}")
     return 0

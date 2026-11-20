@@ -1,0 +1,61 @@
+{
+  "issue": "271",
+  "rating": "medium",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Code changes align directly with ticket scope: feat(orchestrate): migrate runners to .agents/agents and integrate grill-with-docs"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Touches protected agent control plane path: .agents/agents/brief.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/orchestrate.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/planner.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/review.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/ship.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/work.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/brief/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/orchestrate/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/planner/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/review/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/ship/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/work/SKILL.md (ADR 0001)",
+        "Touches protected factory config path: .factory/briefs/271.md",
+        "Touches protected factory config path: .factory/template-sync.json",
+        "Touches protected skill evolution / control plane path: AGENTS.md (ADR 0001)",
+        "Touches protected script automation path: scripts/brief.py",
+        "Touches protected script automation path: scripts/classify_pr_risk.py",
+        "Touches protected script automation path: scripts/setup-models.sh",
+        "Touches protected script automation path: scripts/skills_resolver.py",
+        "Touches protected script automation path: scripts/validate_models.py"
+      ]
+    },
+    "verification": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Independent interrogate audit passed with 0 findings (/Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/cunner/artifacts/271/audit.json)"
+      ]
+    },
+    "rollback": {
+      "verdict": "low",
+      "emoji": "\u2705",
+      "reasons": [
+        "Standard code changes with clean git revert path (two-way door)"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Exceptions and failure modes are explicitly caught and surfaced"
+      ]
+    }
+  },
+  "timestamp": "2026-11-20T21:51:19.781022+00:00"
+}

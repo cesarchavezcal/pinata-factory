@@ -44,5 +44,17 @@ class TestPlannerRunner(unittest.TestCase):
         # Must enforce pure planning invariant
         self.assertIn("zero", content.lower())
 
+        # Must integrate grill-with-docs (gated) and reference .agents/agents/planner.md
+        self.assertIn("grill-with-docs", content)
+        self.assertIn(".agents/agents/planner.md", content)
+
+    def test_planner_agent_integrates_gated_grill_with_docs(self):
+        agent_path = ROOT_DIR / ".agents" / "agents" / "planner.md"
+        self.assertTrue(agent_path.is_file(), ".agents/agents/planner.md must exist")
+        content = agent_path.read_text(encoding="utf-8")
+        self.assertIn("grill-with-docs", content)
+        self.assertIn("CONTEXT.md", content)
+        self.assertIn("epic_planner", content)
+
 if __name__ == "__main__":
     unittest.main()

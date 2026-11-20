@@ -49,7 +49,7 @@ class TestSharedRulesAndSkillIndex(unittest.TestCase):
 
         # Must index core global planning, build, and review skills
         core_skills = [
-            "wayfinder", "to-spec", "to-tickets", "domain-modeling",
+            "wayfinder", "grill-with-docs", "to-spec", "to-tickets", "domain-modeling",
             "poteto-mode", "tdd", "review-pr", "interrogate", "merge-risk",
             "interface-engineering", "select-project", "verify-app"
         ]

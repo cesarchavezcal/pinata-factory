@@ -1,0 +1,35 @@
+{
+  "status": "RUN",
+  "model": "gemini-3.8-flash-high",
+  "auditor": "gemini-3.8-flash-high",
+  "builder": "gemini-4-hydrogen-high",
+  "skill": "interrogate",
+  "verdict": "PASS",
+  "summary": "no verified findings",
+  "reviewer_thread_id": "92a91239-5524-440e-89dc-160c4ea470b6",
+  "reviewers": [
+    {
+      "model": "gemini-3.8-flash-high",
+      "thread_id": "92a91239-5524-440e-89dc-160c4ea470b6",
+      "commands": [
+        {
+          "command": "python3 scripts/validate_models.py",
+          "output": "\u2713 models.yml is valid and synchronized"
+        },
+        {
+          "command": "python3 scripts/brief.py --issue 271 --check",
+          "output": "\u2713 Brief for issue #271 is complete and ready for $orchestrate."
+        },
+        {
+          "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+          "output": "Ran 467 tests in 23.173s\n\nOK"
+        }
+      ],
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "timestamp": "2026-11-20T21:51:12.914331+00:00",
+  "issue": 271,
+  "pr": null
+}

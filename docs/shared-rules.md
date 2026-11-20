@@ -18,10 +18,11 @@ Under high context windows, agents (specifically Gemini models) must strictly re
 
 ## 1. Single-Thread Discipline
 
-- **One Thread at a Time**: Factory operations proceed through a single active execution thread per task/issue.
+- **One Thread at a Time**: Factory operations proceed through a single active parent orchestration thread per task/issue, delegating each Stage Agent (`.agents/agents/*.md`) sequentially into an isolated child context/thread.
 - **No Concurrent Race Conditions**: Agents must never spawn competing builder threads on the same worktree or branch.
-- **Isolated Worktrees**: When autonomous work is dispatched across tasks, it operates in dedicated, isolated git worktrees managed by `factory_runner.py`.
-- **Clean Handoffs**: Work passes between pipeline stages strictly through persistent handoff files (`.factory/briefs/<N>.md`, `artifacts/<id>/plan.md`, `test-evidence.txt`, `verify.md`, `audit.json`, `merge-risk.json`) rather than accumulative chat transcripts.
+- **Isolated Worktrees**: When autonomous work is dispatched across tasks, it operates in dedicated, isolated git worktrees managed by `factory_runner.py` (with `.agents/skills/` and `.agents/agents/` overlaid via `skills_resolver.py`).
+- **Clean Handoffs**: Work passes between Stage Agents strictly through persistent handoff files (`.factory/briefs/<N>.md`, `artifacts/<id>/plan.md`, `test-evidence.txt`, `verify.md`, `audit.json`, `merge-risk.json`) rather than accumulative chat transcripts.
+- **Domain Grilling Split (`grill-with-docs`)**: `brief` performs only a read-only `CONTEXT.md` check (halting only on direct contradictions); `planner` runs gated interactive `grill-with-docs` (updating `CONTEXT.md` and `docs/adr/` as decisions crystallize).
 
 ---
 
@@ -49,7 +50,7 @@ Pull request merges are governed strictly by the Subzero 3-tier risk classificat
 | :--- | :--- | :--- |
 | **`low-risk`** | Docs-only, tests-only, or small fix under 50 lines touching zero protected paths. | **Auto-merges** if and only if **100% of CI checks pass** (zero failing, zero pending, including non-test checks such as `archive-artifacts`). |
 | **`normal`** | Standard code changes ($\ge 50$ lines) touching zero protected paths. | Requires approval from autonomous reviewer agent (`review-pr`) + 100% green CI before auto-merge. |
-| **`high-risk`** | Touches auth, secrets, workflows, branch rules, deps, models, migrations, deploy, core factory config, or skill files. | **HALTS autonomous merge**. Strictly requires manual sign-off from César (`cesarchavezcal`). |
+| **`high-risk`** | Touches auth, secrets, workflows, branch rules, deps, models, migrations, deploy, core factory config, `.agents/skills/`, `.agents/agents/`, or `AGENTS.md`. | **HALTS autonomous merge**. Strictly requires manual sign-off from César (`cesarchavezcal`). |
 
 - **Zero Pending/Failing Gate**: A PR cannot merge while any check is failing or pending.
 - **No Branch Deletions**: Never pass `--delete-branch` to `gh pr merge`.

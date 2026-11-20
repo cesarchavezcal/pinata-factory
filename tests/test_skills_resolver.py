@@ -5,7 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.skills_resolver import clean_skills_overlay, resolve_skills_overlay
+from scripts.skills_resolver import (
+    clean_agents_overlay,
+    clean_skills_overlay,
+    resolve_agents_overlay,
+    resolve_skills_overlay,
+)
 
 
 class TestSkillsResolver(unittest.TestCase):
@@ -98,6 +103,31 @@ class TestSkillsResolver(unittest.TestCase):
         # Local skill is untouched
         self.assertTrue(local_custom.exists())
         self.assertFalse(local_custom.is_symlink())
+
+    def test_symlinks_and_cleans_global_agents_into_worktree(self):
+        global_agents_dir = self.root / "global_agents"
+        global_agents_dir.mkdir(parents=True)
+        for name in ("orchestrate.md", "brief.md", "planner.md"):
+            (global_agents_dir / name).write_text(f"# Global {name}\n", encoding="utf-8")
+
+        local_agents_dir = self.worktree_dir / ".agents" / "agents"
+        local_agents_dir.mkdir(parents=True)
+        (local_agents_dir / "planner.md").write_text("# Local planner override\n", encoding="utf-8")
+
+        summary = resolve_agents_overlay(
+            target_worktree=self.worktree_dir,
+            global_agents_dir=global_agents_dir,
+        )
+        self.assertEqual(summary["orchestrate.md"], "global_symlink")
+        self.assertEqual(summary["brief.md"], "global_symlink")
+        self.assertEqual(summary["planner.md"], "local_preserved")
+        self.assertTrue((local_agents_dir / "orchestrate.md").is_symlink())
+        self.assertFalse((local_agents_dir / "planner.md").is_symlink())
+
+        cleaned = clean_agents_overlay(self.worktree_dir)
+        self.assertEqual(cleaned, 2)
+        self.assertFalse((local_agents_dir / "orchestrate.md").exists())
+        self.assertTrue((local_agents_dir / "planner.md").is_file())
 
 
 if __name__ == "__main__":

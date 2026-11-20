@@ -146,6 +146,58 @@ def determine_risk_tier(labels: List[Any], body: str, title: str) -> str:
     return "low"
 
 
+def check_glossary_context(
+    body: str,
+    title: str,
+    repo_root: Optional[Path | str] = None,
+) -> Tuple[List[str], List[str]]:
+    """Read-only CONTEXT.md glossary check returning (contradictions, notes)."""
+    root = resolve_repo_root(repo_root)
+    context_file = root / "CONTEXT.md"
+    if not context_file.is_file():
+        return [], []
+
+    ctx_text = context_file.read_text(encoding="utf-8", errors="replace")
+    issue_text = f"{title}\n{body}"
+    lower_issue = issue_text.lower()
+
+    contradictions: List[str] = []
+    notes: List[str] = []
+
+    # Direct HITL Delivery Gate contradiction check
+    if "HITL Delivery Gate" in ctx_text:
+        mentions_protected = any(
+            p in lower_issue for p in (".agents/skills/", ".agents/agents/", "agents.md")
+        )
+        mentions_auto_merge = bool(
+            re.search(r"\bauto[- ]?merg(?:e|ing)\b", lower_issue)
+        ) and not bool(
+            re.search(r"\b(?:never|no|not|forbid|block)\b[^.\n]{0,40}\bauto[- ]?merg", lower_issue)
+        )
+        if mentions_protected and mentions_auto_merge:
+            contradictions.append(
+                "CONTEXT.md (HITL Delivery Gate) forbids auto-merging edits to `.agents/skills/`, "
+                "`.agents/agents/`, or `AGENTS.md`—should those changes stay human-gated (WAIT FOR CÉSAR)?"
+            )
+
+    # Extract quoted/single-word _Avoid_ aliases as non-blocking glossary notes
+    for match in re.finditer(r"_Avoid_:\s*(.+)", ctx_text):
+        avoid_line = match.group(1).strip()
+        quoted_terms = re.findall(r"['\"]([^'\"]+)['\"]", avoid_line)
+        candidates = quoted_terms or [t.strip(" .`") for t in avoid_line.split(",")]
+        for cand in candidates:
+            # Check meaningful words/phrases from the avoid specification
+            tokens = [tok for tok in re.findall(r"[a-zA-Z][a-zA-Z0-9_-]{3,}", cand) if tok.lower() not in ("the", "calling", "referring", "using", "agent", "stage")]
+            for tok in tokens:
+                if re.search(rf"\b{re.escape(tok.lower())}\b", lower_issue):
+                    notes.append(
+                        f"Issue mentions `{tok}` (flagged in CONTEXT.md `_Avoid_`: {cand}); verify canonical terminology in `planner`."
+                    )
+                    break
+
+    return contradictions, notes
+
+
 def formulate_clarifying_questions(issue_data: Dict[str, Any], parsed: Dict[str, str]) -> List[str]:
     """Formulate exactly 3-4 concrete clarifying questions when task card is incomplete."""
     title = issue_data.get("title", "")
@@ -190,6 +242,7 @@ def generate_brief(
     risk_tier = determine_risk_tier(labels, body, title)
     parsed = parse_task_card(body)
     complete = is_task_card_complete(parsed, body)
+    glossary_contradictions, glossary_notes = check_glossary_context(body, title, repo_root=repo_root)
 
     # Check answers provided
     parsed_answers: Dict[str, str] = {}
@@ -206,7 +259,7 @@ def generate_brief(
     has_unanswered = False
     questions: List[str] = []
 
-    if complete:
+    if complete and not glossary_contradictions:
         # Task card is already complete -> normalize and skip questions
         goal = parsed["goal"]
         done_when = parsed["done_when"]
@@ -240,9 +293,14 @@ def generate_brief(
         open_questions_section = "None (all resolved)"
 
     else:
-        # Incomplete issue and no answers yet -> Ask 3-4 questions and stop
+        # Incomplete issue or direct CONTEXT.md contradiction -> Ask 3-4 questions and stop
         has_unanswered = True
-        questions = formulate_clarifying_questions(issue_data, parsed)
+        questions = list(glossary_contradictions)
+        if not complete:
+            for q in formulate_clarifying_questions(issue_data, parsed):
+                if q not in questions:
+                    questions.append(q)
+        questions = questions[:4]
         goal = parsed.get("goal") or f"Resolve issue #{issue_num}: {title}"
         done_when = parsed.get("done_when") or "Pending César's answers to clarifying questions below"
         dont_touch = parsed.get("dont_touch") or "Pending César's answers"
@@ -279,6 +337,13 @@ def generate_brief(
         open_questions_section,
         "",
     ]
+
+    if glossary_notes:
+        brief_lines.extend([
+            "## Domain glossary note",
+            *[f"- {note}" for note in glossary_notes],
+            "",
+        ])
 
     return "\n".join(brief_lines), has_unanswered, questions
 

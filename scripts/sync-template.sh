@@ -40,6 +40,7 @@ usage() {
 TARGET_DIR=""
 TEMPLATE_REPO=""
 TARGET_REF=""
+EXPLICIT_REF=0
 SYNC_BRANCH=""
 BASE_BRANCH=""
 SOURCE_DIR=""
@@ -59,6 +60,7 @@ while [ "$#" -gt 0 ]; do
       ;;
     --ref)
       TARGET_REF="${2:-}"
+      EXPLICIT_REF=1
       shift 2
       ;;
     --repo)
@@ -223,7 +225,7 @@ if [ -n "$SOURCE_DIR" ]; then
   echo "📂 Using local template source: $SOURCE_DIR"
   mkdir -p "$TEMPLATE_DIR"
   tar -C "$SOURCE_DIR" --exclude='.worktrees' --exclude='.factory/worktrees' --exclude='__pycache__' --exclude='*.pyc' -cf - . | tar -C "$TEMPLATE_DIR" -xf -
-  if [ -d "$TEMPLATE_DIR/.git" ] && [ -n "$TARGET_REF" ]; then
+  if [ "$EXPLICIT_REF" -eq 1 ] && [ -d "$TEMPLATE_DIR/.git" ] && [ -n "$TARGET_REF" ]; then
     git -C "$TEMPLATE_DIR" checkout --quiet "$TARGET_REF" 2>/dev/null || true
   fi
 else
