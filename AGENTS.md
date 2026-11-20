@@ -27,12 +27,12 @@ Under high context windows, agents (specifically Gemini models) must strictly re
 
 Only GitHub or Linear issues carrying the **`agent`** label are processed. Ignore all others.
 
-The unified orchestrator is **`$orchestrate`** ([`.agents/skills/orchestrate/SKILL.md`](.agents/skills/orchestrate/SKILL.md)), coordinating the five runners in sequence:
-- **`$brief <#N>`** ([`brief`](.agents/skills/brief/SKILL.md)): Cheap pre-prompt phase on `briefer` model normalizing task cards into `.factory/briefs/<N>.md`.
-- **`$planner <#N>`** ([`planner`](.agents/skills/planner/SKILL.md)): Architecture reconnaissance, spec synthesis, and vertical slicing (`plan.md`).
-- **`$work <#N>`** ([`work`](.agents/skills/work/SKILL.md)): Test-driven code construction via `tdd` and on-demand `poteto-mode` pages (`test-evidence.txt`).
-- **`$review <#N>`** ([`review`](.agents/skills/review/SKILL.md)): Independent runtime verification, UI checks, and adversarial audit (`verify.md`, `audit.json`).
-- **`$ship <#N>`** ([`ship`](.agents/skills/ship/SKILL.md)): 5-category merge-risk scoring and strict 100% green CI gate for low-risk auto-merging (`merge-risk.json`).
+The unified orchestrator is **`$orchestrate`** ([`.agents/agents/orchestrate.md`](.agents/agents/orchestrate.md), loaded in the root session via [`.agents/skills/orchestrate/SKILL.md`](.agents/skills/orchestrate/SKILL.md)), coordinating the five Stage Agents in isolated child contexts/threads across Antigravity, T3 Code, and Orca:
+- **`$brief <#N>`** ([`brief`](.agents/agents/brief.md)): Cheap pre-prompt Stage Agent on `briefer` model with a read-only `CONTEXT.md` glossary check, normalizing task cards into `.factory/briefs/<N>.md`.
+- **`$planner <#N>`** ([`planner`](.agents/agents/planner.md)): Architecture reconnaissance, gated `grill-with-docs` grilling, spec synthesis, and vertical slicing (`plan.md`).
+- **`$work <#N>`** ([`work`](.agents/agents/work.md)): Test-driven code construction via `tdd` and on-demand `poteto-mode` pages (`test-evidence.txt`).
+- **`$review <#N>`** ([`review`](.agents/agents/review.md)): Independent runtime verification, UI checks, and adversarial audit (`verify.md`, `audit.json`).
+- **`$ship <#N>`** ([`ship`](.agents/agents/ship.md)): 5-category merge-risk scoring and strict 100% green CI gate for low-risk auto-merging (`merge-risk.json`).
 
 ### Plan-Then-Build Protocol
 1. Check task card for **Goal**, **Done when**, and **Don't touch**.

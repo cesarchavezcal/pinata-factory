@@ -337,25 +337,24 @@ if os.path.exists(cfg_path):
         json.dump(cfg, f, indent=2)
         f.write('\n')
 
-# 2. Update .cursor/agents/*
+# 2. Update .cursor/agents/* and .agents/agents/* via validate_models.sync_agent_models
+import sys
+sys.path.insert(0, root)
+from scripts.validate_models import sync_agent_models
+sync_agent_models(root, os.path.join(root, 'models.yml'))
+
 agents_dir = os.path.join(root, '.cursor', 'agents')
 if os.path.exists(agents_dir):
-    def update_agent_file(fname, model_val):
+    for fname in ('builder.md', 'interrogator.md', 'routine-maker.md'):
         fpath = os.path.join(agents_dir, fname)
         if not os.path.exists(fpath):
-            return
+            continue
         with open(fpath, 'r', encoding='utf-8') as f:
             content = f.read()
-        content = re.sub(r'(^model:\s*).*$', r'\g<1>' + model_val, content, flags=re.MULTILINE)
-        content = re.sub(r'up to 2 attempts', '1 attempt', content)
-        content = re.sub(r'max 2 attempts', '1 attempt', content)
-        content = re.sub(r'max 2 retries', '1 attempt', content)
-        with open(fpath, 'w', encoding='utf-8') as f:
-            f.write(content)
-
-    update_agent_file('builder.md', builder)
-    update_agent_file('interrogator.md', auditor)
-    update_agent_file('routine-maker.md', builder)
+        updated = re.sub(r'up to 2 attempts|max 2 attempts|max 2 retries', '1 attempt', content)
+        if updated != content:
+            with open(fpath, 'w', encoding='utf-8') as f:
+                f.write(updated)
 "
 
 # Validate written configuration

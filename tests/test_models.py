@@ -297,6 +297,52 @@ class TestModelsConfig(unittest.TestCase):
             self.assertIn("model: gemini-4-hydrogen-low", b_text)
             self.assertIn("model: gemini-3.8-flash-high", i_text)
 
+    def test_stage_agents_frontmatter_synced_and_exempt_from_hardcoded_slug_scan(self):
+        from scripts.validate_models import scan_for_hardcoded_slugs, sync_agent_models, validate_agents_sync
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            (tmp / "models.allowed.yml").write_text(
+                (Path(ROOT_DIR) / "models.allowed.yml").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            models_file = tmp / "models.yml"
+            models_file.write_text(
+                "builder: gemini-4-hydrogen-low\n"
+                "auditor: gemini-3.8-flash-high\n"
+                "planner: gemini-4-hydrogen-high\n"
+                "epic_planner: gemini-4-hydrogen-high\n"
+                "subagents: gemini-3.8-flash-low\n"
+                "scorer: gemini-4-hydrogen-low\n"
+                "briefer: gemini-3.8-flash-low\n",
+                encoding="utf-8",
+            )
+            stage_agents_dir = tmp / ".agents" / "agents"
+            stage_agents_dir.mkdir(parents=True)
+            role_map = {
+                "orchestrate.md": ("inherit", "coordinator"),
+                "brief.md": ("old-model", "briefer"),
+                "planner.md": ("old-model", "planner"),
+                "work.md": ("old-model", "builder"),
+                "review.md": ("old-model", "auditor"),
+                "ship.md": ("old-model", "scorer"),
+            }
+            for fname, (m, role) in role_map.items():
+                (stage_agents_dir / fname).write_text(
+                    f"---\nname: {fname[:-3]}\nrole: {role}\nmodel: {m}\n---\nBody\n",
+                    encoding="utf-8",
+                )
+
+            sync_agent_models(root_dir=tmp)
+            validate_agents_sync(str(models_file), str(stage_agents_dir), str(tmp / "models.allowed.yml"))
+            scan_for_hardcoded_slugs(root_dir=tmp)
+
+            self.assertIn("model: gemini-3.8-flash-low", (stage_agents_dir / "brief.md").read_text(encoding="utf-8"))
+            self.assertIn("model: gemini-4-hydrogen-high", (stage_agents_dir / "planner.md").read_text(encoding="utf-8"))
+            self.assertIn("model: gemini-4-hydrogen-low", (stage_agents_dir / "work.md").read_text(encoding="utf-8"))
+            self.assertIn("model: gemini-3.8-flash-high", (stage_agents_dir / "review.md").read_text(encoding="utf-8"))
+            self.assertIn("model: gemini-4-hydrogen-low", (stage_agents_dir / "ship.md").read_text(encoding="utf-8"))
+
     def test_only_one_builder_and_one_interrogator_agent(self):
         agents_dir = os.path.join(ROOT_DIR, ".cursor", "agents")
         if os.path.exists(agents_dir):

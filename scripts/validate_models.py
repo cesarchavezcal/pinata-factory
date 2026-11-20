@@ -147,13 +147,28 @@ def extract_frontmatter(content):
     return {}
 
 
+CURSOR_AGENT_ROLE_MAP = {
+    "builder.md": "builder",
+    "interrogator.md": "auditor",
+    "routine-maker.md": "builder",
+}
+
+STAGE_AGENT_ROLE_MAP = {
+    "orchestrate.md": None,
+    "brief.md": "briefer",
+    "planner.md": "planner",
+    "work.md": "builder",
+    "review.md": "auditor",
+    "ship.md": "scorer",
+}
+
+
 def validate_agents_sync(models_path, agents_dir, allowed_path=None):
-    """Validate that .cursor/agents/* frontmatter models match models.yml and allowed list."""
+    """Validate that .cursor/agents/* and .agents/agents/* frontmatter models match models.yml and allowed list."""
     if not os.path.exists(agents_dir):
         return
     models_data = load_yaml(models_path)
-    builder_model = str(models_data.get("builder", "")).strip()
-    auditor_model = str(models_data.get("auditor", "")).strip()
+    role_map = STAGE_AGENT_ROLE_MAP if ".agents" in os.path.normpath(agents_dir) else CURSOR_AGENT_ROLE_MAP
 
     allowed_models = []
     if allowed_path and os.path.exists(allowed_path):
@@ -186,52 +201,44 @@ def validate_agents_sync(models_path, agents_dir, allowed_path=None):
         if allowed_models and agent_model not in allowed_models:
             errors.append(f"Agent '{fname}' uses unauthorized model '{agent_model}' not in allowed models")
 
-        # Specific agent role checks
-        if fname == "builder.md":
-            if builder_model and agent_model != builder_model:
-                errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml builder '{builder_model}'")
-
-        elif fname == "interrogator.md":
-            if auditor_model and agent_model != auditor_model:
-                errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml auditor '{auditor_model}'")
-
-        elif fname == "routine-maker.md":
-            if builder_model and agent_model != builder_model:
-                errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml builder '{builder_model}'")
+        role_key = role_map.get(fname)
+        if role_key:
+            expected_model = str(models_data.get(role_key, "")).strip()
+            if expected_model and agent_model != expected_model:
+                errors.append(f"Agent drift: {fname} model '{agent_model}' does not match models.yml {role_key} '{expected_model}'")
 
     if errors:
         raise ValueError("\n".join(errors))
 
 
 def sync_agent_models(root_dir=None, models_path=None):
-    """Synchronize .cursor/agents/*.md model frontmatter from models.yml."""
+    """Synchronize .cursor/agents/*.md and .agents/agents/*.md model frontmatter from models.yml."""
     from pathlib import Path
     root = Path(root_dir).resolve() if root_dir else Path(__file__).resolve().parent.parent
     m_path = Path(models_path).resolve() if models_path else root / "models.yml"
     if not m_path.is_file():
         return
     models_data = load_yaml(m_path)
-    builder_model = str(models_data.get("builder", "")).strip()
-    auditor_model = str(models_data.get("auditor", "")).strip()
 
-    agents_dir = root / ".cursor" / "agents"
-    if not agents_dir.is_dir():
-        return
-
-    def update_agent(fname, model_slug):
-        fpath = agents_dir / fname
-        if not fpath.is_file():
+    def update_agent_dir(agents_dir: Path, role_map: dict):
+        if not agents_dir.is_dir():
             return
-        content = fpath.read_text(encoding="utf-8")
-        updated = re.sub(r"(^model:\s*).*$", r"\g<1>" + model_slug, content, flags=re.MULTILINE)
-        if updated != content:
-            fpath.write_text(updated, encoding="utf-8")
+        for fname, role_key in role_map.items():
+            if not role_key:
+                continue
+            model_slug = str(models_data.get(role_key, "")).strip()
+            if not model_slug:
+                continue
+            fpath = agents_dir / fname
+            if not fpath.is_file():
+                continue
+            content = fpath.read_text(encoding="utf-8")
+            updated = re.sub(r"(^model:\s*).*$", r"\g<1>" + model_slug, content, flags=re.MULTILINE)
+            if updated != content:
+                fpath.write_text(updated, encoding="utf-8")
 
-    if builder_model:
-        update_agent("builder.md", builder_model)
-        update_agent("routine-maker.md", builder_model)
-    if auditor_model:
-        update_agent("interrogator.md", auditor_model)
+    update_agent_dir(root / ".cursor" / "agents", CURSOR_AGENT_ROLE_MAP)
+    update_agent_dir(root / ".agents" / "agents", STAGE_AGENT_ROLE_MAP)
 
 
 def scan_for_hardcoded_slugs(root_dir=None):
@@ -302,11 +309,11 @@ def scan_for_hardcoded_slugs(root_dir=None):
             except Exception:
                 continue
 
-            is_cursor_agent = ".cursor/agents" in rel_str and rel_str.endswith(".md")
+            is_managed_agent = (".cursor/agents" in rel_str or ".agents/agents" in rel_str) and rel_str.endswith(".md")
 
             for line_num, line in enumerate(lines, start=1):
-                # In .cursor/agents/*.md, allow frontmatter model: <slug> line generated from models.yml
-                if is_cursor_agent and line_num <= 10 and re.match(r"^model:\s*\S+", line.strip()):
+                # In managed agent *.md files, allow frontmatter model: <slug> line generated from models.yml
+                if is_managed_agent and line_num <= 10 and re.match(r"^model:\s*\S+", line.strip()):
                     continue
 
                 matches = slug_regex.findall(line)
@@ -345,6 +352,7 @@ def main():
     allowed_path = os.environ.get("MODELS_ALLOWED_YML", os.path.join(root_dir, "models.allowed.yml"))
     config_path = os.path.join(root_dir, ".factory", "config.json")
     agents_dir = os.path.join(root_dir, ".cursor", "agents")
+    stage_agents_dir = os.path.join(root_dir, ".agents", "agents")
     poteto_path = os.path.join(root_dir, ".agents", "skills", "poteto-mode", "SKILL.md")
 
     if "--sync-agents" in sys.argv:
@@ -354,6 +362,7 @@ def main():
         data = validate_models(models_path, allowed_path)
         validate_config_sync(models_path, config_path)
         validate_agents_sync(models_path, agents_dir, allowed_path)
+        validate_agents_sync(models_path, stage_agents_dir, allowed_path)
         validate_poteto_mode_defaults(poteto_path)
         scan_for_hardcoded_slugs(root_dir)
 

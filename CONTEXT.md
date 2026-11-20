@@ -12,7 +12,16 @@ The end-state of this initiative: an **Automated Self-Improvement Outer Loop** t
 ### Core Glossary
 
 #### Inner Factory Loop
-The operational task-execution cycle that ingests an `agent`-labeled issue, plans, builds test-first, verifies runtime behavior, interrogates with an independent auditor, and squash-merges to `main`.
+The operational task-execution cycle that ingests an `agent`-labeled issue, briefs, plans, builds test-first, verifies runtime behavior, interrogates with an independent auditor, and squash-merges to `main`.
+
+#### Orchestrator
+The root coordination layer (`orchestrate`) that validates issue anchoring and sequentially delegates work across **Stage Agents** via discrete handoff artifacts.
+
+#### Stage Agent
+An isolated lifecycle executor (`brief`, `planner`, `work`, `review`, `ship`) with explicit scope, tool permissions, and handoff outputs. _Avoid_: Referring to a Stage Agent strictly by its Model Role noun (e.g., calling `review` "the interrogator").
+
+#### Model Role
+A capability slot (`briefer`, `planner`, `epic_planner`, `builder`, `auditor`, `scorer`, `subagents`) mapped to a concrete model configuration to separate execution authority from model choice.
 
 #### Self-Improvement Outer Loop
 The asynchronous evaluative cycle operating outside the inner factory loop that reviews completed work-items, scores session transcripts against quality rubrics, accumulates lessons, and synthesizes improvements to the factory's skill library.
@@ -58,7 +67,7 @@ The standardized scoring criteria applied to completed runs:
 A mandatory, structured section within any self-improvement PR linking the proposed skill or prompt change directly to the accumulated lessons, work-item IDs, and failure rubrics that necessitated the modification.
 
 #### HITL Delivery Gate
-The strict safety boundary dictating that while ordinary feature and bugfix PRs can auto-merge upon passing CI and independent Grok audit, all self-evolution pull requests modifying `.agents/skills/` or `AGENTS.md` require human review and explicit manual merge.
+The strict safety boundary dictating that while ordinary feature and bugfix PRs can auto-merge upon passing CI and independent Grok audit, all self-evolution pull requests modifying `.agents/skills/`, `.agents/agents/`, or `AGENTS.md` require human review and explicit manual merge.
 
 #### Interface Engineering
 The modular, 9-skill architecture embedded in the Subzero Agent Factory that guides agents to plan, compose, validate, and evolve frontend interfaces from product-specific design systems and component registries, enforcing the disciplined `Reuse -> Compose -> Extend -> Create` lifecycle.

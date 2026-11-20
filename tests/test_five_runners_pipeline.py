@@ -135,5 +135,26 @@ class TestFiveRunnersPipeline(unittest.TestCase):
             self.assertEqual(res["categories"]["verification"]["verdict"], "poor")
             self.assertIn("missing", res["categories"]["verification"]["reasons"][0].lower())
 
+    def test_stage_agents_exist_with_roles_and_orchestrator_delegates(self):
+        agents_dir = ROOT_DIR / ".agents" / "agents"
+        expected_roles = {
+            "orchestrate": "coordinator",
+            "brief": "briefer",
+            "planner": "planner",
+            "work": "builder",
+            "review": "auditor",
+            "ship": "scorer",
+        }
+        for name, role in expected_roles.items():
+            agent_file = agents_dir / f"{name}.md"
+            self.assertTrue(agent_file.is_file(), f"Stage agent .agents/agents/{name}.md must exist")
+            text = agent_file.read_text(encoding="utf-8")
+            self.assertIn(f"name: {name}", text)
+            self.assertIn(f"role: {role}", text)
+
+        orch_skill = (self.skills_dir / "orchestrate" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn(".agents/agents/", orch_skill)
+
+
 if __name__ == "__main__":
     unittest.main()

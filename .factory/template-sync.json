@@ -8,6 +8,7 @@
     ".github/ISSUE_TEMPLATE/*",
     ".github/PULL_REQUEST_TEMPLATE.md",
     "scripts/*",
+    ".agents/agents/*",
     ".agents/skills/*",
     ".cursor/rules",
     ".cursor/agents",

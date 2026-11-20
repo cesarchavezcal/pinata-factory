@@ -4,24 +4,25 @@ This index catalogs active skills across the **Subzero Agent Factory**. Agents m
 
 ---
 
-## 1. Global Hub Layer (`.agents/skills/`)
+## 1. Global Hub Layer (`.agents/agents/` & `.agents/skills/`)
 
-Skills residing in the central factory hub that govern the engineering pipeline across all projects.
+Stage Agents (`.agents/agents/*.md`) and thin launcher / helper skills (`.agents/skills/`) residing in the central factory hub that govern the engineering pipeline across all projects.
 
-### A. The Five Runners & Router
-| Skill Name | Role | Purpose | When to Load |
+### A. Stage Agents (`.agents/agents/`) & Thin Launchers (`.agents/skills/`)
+| Stage Agent | Model Role | Purpose | When Loaded |
 | :--- | :--- | :--- | :--- |
-| **`brief`** | `briefer` | Pre-prompt normalization and clarifying inquiry | On every request to produce `.factory/briefs/<N>.md` |
-| **`planner`** | `planner` / `epic_planner` | Architecture reconnaissance, spec synthesis, and slicing | In planning phase to produce `plan.md` |
+| **`brief`** | `briefer` | Pre-prompt normalization, read-only `CONTEXT.md` check, clarifying inquiry | On every request to produce `.factory/briefs/<N>.md` |
+| **`planner`** | `planner` / `epic_planner` | Architecture reconnaissance, gated `grill-with-docs`, spec synthesis, and slicing | In planning phase to produce `plan.md` |
 | **`work`** | `builder` | Test-driven code construction (Red-Green-Refactor) | In build phase after plan approval |
 | **`review`** | `auditor` | Independent verification, UI checks, and adversarial audit | In review phase after build completes |
 | **`ship`** | `scorer` | Merge-risk scoring and policy-compliant merge execution | In final stage to evaluate risk and merge |
-| **`orchestrate`** | Coordinator | Sequential dispatcher executing the five runners in order | Default high-level entrypoint |
+| **`orchestrate`** | Coordinator | Parent Stage Agent delegating the five Stage Agents in isolated child contexts | Default high-level entrypoint (root session) |
 
 ### B. Core Planning Skills
 | Skill Name | Category | Primary Purpose | When to Load |
 | :--- | :--- | :--- | :--- |
 | **`wayfinder`** | Planning | Maps codebase architecture, modules, and seams | In Plan step before synthesizing spec |
+| **`grill-with-docs`** | Planning | Challenges plan against `CONTEXT.md`, code, and ADRs one question at a time | Gated in `planner` when domain ambiguities, epics, or `/grill-with-docs` apply |
 | **`to-spec`** | Planning | Synthesizes conversation and recon into testable spec | In Plan step to write `artifacts/<id>/plan.md` |
 | **`to-tickets`** | Planning | Decomposes spec into vertical tracer-bullet sub-issues | In Plan step when decomposing an epic |
 | **`domain-modeling`** | Planning | Builds and aligns domain models and project glossary | In Plan step for complex domain logic |

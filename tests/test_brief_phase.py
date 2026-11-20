@@ -336,6 +336,84 @@ class TestBriefIssueAnchor(unittest.TestCase):
         self.assertIn("scripts/create_issue.py", res.stderr)
 
 
+class TestBriefGlossaryCheck(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp(prefix="test_brief_glossary_")
+        self.repo_root = Path(self.tmpdir)
+        (self.repo_root / "models.allowed.yml").write_text(
+            (REPO_ROOT / "models.allowed.yml").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        (self.repo_root / "models.yml").write_text(
+            (REPO_ROOT / "models.yml").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        (self.repo_root / "CONTEXT.md").write_text(
+            "# CONTEXT.md\n\n"
+            "#### Stage Agent\n"
+            "An isolated lifecycle executor (`brief`, `planner`, `work`, `review`, `ship`). "
+            "_Avoid_: calling `review` 'the interrogator'.\n\n"
+            "#### HITL Delivery Gate\n"
+            "All pull requests modifying `.agents/skills/`, `.agents/agents/`, or `AGENTS.md` require human review and explicit manual merge.\n",
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    def test_brief_halts_on_direct_context_contradiction(self):
+        issue_data = {
+            "number": 301,
+            "title": "Auto-merge .agents/agents/ edits",
+            "body": (
+                "## Goal\n"
+                "Allow auto-merge for pull requests touching .agents/agents/ when CI passes.\n\n"
+                "## Done when\n"
+                "- PRs modifying .agents/agents/ auto-merge cleanly\n\n"
+                "## Don't touch\n"
+                "- Unrelated scripts\n"
+            ),
+            "labels": [{"name": "enhancement"}],
+        }
+        brief_content, has_unanswered, questions = brief.generate_brief(
+            issue_data=issue_data,
+            repo_root=self.repo_root,
+        )
+        self.assertTrue(has_unanswered)
+        self.assertTrue(any("HITL Delivery Gate" in q or "CONTEXT.md" in q for q in questions))
+        self.assertIn("Awaiting César's response", brief_content)
+
+    def test_brief_flags_avoid_alias_as_note_without_blocking_complete_card(self):
+        issue_data = {
+            "number": 302,
+            "title": "Update review timeout",
+            "body": (
+                "## Goal\n"
+                "Update the interrogator timeout when running verification checks.\n\n"
+                "## Done when\n"
+                "- Timeout updated in review config\n\n"
+                "## Don't touch\n"
+                "- models.yml\n"
+            ),
+            "labels": [{"name": "enhancement"}],
+        }
+        context_before = (self.repo_root / "CONTEXT.md").read_text(encoding="utf-8")
+        brief_content, has_unanswered, _ = brief.generate_brief(
+            issue_data=issue_data,
+            repo_root=self.repo_root,
+        )
+        self.assertFalse(has_unanswered)
+        self.assertIn("Domain glossary note", brief_content)
+        self.assertEqual((self.repo_root / "CONTEXT.md").read_text(encoding="utf-8"), context_before)
+
+    def test_brief_agent_has_readonly_glossary_check(self):
+        agent_file = REPO_ROOT / ".agents" / "agents" / "brief.md"
+        self.assertTrue(agent_file.is_file(), ".agents/agents/brief.md must exist")
+        text = agent_file.read_text(encoding="utf-8")
+        self.assertIn("CONTEXT.md", text)
+        self.assertIn("read-only", text.lower())
+
+
 if __name__ == "__main__":
     unittest.main()
 
