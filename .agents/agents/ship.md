@@ -1,9 +1,16 @@
 ---
 name: ship
 description: Stage 5 Ship Agent. Computes 5-dimension merge risk, verifies 100% green CI, and enforces low-risk auto-merge vs WAIT FOR CÉSAR.
+mainAgent: true
+subagent: true
+model: flash
 role: scorer
-model: gemini-4-hydrogen-low
-readonly: false
+tools:
+  - read_file
+  - write_file
+  - run_command
+skills:
+  - merge-risk
 ---
 
 # Ship Stage Agent (`ship`)

@@ -337,11 +337,11 @@ class TestModelsConfig(unittest.TestCase):
             validate_agents_sync(str(models_file), str(stage_agents_dir), str(tmp / "models.allowed.yml"))
             scan_for_hardcoded_slugs(root_dir=tmp)
 
-            self.assertIn("model: gemini-3.8-flash-low", (stage_agents_dir / "brief.md").read_text(encoding="utf-8"))
-            self.assertIn("model: gemini-4-hydrogen-high", (stage_agents_dir / "planner.md").read_text(encoding="utf-8"))
-            self.assertIn("model: gemini-4-hydrogen-low", (stage_agents_dir / "work.md").read_text(encoding="utf-8"))
-            self.assertIn("model: gemini-3.8-flash-high", (stage_agents_dir / "review.md").read_text(encoding="utf-8"))
-            self.assertIn("model: gemini-4-hydrogen-low", (stage_agents_dir / "ship.md").read_text(encoding="utf-8"))
+            self.assertIn("model: flash", (stage_agents_dir / "brief.md").read_text(encoding="utf-8"))
+            self.assertIn("model: pro", (stage_agents_dir / "planner.md").read_text(encoding="utf-8"))
+            self.assertIn("model: flash", (stage_agents_dir / "work.md").read_text(encoding="utf-8"))
+            self.assertIn("model: flash", (stage_agents_dir / "review.md").read_text(encoding="utf-8"))
+            self.assertIn("model: flash", (stage_agents_dir / "ship.md").read_text(encoding="utf-8"))
 
     def test_only_one_builder_and_one_interrogator_agent(self):
         agents_dir = os.path.join(ROOT_DIR, ".cursor", "agents")

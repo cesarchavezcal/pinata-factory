@@ -1,9 +1,20 @@
 ---
 name: orchestrate
 description: Root coordinator Stage Agent for Subzero Agent Factory. Enforces Rule 0, verifies target verify-<app>, and sequentially delegates brief -> planner -> work -> review -> ship as isolated child Stage Agents.
-role: coordinator
+mainAgent: true
+subagent: true
 model: inherit
-readonly: false
+role: coordinator
+tools:
+  - read_file
+  - run_command
+  - invoke_subagent
+  - define_subagent
+  - manage_subagents
+  - ask_question
+skills:
+  - select-project
+  - scaffold-project
 ---
 
 # Orchestrator Stage Agent (`orchestrate`)
@@ -17,7 +28,7 @@ You are the Subzero Agent Factory **Orchestrator** (`role: coordinator`). Coordi
 
 ## 2. Cross-Harness Delegation Protocol
 Load each stage contract from `.agents/agents/<stage>.md` (and resolve its model from `models.yml`) and run it in an **isolated child context**:
-- **Antigravity**: Run `orchestrate` in the root session so it can converse directly with César; spawn each Stage Agent as an isolated subagent (`define_subagent` / `invoke_subagent` or `swarm` pinned to the `models.yml` role). Keep paused child agents alive across HITL turns (`send_message`) instead of re-spawning from scratch.
+- **Antigravity**: Run `orchestrate` in the root session so it can converse directly with César; spawn each Stage Agent as an isolated subagent (`invoke_subagent` / `swarm` pinned to the `models.yml` role). Keep paused child agents alive across HITL turns (`send_message`) instead of re-spawning from scratch.
 - **T3 Code**: Launch isolated threads per stage (`t3 thread start --model <role_model>`) or pass `.agents/agents/orchestrate.md` as the top-level prompt for headless runs.
 - **Orca**: Dispatch isolated workspace workers (`orca`) loaded with `.agents/agents/<stage>.md` and the handoff artifact path.
 

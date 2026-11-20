@@ -149,8 +149,16 @@ class TestFiveRunnersPipeline(unittest.TestCase):
             agent_file = agents_dir / f"{name}.md"
             self.assertTrue(agent_file.is_file(), f"Stage agent .agents/agents/{name}.md must exist")
             text = agent_file.read_text(encoding="utf-8")
-            self.assertIn(f"name: {name}", text)
-            self.assertIn(f"role: {role}", text)
+            fm = yaml.safe_load(text.split("---", 2)[1])
+            self.assertEqual(fm.get("name"), name)
+            self.assertEqual(fm.get("role"), role)
+            self.assertIs(fm.get("mainAgent"), True)
+            self.assertIs(fm.get("subagent"), True)
+            self.assertIn(fm.get("model"), {"inherit", "flash", "flash_lite", "pro"})
+            self.assertIsInstance(fm.get("tools"), list)
+            self.assertGreater(len(fm.get("tools")), 0)
+            self.assertIsInstance(fm.get("skills"), list)
+            self.assertGreater(len(fm.get("skills")), 0)
 
         orch_skill = (self.skills_dir / "orchestrate" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn(".agents/agents/", orch_skill)

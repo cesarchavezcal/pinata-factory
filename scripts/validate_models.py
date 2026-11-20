@@ -162,13 +162,28 @@ STAGE_AGENT_ROLE_MAP = {
     "ship.md": "scorer",
 }
 
+ANTIGRAVITY_MODEL_TIERS = {"inherit", "flash", "flash_lite", "pro"}
+
+
+def map_model_to_antigravity_tier(model_slug):
+    """Map a concrete models.yml slug to an Antigravity agent frontmatter tier."""
+    slug = str(model_slug or "").strip().lower()
+    if not slug or slug in ANTIGRAVITY_MODEL_TIERS:
+        return slug or "inherit"
+    if "flash-lite" in slug or "flash_lite" in slug:
+        return "flash_lite"
+    if "flash" in slug or slug.endswith("-low"):
+        return "flash"
+    return "pro"
+
 
 def validate_agents_sync(models_path, agents_dir, allowed_path=None):
     """Validate that .cursor/agents/* and .agents/agents/* frontmatter models match models.yml and allowed list."""
     if not os.path.exists(agents_dir):
         return
     models_data = load_yaml(models_path)
-    role_map = STAGE_AGENT_ROLE_MAP if ".agents" in os.path.normpath(agents_dir) else CURSOR_AGENT_ROLE_MAP
+    is_stage_agents = ".agents" in os.path.normpath(agents_dir)
+    role_map = STAGE_AGENT_ROLE_MAP if is_stage_agents else CURSOR_AGENT_ROLE_MAP
 
     allowed_models = []
     if allowed_path and os.path.exists(allowed_path):
@@ -195,13 +210,27 @@ def validate_agents_sync(models_path, agents_dir, allowed_path=None):
             if forbidden in agent_model.lower():
                 errors.append(f"Agent '{fname}' uses forbidden model '{agent_model}'")
 
+        role_key = role_map.get(fname)
+        if is_stage_agents:
+            if agent_model.lower() not in ANTIGRAVITY_MODEL_TIERS:
+                errors.append(
+                    f"Stage agent '{fname}' must use an Antigravity tier ({', '.join(sorted(ANTIGRAVITY_MODEL_TIERS))}), got '{agent_model}'"
+                )
+            if role_key:
+                expected_model = str(models_data.get(role_key, "")).strip()
+                expected_tier = map_model_to_antigravity_tier(expected_model)
+                if expected_model and agent_model != expected_tier:
+                    errors.append(
+                        f"Agent drift: {fname} tier '{agent_model}' does not match models.yml {role_key} '{expected_model}' (-> '{expected_tier}')"
+                    )
+            continue
+
         if agent_model.lower() in ("inherit", "auto", "inherit-parent"):
             continue
 
         if allowed_models and agent_model not in allowed_models:
             errors.append(f"Agent '{fname}' uses unauthorized model '{agent_model}' not in allowed models")
 
-        role_key = role_map.get(fname)
         if role_key:
             expected_model = str(models_data.get(role_key, "")).strip()
             if expected_model and agent_model != expected_model:
@@ -212,7 +241,7 @@ def validate_agents_sync(models_path, agents_dir, allowed_path=None):
 
 
 def sync_agent_models(root_dir=None, models_path=None):
-    """Synchronize .cursor/agents/*.md and .agents/agents/*.md model frontmatter from models.yml."""
+    """Synchronize .cursor/agents/*.md (slugs) and .agents/agents/*.md (Antigravity tiers) from models.yml."""
     from pathlib import Path
     root = Path(root_dir).resolve() if root_dir else Path(__file__).resolve().parent.parent
     m_path = Path(models_path).resolve() if models_path else root / "models.yml"
@@ -220,7 +249,7 @@ def sync_agent_models(root_dir=None, models_path=None):
         return
     models_data = load_yaml(m_path)
 
-    def update_agent_dir(agents_dir: Path, role_map: dict):
+    def update_agent_dir(agents_dir: Path, role_map: dict, tier_only: bool = False):
         if not agents_dir.is_dir():
             return
         for fname, role_key in role_map.items():
@@ -229,16 +258,17 @@ def sync_agent_models(root_dir=None, models_path=None):
             model_slug = str(models_data.get(role_key, "")).strip()
             if not model_slug:
                 continue
+            target_val = map_model_to_antigravity_tier(model_slug) if tier_only else model_slug
             fpath = agents_dir / fname
             if not fpath.is_file():
                 continue
             content = fpath.read_text(encoding="utf-8")
-            updated = re.sub(r"(^model:\s*).*$", r"\g<1>" + model_slug, content, flags=re.MULTILINE)
+            updated = re.sub(r"(^model:\s*).*$", r"\g<1>" + target_val, content, flags=re.MULTILINE)
             if updated != content:
                 fpath.write_text(updated, encoding="utf-8")
 
-    update_agent_dir(root / ".cursor" / "agents", CURSOR_AGENT_ROLE_MAP)
-    update_agent_dir(root / ".agents" / "agents", STAGE_AGENT_ROLE_MAP)
+    update_agent_dir(root / ".cursor" / "agents", CURSOR_AGENT_ROLE_MAP, tier_only=False)
+    update_agent_dir(root / ".agents" / "agents", STAGE_AGENT_ROLE_MAP, tier_only=True)
 
 
 def scan_for_hardcoded_slugs(root_dir=None):

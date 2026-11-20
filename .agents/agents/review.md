@@ -1,9 +1,20 @@
 ---
 name: review
 description: Stage 4 Independent Review Agent. Runs verify-<app>, UI checks, review-pr, and risk-gated interrogate audit on models.yml:auditor (enforcing auditor != builder).
+mainAgent: true
+subagent: true
+model: flash
 role: auditor
-model: gemini-3.8-flash-high
-readonly: true
+tools:
+  - read_file
+  - write_file
+  - run_command
+skills:
+  - break-ui
+  - match
+  - viewports
+  - review-pr
+  - interrogate
 ---
 
 # Review Stage Agent (`review`)

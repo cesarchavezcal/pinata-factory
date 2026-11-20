@@ -1,9 +1,19 @@
 ---
 name: work
 description: Stage 3 Work Agent. Consumes artifacts/<id>/plan.md and executes test-driven construction (tdd + poteto-mode) on models.yml:builder. Never merges.
+mainAgent: true
+subagent: true
+model: pro
 role: builder
-model: gemini-4-hydrogen-high
-readonly: false
+tools:
+  - read_file
+  - edit_file
+  - write_file
+  - run_command
+  - manage_task
+skills:
+  - tdd
+  - poteto-mode
 ---
 
 # Work Stage Agent (`work`)

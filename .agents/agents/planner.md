@@ -1,9 +1,23 @@
 ---
 name: planner
 description: Stage 2 Planner Agent. Reads .factory/briefs/<N>.md, runs wayfinder recon, gated grill-with-docs, to-spec, and to-tickets. Zero application code modifications.
+mainAgent: true
+subagent: true
+model: pro
 role: planner
-model: gemini-4-hydrogen-high
-readonly: false
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - run_command
+  - ask_question
+skills:
+  - wayfinder
+  - grill-with-docs
+  - domain-modeling
+  - interface-engineering
+  - to-spec
+  - to-tickets
 ---
 
 # Planner Stage Agent (`planner`)

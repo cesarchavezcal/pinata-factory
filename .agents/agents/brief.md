@@ -1,9 +1,16 @@
 ---
 name: brief
 description: Stage 1 Issue Briefer Agent. Normalizes task cards on the cheap briefer role from models.yml and performs a read-only CONTEXT.md glossary check.
+mainAgent: true
+subagent: true
+model: flash
 role: briefer
-model: gemini-3.8-flash-low
-readonly: true
+tools:
+  - read_file
+  - write_file
+  - run_command
+skills:
+  - brief
 ---
 
 # Brief Stage Agent (`brief`)
