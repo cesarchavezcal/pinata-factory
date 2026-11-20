@@ -283,19 +283,20 @@ class TestModelsConfig(unittest.TestCase):
                 "briefer: gemini-3.8-flash-low\n",
                 encoding="utf-8",
             )
-            agents_dir = tmp / ".cursor" / "agents"
+            agents_dir = tmp / ".agents" / "agents"
             agents_dir.mkdir(parents=True)
-            builder_md = agents_dir / "builder.md"
-            builder_md.write_text("---\nname: builder\nmodel: old-model\n---\nBody", encoding="utf-8")
-            interrogator_md = agents_dir / "interrogator.md"
-            interrogator_md.write_text("---\nname: interrogator\nmodel: old-model\n---\nBody", encoding="utf-8")
+            work_md = agents_dir / "work.md"
+            work_md.write_text("---\nname: work\nrole: builder\nmodel: pro\n---\nBody", encoding="utf-8")
+            review_md = agents_dir / "review.md"
+            review_md.write_text("---\nname: review\nrole: auditor\nmodel: pro\n---\nBody", encoding="utf-8")
+            routine_md = agents_dir / "routine-maker.md"
+            routine_md.write_text("---\nname: routine-maker\nrole: builder\nmodel: pro\n---\nBody", encoding="utf-8")
 
             sync_agent_models(root_dir=tmp)
 
-            b_text = builder_md.read_text(encoding="utf-8")
-            i_text = interrogator_md.read_text(encoding="utf-8")
-            self.assertIn("model: gemini-4-hydrogen-low", b_text)
-            self.assertIn("model: gemini-3.8-flash-high", i_text)
+            self.assertIn("model: flash", work_md.read_text(encoding="utf-8"))
+            self.assertIn("model: flash", review_md.read_text(encoding="utf-8"))
+            self.assertIn("model: flash", routine_md.read_text(encoding="utf-8"))
 
     def test_stage_agents_frontmatter_synced_and_exempt_from_hardcoded_slug_scan(self):
         from scripts.validate_models import scan_for_hardcoded_slugs, sync_agent_models, validate_agents_sync
@@ -343,16 +344,15 @@ class TestModelsConfig(unittest.TestCase):
             self.assertIn("model: flash", (stage_agents_dir / "review.md").read_text(encoding="utf-8"))
             self.assertIn("model: flash", (stage_agents_dir / "ship.md").read_text(encoding="utf-8"))
 
-    def test_only_one_builder_and_one_interrogator_agent(self):
-        agents_dir = os.path.join(ROOT_DIR, ".cursor", "agents")
-        if os.path.exists(agents_dir):
-            files = set(os.listdir(agents_dir))
-            self.assertIn("builder.md", files)
-            self.assertIn("interrogator.md", files)
-            self.assertNotIn("builder-flash.md", files)
-            self.assertNotIn("builder-grok.md", files)
-            self.assertNotIn("interrogator-grok.md", files)
-            self.assertNotIn("evaluator-grok.md", files)
+    def test_stage_agents_synced_and_cursor_retired(self):
+        agents_dir = os.path.join(ROOT_DIR, ".agents", "agents")
+        cursor_dir = os.path.join(ROOT_DIR, ".cursor")
+        self.assertFalse(os.path.exists(cursor_dir), ".cursor/ directory must be retired")
+        files = set(os.listdir(agents_dir))
+        for expected in ("orchestrate.md", "brief.md", "planner.md", "work.md", "review.md", "ship.md", "routine-maker.md"):
+            self.assertIn(expected, files)
+        for deprecated in ("builder-flash.md", "builder-grok.md", "interrogator-grok.md", "evaluator-grok.md"):
+            self.assertNotIn(deprecated, files)
 
 
     def test_sync_orchestrator_models_parsing_and_fallback(self):

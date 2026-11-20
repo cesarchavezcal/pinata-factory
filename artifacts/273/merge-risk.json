@@ -1,0 +1,51 @@
+{
+  "issue": "273",
+  "rating": "medium",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Code changes align directly with ticket scope: chore(agents): migrate .cursor agents and rules to .agents and retire .cursor"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Touches protected skill evolution path: .agents/skills/implement-ticket/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/setup-models/SKILL.md (ADR 0001)",
+        "Touches protected factory config path: .factory/briefs/273.md",
+        "Touches protected factory config path: .factory/template-sync.json",
+        "Touches protected workflow path: .github/workflows/ci.yml",
+        "Touches protected skill evolution / control plane path: AGENTS.md (ADR 0001)",
+        "Touches protected script automation path: scripts/classify_pr_risk.py",
+        "Touches protected script automation path: scripts/setup-models.sh",
+        "Touches protected script automation path: scripts/skills_resolver.py",
+        "Touches protected script automation path: scripts/validate_models.py"
+      ]
+    },
+    "verification": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Independent interrogate audit passed with 0 findings (/Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/cunner/artifacts/273/audit.json)"
+      ]
+    },
+    "rollback": {
+      "verdict": "low",
+      "emoji": "\u2705",
+      "reasons": [
+        "Standard code changes with clean git revert path (two-way door)"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Exceptions and failure modes are explicitly caught and surfaced"
+      ]
+    }
+  },
+  "timestamp": "2026-11-20T22:21:31.221215+00:00"
+}

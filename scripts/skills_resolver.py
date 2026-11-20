@@ -20,6 +20,7 @@ logger = logging.getLogger("skills_resolver")
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_GLOBAL_SKILLS_DIR = ROOT_DIR / ".agents" / "skills"
 DEFAULT_GLOBAL_AGENTS_DIR = ROOT_DIR / ".agents" / "agents"
+DEFAULT_GLOBAL_RULES_DIR = ROOT_DIR / ".agents" / "rules"
 
 
 def _overlay_entries(
@@ -107,6 +108,17 @@ def resolve_agents_overlay(
     return _overlay_entries(g_dir, target_agents_dir, dirs_only=False, exclude_names=exclude_agents)
 
 
+def resolve_rules_overlay(
+    target_worktree: Path | str,
+    global_rules_dir: Optional[Path | str] = None,
+    exclude_rules: Optional[List[str]] = None,
+) -> Dict[str, str]:
+    """Overlays global rules into worktree .agents/rules via symlinks."""
+    g_dir = Path(global_rules_dir or DEFAULT_GLOBAL_RULES_DIR).resolve()
+    target_rules_dir = Path(target_worktree).resolve() / ".agents" / "rules"
+    return _overlay_entries(g_dir, target_rules_dir, dirs_only=False, exclude_names=exclude_rules)
+
+
 def clean_skills_overlay(target_worktree: Path | str) -> int:
     """Removes all symlinked global skills from worktree, preserving project-local skills."""
     return _clean_overlay_dir(Path(target_worktree).resolve() / ".agents" / "skills")
@@ -115,6 +127,11 @@ def clean_skills_overlay(target_worktree: Path | str) -> int:
 def clean_agents_overlay(target_worktree: Path | str) -> int:
     """Removes all symlinked global agents from worktree, preserving project-local agents."""
     return _clean_overlay_dir(Path(target_worktree).resolve() / ".agents" / "agents")
+
+
+def clean_rules_overlay(target_worktree: Path | str) -> int:
+    """Removes all symlinked global rules from worktree, preserving project-local rules."""
+    return _clean_overlay_dir(Path(target_worktree).resolve() / ".agents" / "rules")
 
 
 def find_target_verify_skill(
@@ -192,13 +209,14 @@ def main(args: Optional[List[str]] = None) -> int:
     parser.add_argument("--worktree", required=True, help="Target project worktree directory")
     parser.add_argument("--global-skills", default=None, help="Global core skills directory")
     parser.add_argument("--global-agents", default=None, help="Global stage agents directory")
+    parser.add_argument("--global-rules", default=None, help="Global rules directory")
     parser.add_argument("--exclude", nargs="*", default=[], help="Skills to exclude")
     parser.add_argument("--clean", action="store_true", help="Remove all overlay symlinks")
 
     parsed = parser.parse_args(args)
 
     if parsed.clean:
-        count = clean_skills_overlay(parsed.worktree) + clean_agents_overlay(parsed.worktree)
+        count = clean_skills_overlay(parsed.worktree) + clean_agents_overlay(parsed.worktree) + clean_rules_overlay(parsed.worktree)
         print(f"Removed {count} overlay symlinks from {parsed.worktree}")
         return 0
 
@@ -215,6 +233,14 @@ def main(args: Optional[List[str]] = None) -> int:
         )
         for name, status in agent_summary.items():
             summary[f"agents/{name}"] = status
+    rules_dir = Path(parsed.global_rules or DEFAULT_GLOBAL_RULES_DIR)
+    if rules_dir.is_dir():
+        rules_summary = resolve_rules_overlay(
+            target_worktree=parsed.worktree,
+            global_rules_dir=rules_dir,
+        )
+        for name, status in rules_summary.items():
+            summary[f"rules/{name}"] = status
     for name, status in sorted(summary.items()):
         print(f"  {name}: {status}")
     return 0

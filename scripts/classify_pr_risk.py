@@ -93,6 +93,7 @@ HIGH_RISK_PREFIXES = (
     ".factory/",
     ".agents/skills/",
     ".agents/agents/",
+    ".agents/rules/",
     "scripts/",
     "migrations/",
     "migration/",
@@ -134,6 +135,8 @@ def get_high_risk_violation(path_str: str) -> Optional[str]:
                 return f'Touches protected skill evolution path: {norm} (ADR 0001)'
             if prefix.startswith('.agents/agents'):
                 return f'Touches protected agent control plane path: {norm} (ADR 0001)'
+            if prefix.startswith('.agents/rules'):
+                return f'Touches protected rules control plane path: {norm} (ADR 0001)'
             if prefix.startswith('.factory'):
                 return f'Touches protected factory config path: {norm}'
             if prefix.startswith('scripts'):

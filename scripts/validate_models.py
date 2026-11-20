@@ -160,6 +160,7 @@ STAGE_AGENT_ROLE_MAP = {
     "work.md": "builder",
     "review.md": "auditor",
     "ship.md": "scorer",
+    "routine-maker.md": "builder",
 }
 
 ANTIGRAVITY_MODEL_TIERS = {"inherit", "flash", "flash_lite", "pro"}
@@ -267,7 +268,6 @@ def sync_agent_models(root_dir=None, models_path=None):
             if updated != content:
                 fpath.write_text(updated, encoding="utf-8")
 
-    update_agent_dir(root / ".cursor" / "agents", CURSOR_AGENT_ROLE_MAP, tier_only=False)
     update_agent_dir(root / ".agents" / "agents", STAGE_AGENT_ROLE_MAP, tier_only=True)
 
 
@@ -339,7 +339,7 @@ def scan_for_hardcoded_slugs(root_dir=None):
             except Exception:
                 continue
 
-            is_managed_agent = (".cursor/agents" in rel_str or ".agents/agents" in rel_str) and rel_str.endswith(".md")
+            is_managed_agent = ".agents/agents" in rel_str and rel_str.endswith(".md")
 
             for line_num, line in enumerate(lines, start=1):
                 # In managed agent *.md files, allow frontmatter model: <slug> line generated from models.yml
@@ -381,7 +381,6 @@ def main():
     models_path = os.environ.get("MODELS_YML", os.path.join(root_dir, "models.yml"))
     allowed_path = os.environ.get("MODELS_ALLOWED_YML", os.path.join(root_dir, "models.allowed.yml"))
     config_path = os.path.join(root_dir, ".factory", "config.json")
-    agents_dir = os.path.join(root_dir, ".cursor", "agents")
     stage_agents_dir = os.path.join(root_dir, ".agents", "agents")
     poteto_path = os.path.join(root_dir, ".agents", "skills", "poteto-mode", "SKILL.md")
 
@@ -391,7 +390,6 @@ def main():
     try:
         data = validate_models(models_path, allowed_path)
         validate_config_sync(models_path, config_path)
-        validate_agents_sync(models_path, agents_dir, allowed_path)
         validate_agents_sync(models_path, stage_agents_dir, allowed_path)
         validate_poteto_mode_defaults(poteto_path)
         scan_for_hardcoded_slugs(root_dir)

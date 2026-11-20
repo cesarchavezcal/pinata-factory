@@ -27,7 +27,7 @@ In environments where slash commands are **not available** (e.g., T3 Code CLI, h
 - **Handoffs**: Follows the five-runner architecture (`$brief -> $planner -> $work -> $review -> $ship`), saving artifacts under `<target_repo>/artifacts/<id>/`.
 
 ### B. Cursor
-- **Rule Placement**: Defined in `.cursor/rules/interface-engineering.mdc` (`alwaysApply: true` or scoped to frontend files).
+- **Rule Placement**: Defined in `.agents/rules/interface-engineering.md` (`trigger: always_on`).
 - **Slash Commands**: Mapped directly in Cursor Chat via `/interface-init`, `/interface-plan`, `/interface-audit`.
 - **Subagent Delegation**: Uses configured model roles (e.g., `builder-flash`, `builder-grok`, `interrogator-grok`).
 

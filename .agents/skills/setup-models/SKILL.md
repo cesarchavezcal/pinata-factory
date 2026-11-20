@@ -54,7 +54,7 @@ When executed interactively:
 4. **Present Role Map for Approval**: Displays the complete role mapping table and prompts for explicit confirmation (`Y/n`).
 5. **Persist & Synchronize**:
    - Writes `models.yml`.
-   - Synchronizes agent frontmatter in `.cursor/agents/builder.md` and `.cursor/agents/interrogator.md`.
+   - Synchronizes agent frontmatter tiers in `.agents/agents/*.md`.
    - Runs `python3 scripts/validate_models.py` to ensure 100% compliance.
 
 ---
