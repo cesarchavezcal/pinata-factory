@@ -1,35 +1,35 @@
-.........2026-11-20 15:44:10,510 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpjrp1x1ei/worktrees/test-owner/pinata-website/90 on branch feat/90-i18n
-2026-11-20 15:44:10,534 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpjrp1x1ei/worktrees/test-owner/pinata-website/90
-................................................................2026-11-20 15:44:10,949 [INFO] Provisioning issue on GitHub: feat: test...
-2026-11-20 15:44:10,949 [INFO] Successfully created issue: https://github.com/cesarchavezcal/subzero-agent-factory/issues/999
-...............................2026-11-20 15:44:12,638 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpmtsec0q6/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
-2026-11-20 15:44:12,664 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpmtsec0q6/worktrees/mock/test-e2e/110
-...2026-11-20 15:44:14,171 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
-2026-11-20 15:44:14,172 [INFO] Runner result for test-org/repo #123 (exit 0): OK
-2026-11-20 15:44:14,173 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
-2026-11-20 15:44:14,173 [INFO] Runner result for test-org/repo #123 (exit 0): OK
-..2026-11-20 15:44:15,281 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
-2026-11-20 15:44:15,281 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
-2026-11-20 15:44:15,352 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/cunner/.factory/worktrees/mock-repo.git/110
-............2026-11-20 15:44:16,131 [ERROR] Rule 0 / Stage Boundary Violation: Stage is 'plan', but non-planning application files were modified or created in /private/tmp/oacp-502/460551d8/run-xkcERq/tmprb_p874b/mock_repo:
+.........2026-11-20 15:53:21,712 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp4bzesyf9/worktrees/test-owner/pinata-website/90 on branch feat/90-i18n
+2026-11-20 15:53:21,740 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp4bzesyf9/worktrees/test-owner/pinata-website/90
+................................................................2026-11-20 15:53:22,157 [INFO] Provisioning issue on GitHub: feat: test...
+2026-11-20 15:53:22,157 [INFO] Successfully created issue: https://github.com/cesarchavezcal/subzero-agent-factory/issues/999
+...............................2026-11-20 15:53:23,822 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpvnm90gn1/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
+2026-11-20 15:53:23,848 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpvnm90gn1/worktrees/mock/test-e2e/110
+...2026-11-20 15:53:25,369 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
+2026-11-20 15:53:25,370 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+2026-11-20 15:53:25,370 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
+2026-11-20 15:53:25,370 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+..2026-11-20 15:53:26,488 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
+2026-11-20 15:53:26,488 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
+2026-11-20 15:53:26,558 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/cunner/.factory/worktrees/mock-repo.git/110
+............2026-11-20 15:53:27,324 [ERROR] Rule 0 / Stage Boundary Violation: Stage is 'plan', but non-planning application files were modified or created in /private/tmp/oacp-502/460551d8/run-xkcERq/tmprf_vl8ww/mock_repo:
   - src/index.js
 $plan is strictly read-only for application code. All edits must wait for $work.
-.2026-11-20 15:44:16,194 [ERROR] Rule 0: Every runner invocation must be bound to an explicit issue identifier (#<N> or <N>), got: 'unanchored-text'
-..2026-11-20 15:44:16,325 [INFO] Using active project from session state: Mock App (/private/tmp/oacp-502/460551d8/run-xkcERq/tmp0e194stz/mock_repo)
-.2026-11-20 15:44:16,425 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp9hbniqku/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
-2026-11-20 15:44:16,451 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp9hbniqku/factory_worktrees/test-owner/mock-repo/105
-..2026-11-20 15:44:16,577 [INFO] [dry-run] Would create worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp4snqvovd/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
-..2026-11-20 15:44:16,733 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpuy_rgbot/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
-2026-11-20 15:44:16,760 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpuy_rgbot/factory_worktrees/test-owner/target-app/301
-.2026-11-20 15:44:16,877 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp2cfjiba2/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
-2026-11-20 15:44:16,949 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp2cfjiba2/factory_worktrees/test-owner/target-app/300
-..2026-11-20 15:44:17,133 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpe_q9a09l/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
-2026-11-20 15:44:17,178 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpe_q9a09l/factory_worktrees/test-owner/mock-repo/200
-.........................2026-11-20 15:44:17,195 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
-2026-11-20 15:44:17,195 [INFO] Restoring previous active gh account: ace-cesar-c
-.2026-11-20 15:44:17,195 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
-2026-11-20 15:44:17,195 [INFO] Restoring previous active gh account: ace-cesar-c
-..............................................................Worktree ready at: <MagicMock name='create_worktree()' id='4393935136'>
+.2026-11-20 15:53:27,387 [ERROR] Rule 0: Every runner invocation must be bound to an explicit issue identifier (#<N> or <N>), got: 'unanchored-text'
+..2026-11-20 15:53:27,513 [INFO] Using active project from session state: Mock App (/private/tmp/oacp-502/460551d8/run-xkcERq/tmpdw1i76pk/mock_repo)
+.2026-11-20 15:53:27,607 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpq158fayx/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
+2026-11-20 15:53:27,632 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpq158fayx/factory_worktrees/test-owner/mock-repo/105
+..2026-11-20 15:53:27,755 [INFO] [dry-run] Would create worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp3xd2rups/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
+..2026-11-20 15:53:27,914 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpqkvjptan/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
+2026-11-20 15:53:27,940 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpqkvjptan/factory_worktrees/test-owner/target-app/301
+.2026-11-20 15:53:28,043 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpyfgbdogc/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
+2026-11-20 15:53:28,106 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpyfgbdogc/factory_worktrees/test-owner/target-app/300
+..2026-11-20 15:53:28,280 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpjskhh6la/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
+2026-11-20 15:53:28,325 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpjskhh6la/factory_worktrees/test-owner/mock-repo/200
+.........................2026-11-20 15:53:28,342 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-20 15:53:28,342 [INFO] Restoring previous active gh account: ace-cesar-c
+.2026-11-20 15:53:28,342 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-20 15:53:28,342 [INFO] Restoring previous active gh account: ace-cesar-c
+..............................................................Worktree ready at: <MagicMock name='create_worktree()' id='4431765792'>
 ....................................✓ models.yml is valid and synchronized:
   - builder: gemini-4-hydrogen-high
   - auditor: gemini-3.8-flash-high
@@ -174,29 +174,29 @@ $plan is strictly read-only for application code. All edits must wait for $work.
   - scorer: gemini-4-hydrogen-low
   - briefer: gemini-3.8-flash-low
 ✓ Successfully configured models in models.yml
-.......................................................................................................................2026-11-20 15:44:28,445 [INFO] [dry-run] Would install project skills ['find-skills'] into /private/tmp/oacp-502/460551d8/run-xkcERq/tmpr321z8he/test-project
-.2026-11-20 15:44:28,446 [INFO] Installing skill 'find-skills' into /private/tmp/oacp-502/460551d8/run-xkcERq/tmp2939qoad/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
-.2026-11-20 15:44:28,446 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpntdub__h/projects/my-app
-2026-11-20 15:44:28,446 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
-2026-11-20 15:44:28,446 [INFO] Wrote adapter config to /private/tmp/oacp-502/460551d8/run-xkcERq/tmpntdub__h/projects/my-app/.factory.yml
-2026-11-20 15:44:28,446 [INFO] Installing skill 'find-skills' into /private/tmp/oacp-502/460551d8/run-xkcERq/tmpntdub__h/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
-2026-11-20 15:44:28,448 [INFO] Synced 5 GitHub template(s) to /private/tmp/oacp-502/460551d8/run-xkcERq/tmpntdub__h/projects/my-app/.github
-.2026-11-20 15:44:28,449 [INFO] Synced 5 GitHub template(s) to /private/tmp/oacp-502/460551d8/run-xkcERq/tmpwpt85zqn/test-repo/.github
-.2026-11-20 15:44:28,449 [INFO] [dry-run] Would sync issue and PR templates to /private/tmp/oacp-502/460551d8/run-xkcERq/tmp58uayzo7/test-repo/.github
-.2026-11-20 15:44:28,450 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
-.2026-11-20 15:44:28,450 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
-.2026-11-20 15:44:28,450 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
-.2026-11-20 15:44:28,450 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
-................2026-11-20 15:44:28,659 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpl7muujmg/worktrees/test/mock-target/workspace on branch staging/workspace
-2026-11-20 15:44:28,686 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpl7muujmg/worktrees/test/mock-target/workspace
-..2026-11-20 15:44:28,689 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4395432464'>/main for test-repo...
-2026-11-20 15:44:28,689 [WARNING] Target repository /private/tmp/oacp-502/460551d8/run-xkcERq/tmp1kr6xw1o/git_repo has uncommitted working tree changes. Skipping automatic fast-forward to prevent conflicts.
-.2026-11-20 15:44:28,690 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4395429440'>/main for test-repo...
-2026-11-20 15:44:28,690 [INFO] Current branch is 'feature/experimental' (not default 'main'). Skipping fast-forward pull.
-..2026-11-20 15:44:28,691 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4397351328'>/main for test-repo...
-2026-11-20 15:44:28,692 [INFO] Successfully synchronized test-repo with <MagicMock name='mock.stdout.split().__getitem__()' id='4397351328'>/main (HEAD at 4d8b12d).
+.......................................................................................................................2026-11-20 15:53:39,258 [INFO] [dry-run] Would install project skills ['find-skills'] into /private/tmp/oacp-502/460551d8/run-xkcERq/tmphkcqmlkb/test-project
+.2026-11-20 15:53:39,259 [INFO] Installing skill 'find-skills' into /private/tmp/oacp-502/460551d8/run-xkcERq/tmpd7kkio46/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+.2026-11-20 15:53:39,259 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /private/tmp/oacp-502/460551d8/run-xkcERq/tmpvaz3ij5v/projects/my-app
+2026-11-20 15:53:39,259 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
+2026-11-20 15:53:39,259 [INFO] Wrote adapter config to /private/tmp/oacp-502/460551d8/run-xkcERq/tmpvaz3ij5v/projects/my-app/.factory.yml
+2026-11-20 15:53:39,260 [INFO] Installing skill 'find-skills' into /private/tmp/oacp-502/460551d8/run-xkcERq/tmpvaz3ij5v/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+2026-11-20 15:53:39,261 [INFO] Synced 5 GitHub template(s) to /private/tmp/oacp-502/460551d8/run-xkcERq/tmpvaz3ij5v/projects/my-app/.github
+.2026-11-20 15:53:39,262 [INFO] Synced 5 GitHub template(s) to /private/tmp/oacp-502/460551d8/run-xkcERq/tmpu8sbg2qn/test-repo/.github
+.2026-11-20 15:53:39,262 [INFO] [dry-run] Would sync issue and PR templates to /private/tmp/oacp-502/460551d8/run-xkcERq/tmpen6lvo57/test-repo/.github
+.2026-11-20 15:53:39,263 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
+.2026-11-20 15:53:39,263 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
+.2026-11-20 15:53:39,263 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
+.2026-11-20 15:53:39,263 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
+................2026-11-20 15:53:39,485 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp6o9u65h6/worktrees/test/mock-target/workspace on branch staging/workspace
+2026-11-20 15:53:39,511 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-xkcERq/tmp6o9u65h6/worktrees/test/mock-target/workspace
+..2026-11-20 15:53:39,514 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4433181200'>/main for test-repo...
+2026-11-20 15:53:39,514 [WARNING] Target repository /private/tmp/oacp-502/460551d8/run-xkcERq/tmpuggzidc5/git_repo has uncommitted working tree changes. Skipping automatic fast-forward to prevent conflicts.
+.2026-11-20 15:53:39,515 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4433178176'>/main for test-repo...
+2026-11-20 15:53:39,515 [INFO] Current branch is 'feature/experimental' (not default 'main'). Skipping fast-forward pull.
+..2026-11-20 15:53:39,516 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4435100064'>/main for test-repo...
+2026-11-20 15:53:39,516 [INFO] Successfully synchronized test-repo with <MagicMock name='mock.stdout.split().__getitem__()' id='4435100064'>/main (HEAD at 4d8b12d).
 ..................................................
 ----------------------------------------------------------------------
-Ran 467 tests in 23.173s
+Ran 467 tests in 22.706s
 
 OK
