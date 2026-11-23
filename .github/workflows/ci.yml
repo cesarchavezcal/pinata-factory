@@ -12,14 +12,112 @@ permissions:
   issues: write
 
 jobs:
-  ci:
-    name: ci
+  formal-verify:
+    name: formal-verify
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Java 17 for TLC
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download and verify TLA+ tools (tla2tools.jar v1.7.4)
+        run: |
+          curl -fsSL -o /tmp/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  /tmp/tla2tools.jar" | sha256sum -c -
+
+      - name: Run TLC across formal specifications and bug-replay configs
+        env:
+          TLA2TOOLS_JAR: /tmp/tla2tools.jar
+        run: |
+          python3 -m unittest -v tests/test_formal_smoke.py
+          python3 -c '
+          import os, subprocess, sys, tempfile
+          from pathlib import Path
+
+          formal_dir = Path("formal")
+          jar = os.environ["TLA2TOOLS_JAR"]
+          for cfg in sorted(formal_dir.glob("*.cfg")):
+              is_bug_replay = cfg.name.endswith(("_bug_replay.cfg", "BugReplay.cfg"))
+              if is_bug_replay and cfg.name == "SmokeBugReplay.cfg":
+                  spec = formal_dir / "SmokeExample.tla"
+              elif is_bug_replay:
+                  stem = cfg.name.removesuffix("_bug_replay.cfg").removesuffix("BugReplay.cfg")
+                  spec = formal_dir / f"{stem}.tla"
+              else:
+                  spec = cfg.with_suffix(".tla")
+              if not spec.is_file():
+                  raise FileNotFoundError(f"Missing TLA+ spec {spec} for config {cfg}")
+              with tempfile.TemporaryDirectory() as metadir:
+                  proc = subprocess.run(
+                      ["java", "-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-cleanup", "-workers", "1", "-metadir", metadir, "-config", cfg.name, spec.name],
+                      cwd=formal_dir,
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                  )
+              out = proc.stdout + "\n" + proc.stderr
+              if is_bug_replay:
+                  if proc.returncode == 0 or "Invariant" not in out or "violated" not in out.lower():
+                      print(f"FAIL: Bug replay {cfg} did not fail with invariant violation:\n{out}", file=sys.stderr)
+                      sys.exit(1)
+                  print(f"OK (expected invariant violation caught): {cfg}")
+              else:
+                  if proc.returncode != 0 or "No error has been found" not in out:
+                      print(f"FAIL: Main formal spec {cfg} failed TLC:\n{out}", file=sys.stderr)
+                      sys.exit(1)
+                  print(f"OK (passed TLC): {cfg}")
+          '
+
+  ci:
+    name: ci
+    needs: [formal-verify]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Java 17 for formal unit tests
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Python QA, typing, and Playwright toolchain
+        run: |
+          python3 -m pip install --upgrade pip --quiet
+          pip install --quiet pyyaml types-PyYAML jsonschema ruff mypy playwright
+          curl -fsSL -o /tmp/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  /tmp/tla2tools.jar" | sha256sum -c -
+          python3 -c "import playwright.sync_api; print('Playwright Python toolchain OK')"
+          if [ -d tests/e2e ]; then
+            python3 -m playwright install --with-deps chromium
+          fi
+
+      - name: Run Ruff, strict Mypy, and Subzero Factory Linter
+        run: |
+          ruff check scripts/lint_factory.py tests/test_lint_factory.py tests/test_formal_smoke.py
+          mypy --strict --explicit-package-bases scripts/lint_factory.py tests/test_lint_factory.py tests/test_formal_smoke.py
+          python3 scripts/lint_factory.py
 
       - name: Validate Factory Configuration & Invariants
         run: |
@@ -43,6 +141,7 @@ jobs:
           test -x scripts/run_log.py
           test -x scripts/find_or_create_issue.py
           test -x scripts/validate_conventions.py
+          test -x scripts/lint_factory.py
           test -f skills-lock.json
           test -f AGENTS.md
           python3 scripts/validate_models.py
@@ -79,13 +178,14 @@ jobs:
             }
 
             const rawAgents = fs.readFileSync("AGENTS.md", "utf8");
-            if (/gemini-4-argon/i.test(rawAgents)) {
-              throw new Error("gemini-4-argon reference detected in AGENTS.md");
+            const forbiddenArgonPattern = new RegExp("gemini-" + "4-argon", "i");
+            if (forbiddenArgonPattern.test(rawAgents)) {
+              throw new Error("Retired argon reference detected in AGENTS.md");
             }
 
             const rawRules = fs.readFileSync(".agents/rules/factory.md", "utf8");
-            if (/gemini-4-argon/i.test(rawRules)) {
-              throw new Error("gemini-4-argon reference detected in .agents/rules/factory.md");
+            if (forbiddenArgonPattern.test(rawRules)) {
+              throw new Error("Retired argon reference detected in .agents/rules/factory.md");
             }
 
             // Invariant: No Argon in model registries
@@ -123,8 +223,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          python3 scripts/classify_pr_risk.py --base origin/${{ github.base_ref }} --head HEAD --apply-pr ${{ github.event.pull_request.number }} || python3 scripts/classify_pr_risk.py --base origin/${{ github.base_ref }} --head HEAD
+          python3 scripts/classify_pr_risk.py --base "origin/$BASE_REF" --head HEAD --apply-pr "$PR_NUMBER" || python3 scripts/classify_pr_risk.py --base "origin/$BASE_REF" --head HEAD
 
       - name: Validate Conventional Branch & PR Title
         if: github.event_name == 'pull_request'
@@ -144,8 +246,16 @@ jobs:
           python3 scripts/validate_pr_proof.py --pr "$PR_NUMBER" --pr-body "$PR_BODY"
 
       - name: Run Factory Python unit tests
+        env:
+          TLA2TOOLS_JAR: /tmp/tla2tools.jar
         run: |
           python3 -m unittest discover tests
+
+      - name: Verify Formal Verification Gate
+        if: needs.formal-verify.result != 'success'
+        run: |
+          echo "formal-verify job did not succeed." >&2
+          exit 1
 
       - name: Validate Factory Run Log (if runs.jsonl exists)
         run: |

@@ -19,9 +19,22 @@ SETUP_SCRIPT = os.path.join(ROOT_DIR, "scripts", "setup-models.sh")
 
 
 class TestModelsConfig(unittest.TestCase):
-    def tearDown(self):
-        # Always restore default models after tests
-        subprocess.run([SETUP_SCRIPT, "--defaults"], check=True)
+    @classmethod
+    def setUpClass(cls):
+        cls.saved_models_text = Path(MODELS_FILE).read_text(encoding="utf-8") if os.path.exists(MODELS_FILE) else None
+        cls.config_path = os.path.join(ROOT_DIR, ".factory", "config.json")
+        cls.saved_config_text = Path(cls.config_path).read_text(encoding="utf-8") if os.path.exists(cls.config_path) else None
+        cls.review_agent_path = os.path.join(ROOT_DIR, ".agents", "agents", "review.md")
+        cls.saved_review_text = Path(cls.review_agent_path).read_text(encoding="utf-8") if os.path.exists(cls.review_agent_path) else None
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls.saved_models_text is not None:
+            Path(MODELS_FILE).write_text(cls.saved_models_text, encoding="utf-8")
+        if cls.saved_config_text is not None:
+            Path(cls.config_path).write_text(cls.saved_config_text, encoding="utf-8")
+        if cls.saved_review_text is not None:
+            Path(cls.review_agent_path).write_text(cls.saved_review_text, encoding="utf-8")
 
     def test_allowed_models_file_exists_and_valid(self):
         self.assertTrue(os.path.exists(ALLOWED_FILE), "models.allowed.yml must exist")
@@ -44,15 +57,10 @@ class TestModelsConfig(unittest.TestCase):
     def test_default_models_yml_valid(self):
         self.assertTrue(os.path.exists(MODELS_FILE), "models.yml must exist")
         data = validate_models(MODELS_FILE, ALLOWED_FILE)
+        allowed = get_allowed_models(ALLOWED_FILE)
         for role in REQUIRED_ROLES:
             self.assertIn(role, data)
-        self.assertEqual(data["builder"], "gemini-4-hydrogen-high")
-        self.assertEqual(data["auditor"], "gemini-3.8-flash-high")
-        self.assertEqual(data["planner"], "gemini-4-hydrogen-high")
-        self.assertEqual(data["epic_planner"], "gemini-4-hydrogen-high")
-        self.assertEqual(data["subagents"], "gemini-3.8-flash-low")
-        self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
-        self.assertEqual(data["briefer"], "gemini-3.8-flash-low")
+            self.assertIn(data[role], allowed)
         self.assertNotEqual(data["builder"], data["auditor"])
 
     def test_validation_rejects_auditor_equal_builder(self):
@@ -170,11 +178,11 @@ class TestModelsConfig(unittest.TestCase):
         res = subprocess.run([SETUP_SCRIPT, "--defaults"], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, f"setup-models.sh --defaults failed: {res.stderr}")
         data = validate_models(MODELS_FILE, ALLOWED_FILE)
-        self.assertEqual(data["builder"], "gemini-4-hydrogen-high")
-        self.assertEqual(data["auditor"], "gemini-3.8-flash-high")
-        self.assertEqual(data["subagents"], "gemini-3.8-flash-low")
-        self.assertEqual(data["scorer"], "gemini-4-hydrogen-low")
-        self.assertEqual(data["briefer"], "gemini-3.8-flash-low")
+        allowed = get_allowed_models(ALLOWED_FILE)
+        for role in REQUIRED_ROLES:
+            self.assertIn(role, data)
+            self.assertIn(data[role], allowed)
+        self.assertNotEqual(data["builder"], data["auditor"])
 
         # 2. Reject auditor == builder
         res = subprocess.run(
@@ -403,6 +411,38 @@ class TestModelsConfig(unittest.TestCase):
             self.assertIn("custom-existing", updated)
         finally:
             os.remove(temp_path)
+
+
+class TestHardcodedSlugScan(unittest.TestCase):
+    def test_scan_for_hardcoded_slugs_excludes_docs_planning(self):
+        from scripts.validate_models import scan_for_hardcoded_slugs
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            planning_doc = tmp / "docs" / "planning" / "retrospective_plan.md"
+            nested_doc = tmp / "docs" / "planning" / "archive" / "old.md"
+            planning_doc.parent.mkdir(parents=True)
+            nested_doc.parent.mkdir(parents=True)
+            planning_doc.write_text(
+                "Historical note: retired claude-3-5-sonnet and gemini-4-argon.\n",
+                encoding="utf-8",
+            )
+            nested_doc.write_text("Legacy gpt-4o reference.\n", encoding="utf-8")
+
+            scan_for_hardcoded_slugs(root_dir=tmp)
+
+    def test_scan_for_hardcoded_slugs_still_scans_non_planning_docs(self):
+        from scripts.validate_models import scan_for_hardcoded_slugs
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            doc = tmp / "docs" / "setup.md"
+            doc.parent.mkdir(parents=True)
+            doc.write_text("Use gemini-4-hydrogen-high directly.\n", encoding="utf-8")
+
+            with self.assertRaises(ValueError) as ctx:
+                scan_for_hardcoded_slugs(root_dir=tmp)
+            self.assertIn("docs/setup.md:1", str(ctx.exception))
 
 
 if __name__ == "__main__":

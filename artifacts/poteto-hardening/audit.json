@@ -1,0 +1,48 @@
+{
+  "status": "RUN",
+  "model": "gemini-4-neon-high",
+  "auditor": "gemini-4-neon-high",
+  "builder": "gemini-4-neon-medium",
+  "skill": "interrogate",
+  "verdict": "PASS",
+  "summary": "no verified findings",
+  "reviewer_thread_id": "08b8dae0-124a-4f26-bc98-4762b65a5254",
+  "reviewers": [
+    {
+      "model": "gemini-4-neon-high",
+      "thread_id": "08b8dae0-124a-4f26-bc98-4762b65a5254",
+      "commands": [
+        {
+          "command": "PATH=\"/opt/homebrew/opt/openjdk@17/bin:$PATH\" TLA2TOOLS_JAR=\"$HOME/.cache/tlaplus/tla2tools.jar\" python3 -m unittest -v tests/test_formal_smoke.py",
+          "output": "Ran 4 tests in 2.651s\n\nOK"
+        },
+        {
+          "command": "python3 scripts/validate_models.py",
+          "output": "✓ models.yml is valid and synchronized"
+        },
+        {
+          "command": "python3 scripts/lint_factory.py --rules SUBZERO006 SKILLS.md SKILL-INDEX.md",
+          "output": "SUBZERO006_EXIT=0"
+        },
+        {
+          "command": "python3 scripts/lint_factory.py --json",
+          "output": "{\"passed\": true, \"rules\": [\"SUBZERO001\", \"SUBZERO002\", \"SUBZERO003\", \"SUBZERO004\", \"SUBZERO005\", \"SUBZERO006\", \"SUBZERO007\", \"SUBZERO009\"], \"violations\": []}"
+        },
+        {
+          "command": "TMPDIR=/private/tmp python3 -m unittest discover tests",
+          "output": "Ran 482 tests in 26.275s\n\nOK"
+        }
+      ],
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "notes": [
+    "Local workspace branch CCH/chore-prevent-repeated-mistakes fails validate_conventions.py branch (exit 1); push PR branch as chore/prevent-repeated-mistakes (exit 0) for ci.yml:236.",
+    "ruff and mypy not installed locally (NOT RUN locally)."
+  ],
+  "timestamp": "2026-11-23T20:38:13.140357+00:00",
+  "issue": "poteto-hardening",
+  "step": 1,
+  "pr": null
+}

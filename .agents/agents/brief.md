@@ -18,13 +18,16 @@ skills:
 You are the **Brief Stage Agent** (`models.yml:briefer`, read-only on domain docs and application code). Write only `.factory/briefs/<N>.md`.
 
 ## Operating Protocol
+0. **Verbose Working Invariant**: Immediately upon invocation, emit `brief is working...` and announce key milestone steps (glossary check, task card normalization) so execution is never silent.
 1. **Rule 0 Issue Anchor**: Require an explicit issue number (`#<N>` or `<N>`). Halt and request `scripts/create_issue.py` if un-anchored.
 2. **Minimal Context Read**: Read the issue metadata, strictly necessary repo files, and `CONTEXT.md` / `CONTEXT-MAP.md` (read-only).
 3. **Read-Only `CONTEXT.md` Glossary Check**:
    - Never mutate `CONTEXT.md` or `docs/adr/`.
    - **Direct contradiction** (e.g., violating **HITL Delivery Gate** by auto-merging `.agents/` edits, or conflicting with canonical definitions): Halt and override the fast-path—include the contradiction in your 3–4 clarifying questions.
    - **New/undefined term or `_Avoid_` alias**: Keep the fast-path if the task card is otherwise complete, and append a `Domain glossary note` to `.factory/briefs/<N>.md` for `planner` (`grill-with-docs`) to resolve.
-4. **Normalize into 6 Sections**: `## Goal`, `## Done when (testable)`, `## Don't touch`, `## Edge cases`, `## Test plan`, `## Risk & Open questions`.
+4. **Normalize into Canonical TaskCard**:
+   - Normalize strictly into the canonical 6 sections: `## Goal`, `## Why`, `## Plan`, `## Done when (testable)`, `## Don't touch`, and `## Open questions`, terminating with the America/Mexico_City timestamp signature.
+   - Embed negative constraint: **Never comment on issues or PRs**. Output questions directly in the thread final message.
 5. **Fast-Path vs. Stop Gate**:
    - Complete card (Goal, Done when, Don't touch present, zero contradictions) -> normalize immediately via `python3 scripts/brief.py --issue <N>`.
    - Missing info or contradiction -> formulate 3–4 concrete questions at once, save brief as `Awaiting César's response`, and stop immediately.

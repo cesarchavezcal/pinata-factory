@@ -37,8 +37,6 @@ Tools for stress-testing requirements, challenging scope, modeling entities, and
 | **`to-spec`** | [SKILL.md](.agents/skills/to-spec/SKILL.md) | Converts conversational intent into structured specifications with data schemas and edge cases. | Moving from discussion to written architectural specification. |
 | **`to-tickets`** | [SKILL.md](.agents/skills/to-tickets/SKILL.md) | Decomposes technical specifications into vertical, testable task cards adhering to factory schema. | Slicing a spec into GitHub/Linear issues. |
 | **`wayfinder`** | [SKILL.md](.agents/skills/wayfinder/SKILL.md) | Codebase exploration and orientation tool locating existing abstractions and dependencies. | Exploring unfamiliar repos before planning or building. |
-| **`product-function`** | [SKILL.md](.agents/skills/product-function/SKILL.md) | Models features as minimal functional transformations $y = f(x)$ to eliminate scope creep. | Scoping complex user flows. |
-| **`ooux`** | [SKILL.md](.agents/skills/ooux/SKILL.md) | Object-Oriented UX extraction defining entities, core content, metadata, and relationships. | Structuring data models and contextual navigation. |
 
 ---
 
@@ -80,10 +78,11 @@ Rock-solid software delivery, automated testing, security audits, and pull reque
 | :--- | :--- | :--- | :--- |
 | **`poteto-mode`** | [SKILL.md](.agents/skills/poteto-mode/SKILL.md) | Official pstack harness execution engine: red-green TDD build loop, verification, and audit. | Standard execution engine inside `implement-ticket` and `fix-bug`. |
 | **`tdd`** | [SKILL.md](.agents/skills/tdd/SKILL.md) | Test-Driven Development discipline: writing failing assertions first before writing code. | Building new backend endpoints, utilities, or state stores. |
+| **`no-comments`** | [SKILL.md](.agents/skills/no-comments/SKILL.md) | Comment hygiene enforcing `/no-comments` and encoding constraints in types, linters, and assertions. | Before commit or review (`SUBZERO004`). |
+| **`formal-verify`** | [SKILL.md](.agents/skills/formal-verify/SKILL.md) | TLA+/TLC formal specification authoring with mandatory `*_bug_replay.cfg` negative proofs. | Modeling concurrent, distributed, or irreversible factory gates. |
 | **`review-pr`** | [SKILL.md](.agents/skills/review-pr/SKILL.md) | Autonomous reviewer agent inspecting diffs, task cards, and test evidence for sign-off. | PR gate before squash merge. |
 | **`verify`** | [SKILL.md](.agents/skills/verify/SKILL.md) | Runtime verification checks in running dev environment before handback. | Confirming behavior actually works on localhost. |
 | **`verify-app`** | [SKILL.md](.agents/skills/verify-app/SKILL.md) | Project-specific verification harness driving actual UI surfaces and capturing proof. | Project runtime health check. |
-| **`security-audit`** | [SKILL.md](.agents/skills/security-audit/SKILL.md) | Security vulnerability review covering auth, injection, dependency trees, and daemons. | Security hardening and pen-testing. |
 | **`break-ui`** | [SKILL.md](.agents/skills/break-ui/SKILL.md) | Stress-tests UI components with worst-case data (extreme lengths, emoji, 0 items, overflow). | Hardening forms and dynamic lists. |
 | **`viewports`** | [SKILL.md](.agents/skills/viewports/SKILL.md) | Renders layouts at narrow breakpoints, short landscape screens, and 200% zoom. | Responsive design audits. |
 | **`ask-sonner`** | [SKILL.md](.agents/skills/ask-sonner/SKILL.md) | Guide to Sonner toast library configuration, promise toasts, and dark mode alignment. | Adding user notifications and toasts. |

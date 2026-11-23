@@ -1,0 +1,113 @@
+{
+  "issue": "poteto-hardening",
+  "step": 1,
+  "branch": "CCH/chore-prevent-repeated-mistakes",
+  "recommended_pr_branch": "chore/prevent-repeated-mistakes",
+  "rating": "medium",
+  "scorer_model": "gemini-4-hydrogen-low",
+  "auditor_model": "gemini-4-neon-high",
+  "builder_model": "gemini-4-neon-medium",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Code changes align directly with Step 1 (PR 1 of 9) of artifacts/poteto-hardening/plan.md: formal-verify & no-comments hub skills, lint_factory.py skeleton, SmokeExample.tla + SmokeBugReplay.cfg, and CI toolchain wiring in .github/workflows/ci.yml"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Touches protected workflow path: .github/workflows/ci.yml",
+        "Touches protected script automation path: scripts/validate_models.py",
+        "Touches protected skill evolution path: .agents/skills/formal-verify/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/no-comments/SKILL.md (ADR 0001)",
+        "Touches protected script automation path: scripts/lint_factory.py"
+      ]
+    },
+    "verification": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Independent interrogate audit passed with 0 findings (artifacts/poteto-hardening/audit.json, auditor gemini-3.8-flash-high != builder gemini-4-hydrogen-high)",
+        "482 unittest tests and 4 formal smoke tests (TLC SmokeExample + SmokeBugReplay) passed locally; lint_factory.py and validate_models.py exited 0",
+        "Note: ruff and mypy --strict are not installed locally, verify-<app> is absent in target repo, and GitHub PR CI has not run yet (uncommitted local workspace)"
+      ]
+    },
+    "rollback": {
+      "verdict": "low",
+      "emoji": "\u2705",
+      "reasons": [
+        "Standard additive changes with clean git revert path (two-way door); no database migrations or destructive deletions"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Fail-closed diagnostics: lint_factory.py emits actionable file:line remediation errors, CI formal-verify fails unless bug-replay triggers an invariant violation, and validate_models.py rejects config drift"
+      ]
+    }
+  },
+  "risk_classification": {
+    "classification": "high-risk",
+    "risk_tier": "high-risk",
+    "is_low_risk": false,
+    "is_normal": false,
+    "is_high_risk": true,
+    "requires_cesar": true,
+    "routes_to": "cesar",
+    "total_changed_lines": 2429,
+    "files_count": 19,
+    "reasons": [
+      "Touches protected workflow path: .github/workflows/ci.yml",
+      "Touches protected script automation path: scripts/validate_models.py",
+      "Touches protected skill evolution path: .agents/skills/formal-verify/SKILL.md (ADR 0001)",
+      "Touches protected skill evolution path: .agents/skills/no-comments/SKILL.md (ADR 0001)",
+      "Touches protected script automation path: scripts/lint_factory.py"
+    ]
+  },
+  "ci_snapshot": {
+    "status": "NOT_RUN_ON_GITHUB",
+    "pr_number": null,
+    "pr_url": null,
+    "green_ci_gate_satisfied": false,
+    "branch_convention_gate": {
+      "local_branch": "CCH/chore-prevent-repeated-mistakes",
+      "local_branch_valid": false,
+      "recommended_push_branch": "chore/prevent-repeated-mistakes",
+      "recommended_push_branch_valid": true
+    },
+    "local_checks_passed": [
+      "unittest discover tests: PASS (482 tests)",
+      "tests/test_formal_smoke.py (TLC SmokeExample.cfg + SmokeBugReplay.cfg): PASS (4 tests)",
+      "scripts/lint_factory.py --json: PASS (SUBZERO001..SUBZERO007, SUBZERO009, 0 violations)",
+      "scripts/lint_factory.py --rules SUBZERO006 SKILLS.md SKILL-INDEX.md: PASS",
+      "scripts/validate_models.py: PASS"
+    ],
+    "checks_not_run": [
+      "github-ci (formal-verify, ci): NOT RUN (changes uncommitted locally; no PR opened yet)",
+      "ruff check: NOT RUN locally (ruff not installed in environment; runs in GitHub CI)",
+      "mypy --strict: NOT RUN locally (mypy not installed in environment; runs in GitHub CI)",
+      "verify-<app>: NOT RUN (no verify-<app> skill in target repo)"
+    ]
+  },
+  "merge_verdict": {
+    "status": "WAIT FOR CÉSAR",
+    "verdict_line": "WAIT FOR CÉSAR (High-risk tier under ADR 0001 and docs/merge-policy.md; merge-risk: medium; zero auto-merge)",
+    "auto_merge_allowed": false,
+    "requires_cesar": true,
+    "merge_order": "Step 1 (PR 1 of 9) — prerequisite for PRs 2-9",
+    "adr_references": [
+      "docs/adr/0001-hitl-delivery-gate-for-skill-evolution.md",
+      "docs/merge-policy.md"
+    ],
+    "pre_merge_actions_required": [
+      "Push PR branch under conventional branch name (e.g. chore/prevent-repeated-mistakes) so validate_conventions.py passes in ci.yml",
+      "Open PR 1 of 9 and wait for 100% green GitHub CI (formal-verify and ci jobs, including ruff and mypy --strict)",
+      "Obtain César's manual review and squash-merge authorization (never pass --delete-branch)"
+    ]
+  },
+  "timestamp": "2026-11-23T20:40:00+00:00"
+}

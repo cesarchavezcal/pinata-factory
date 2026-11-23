@@ -33,6 +33,8 @@ Stage Agents (`.agents/agents/*.md`) and thin launcher / helper skills (`.agents
 | :--- | :--- | :--- | :--- |
 | **`tdd`** | Build | Test-driven development (failing test first) | In Work step before touching application code |
 | **`poteto-mode`** | Build | Production-grade software development playbooks | In Work step for specific task patterns (load pages on-demand) |
+| **`no-comments`** | Build | Strips redundant comments and encodes constraints in types, assertions, and linters | In Work/Review steps before commit or PR review |
+| **`formal-verify`** | Verification | TLA+/TLC state-machine models paired with failing bug-replay configs | When building or verifying concurrent/stateful/gate logic |
 
 ### D. Core Review & Audit Skills
 | Skill Name | Category | Primary Purpose | When to Load |

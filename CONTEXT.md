@@ -20,6 +20,12 @@ The root coordination layer (`orchestrate`) that validates issue anchoring and s
 #### Stage Agent
 An isolated lifecycle executor (`brief`, `planner`, `work`, `review`, `ship`) with explicit scope, tool permissions, and handoff outputs. _Avoid_: Referring to a Stage Agent strictly by its Model Role noun (e.g., calling `review` "the interrogator").
 
+#### Pure Planning Invariant
+The strict architectural boundary where `$planner` is permitted to create or modify only planning artifacts under `docs/planning/`, `<target_repo_root>/artifacts/<id>/`, `CONTEXT.md`, and `docs/adr/`. All application code modifications, modifying shell commands, and git commits are strictly prohibited.
+
+#### Task Card
+The canonical issue representation in the factory, structured strictly with: `## Goal`, `## Why`, `## Plan`, `## Done when`, `## Don't touch`, `## Open questions`, and a Mexico City timestamp signature. Prevents producer/consumer schema drift across `create_issue`, `brief`, `planner`, and `review`.
+
 #### Model Role
 A capability slot (`briefer`, `planner`, `epic_planner`, `builder`, `auditor`, `scorer`, `subagents`) mapped to a concrete model configuration to separate execution authority from model choice.
 
@@ -48,7 +54,7 @@ A recurring failure pattern that has met or exceeded the repetition threshold, b
 The minimum number of independent occurrences of a categorized failure class (default: 3) required before the factory graduates lessons into an actionable modification.
 
 #### Routine Maker (Skill Improver)
-The meta-agent in the outer loop that analyzes repeated lessons once the repetition threshold is breached and drafts a focused pull request targeting the relevant skill or operating rule. Powered by the configured `planner` model from `models.yml`.
+The meta-agent in the outer loop that analyzes repeated lessons once the repetition threshold is breached and drafts a focused pull request targeting the relevant skill or operating rule. Powered by the configured `builder` model from `models.yml`.
 
 #### Evaluator
 The meta-agent in the outer loop that inspects completed work-item runs and extracts structured lessons against the quality rubrics. Powered by the configured independent `auditor` model from `models.yml`.
