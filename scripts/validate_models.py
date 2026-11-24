@@ -299,6 +299,7 @@ def scan_for_hardcoded_slugs(root_dir=None):
         "dist",
         "build",
     }
+    excluded_rel_dirs = {"docs/planning"}
     excluded_files = {
         "models.yml",
         "models.allowed.yml",
@@ -312,8 +313,17 @@ def scan_for_hardcoded_slugs(root_dir=None):
     errors = []
 
     for dirpath, dirnames, filenames in os.walk(str(root)):
+        try:
+            current_rel = Path(dirpath).relative_to(root).as_posix()
+        except ValueError:
+            continue
         # Prune excluded directories immediately so we never walk into them
-        dirnames[:] = [d for d in dirnames if d not in excluded_dir_names]
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in excluded_dir_names
+            and (d if current_rel == "." else f"{current_rel}/{d}") not in excluded_rel_dirs
+        ]
 
         for fname in filenames:
             if fname in excluded_files:

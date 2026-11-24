@@ -1,0 +1,167 @@
+# Step 1 (PR 1) Test Evidence — Formal-Verify & /no-comments Skills + CI Toolchain Foundation (Rework Attempt 1)
+# Branch: CCH/chore-prevent-repeated-mistakes
+# Base HEAD: 1f05718
+
+## 1. TLC Formal Verification Smoke Check & CI Formal-Verify Runner
+$ /opt/homebrew/opt/openjdk@17/bin/java -XX:+UseParallelGC -cp ~/.cache/tlaplus/tla2tools.jar tlc2.TLC -cleanup -workers 1 -metadir /tmp/tlc-ev-bug -config formal/SmokeBugReplay.cfg formal/SmokeExample.tla
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 37 and seed 5709596829608426626 with 1 worker on 14 cores with 5461MB heap and 64MB offheap memory [pid: 19740] (Mac OS X 26.7.1 aarch64, Homebrew 17.0.21.0.3 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/kelpie/formal/SmokeExample.tla
+Parsing file /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module SmokeExample
+Starting... (2026-11-23 14:27:18)
+Computing initial states...
+Computed 2 initial states...
+Finished computing initial states: 4 distinct states generated at 2026-11-23 14:27:18.
+Error: Invariant NoSelfAuditMerge is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ merged = FALSE
+/\ builder = "pro_model"
+/\ auditor = "pro_model"
+
+State 2: <Merge line 27, col 5 to line 30, col 37 of module SmokeExample>
+/\ merged = TRUE
+/\ builder = "pro_model"
+/\ auditor = "pro_model"
+
+5 states generated, 5 distinct states found, 3 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 00s at (2026-11-23 14:27:18)
+BUG_EXIT=12
+
+$ /opt/homebrew/opt/openjdk@17/bin/java -XX:+UseParallelGC -cp ~/.cache/tlaplus/tla2tools.jar tlc2.TLC -cleanup -workers 1 -metadir /tmp/tlc-ev-ok -config formal/SmokeExample.cfg formal/SmokeExample.tla
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 55 and seed 7767245971726320464 with 1 worker on 14 cores with 5461MB heap and 64MB offheap memory [pid: 19798] (Mac OS X 26.7.1 aarch64, Homebrew 17.0.21.0.3 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/kelpie/formal/SmokeExample.tla
+Parsing file /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module SmokeExample
+Starting... (2026-11-23 14:27:19)
+Computing initial states...
+Finished computing initial states: 2 distinct states generated at 2026-11-23 14:27:19.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.7E-19
+8 states generated, 4 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 2.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 1 and the 95th percentile is 1).
+Finished in 00s at (2026-11-23 14:27:19)
+OK_EXIT=0
+
+$ <inline formal-verify TLC runner from .github/workflows/ci.yml with cwd=formal_dir, -config cfg.name, spec.name>
+OK (expected invariant violation caught): formal/SmokeBugReplay.cfg
+OK (passed TLC): formal/SmokeExample.cfg
+CI_FORMAL_VERIFY_EXIT=0
+
+## 2. Subzero Linter & Model Validation Checks
+$ python3 scripts/lint_factory.py --rules SUBZERO006 SKILLS.md SKILL-INDEX.md
+SUBZERO006_EXIT=0
+
+$ python3 scripts/lint_factory.py --json
+{
+  "passed": true,
+  "rules": [
+    "SUBZERO001",
+    "SUBZERO002",
+    "SUBZERO003",
+    "SUBZERO004",
+    "SUBZERO005",
+    "SUBZERO006",
+    "SUBZERO007",
+    "SUBZERO009"
+  ],
+  "violations": []
+}
+LINT_JSON_EXIT=0
+
+$ python3 scripts/validate_models.py
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-hydrogen-high
+  - auditor: gemini-3.8-flash-high
+  - planner: gemini-4-hydrogen-high
+  - epic_planner: gemini-4-hydrogen-high
+  - subagents: gemini-3.8-flash-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-3.8-flash-low
+VALIDATE_MODELS_EXIT=0
+
+$ python3 scripts/score_pr.py --check-model
+✓ Scorer model 'gemini-4-hydrogen-low' is valid and available.
+SCORE_PR_EXIT=0
+
+$ ruff check / mypy --strict
+NOT RUN locally: ruff and mypy not installed in python3 environment.
+
+## 3. Targeted Unit Test Suites (Formal Smoke, Linter, Models, Conventions, PR Proof, Skill Index, Init Pinning, Template Sync)
+$ TMPDIR=/private/tmp python3 -m unittest -v tests/test_formal_smoke.py tests/test_lint_factory.py tests/test_conventional_branch.py tests/test_validate_pr_proof.py tests/test_shared_rules_and_skill_index.py tests/test_init_skills_pinning.py tests/test_sync_template.py
+test_ci_formal_verify_runner_executes_against_relative_formal_dir (tests.test_formal_smoke.TestFormalSmoke.test_ci_formal_verify_runner_executes_against_relative_formal_dir) ... ok
+test_smoke_bug_replay_fails_with_invariant_violation (tests.test_formal_smoke.TestFormalSmoke.test_smoke_bug_replay_fails_with_invariant_violation) ... ok
+test_smoke_files_exist (tests.test_formal_smoke.TestFormalSmoke.test_smoke_files_exist) ... ok
+test_smoke_main_spec_passes (tests.test_formal_smoke.TestFormalSmoke.test_smoke_main_spec_passes) ... ok
+test_ci_workflow_wires_linter_typing_and_formal_verify (tests.test_lint_factory.TestLintFactory.test_ci_workflow_wires_linter_typing_and_formal_verify) ... ok
+test_default_pr1_ci_profile_passes_on_clean_repo (tests.test_lint_factory.TestLintFactory.test_default_pr1_ci_profile_passes_on_clean_repo) ... ok
+test_list_rules_includes_subzero001_through_009 (tests.test_lint_factory.TestLintFactory.test_list_rules_includes_subzero001_through_009) ... ok
+test_skills_catalog_and_index_pass_subzero006 (tests.test_lint_factory.TestLintFactory.test_skills_catalog_and_index_pass_subzero006) ... ok
+test_subzero001_006_008_detect_historical_model_path_and_drift_bugs (tests.test_lint_factory.TestLintFactory.test_subzero001_006_008_detect_historical_model_path_and_drift_bugs) ... ok
+test_subzero002_003_009_detect_gh_bypass_shared_state_writes_and_workflow_injection (tests.test_lint_factory.TestLintFactory.test_subzero002_003_009_detect_gh_bypass_shared_state_writes_and_workflow_injection) ... ok
+test_subzero004_005_007_detect_noise_comments_swallowed_errors_and_prose_pinning (tests.test_lint_factory.TestLintFactory.test_subzero004_005_007_detect_noise_comments_swallowed_errors_and_prose_pinning) ... ok
+test_ci_workflow_no_direct_interpolation (tests.test_conventional_branch.TestConventionalConventions.test_ci_workflow_no_direct_interpolation) ... ok
+test_invalid_conventional_branch_names (tests.test_conventional_branch.TestConventionalConventions.test_invalid_conventional_branch_names) ... ok
+test_invalid_conventional_commits (tests.test_conventional_branch.TestConventionalConventions.test_invalid_conventional_commits) ... ok
+test_pr_title_validation (tests.test_conventional_branch.TestConventionalConventions.test_pr_title_validation) ... ok
+test_pr_title_validation_shell_metacharacters (tests.test_conventional_branch.TestConventionalConventions.test_pr_title_validation_shell_metacharacters) ... ok
+test_valid_conventional_branch_names (tests.test_conventional_branch.TestConventionalConventions.test_valid_conventional_branch_names) ... ok
+test_valid_conventional_commits (tests.test_conventional_branch.TestConventionalConventions.test_valid_conventional_commits) ... ok
+test_valid_trunk_branches (tests.test_conventional_branch.TestConventionalConventions.test_valid_trunk_branches) ... ok
+test_ci_workflow_has_proof_gate (tests.test_validate_pr_proof.TestValidatePrProof.test_ci_workflow_has_proof_gate) ... ok
+test_fails_when_audit_json_has_not_run_status_and_pass_verdict (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_has_not_run_status_and_pass_verdict) ... ok
+test_fails_when_audit_json_lists_same_model_as_builder (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_lists_same_model_as_builder) ... ok
+test_fails_when_audit_json_omits_skill_and_reviewers (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_audit_json_omits_skill_and_reviewers) ... ok
+test_fails_when_gemini_audits_gemini (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_gemini_audits_gemini) ... ok
+test_fails_when_pr_body_claims_audit_pass_without_audit_file (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_pr_body_claims_audit_pass_without_audit_file) ... ok
+test_fails_when_referenced_proof_file_is_missing (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_referenced_proof_file_is_missing) ... ok
+test_fails_when_reviewer_entry_has_blank_thread_id_or_gemini_on_gemini (tests.test_validate_pr_proof.TestValidatePrProof.test_fails_when_reviewer_entry_has_blank_thread_id_or_gemini_on_gemini) ... ok
+test_ignores_directory_references_without_file_extension (tests.test_validate_pr_proof.TestValidatePrProof.test_ignores_directory_references_without_file_extension) ... ok
+test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread (tests.test_validate_pr_proof.TestValidatePrProof.test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread) ... ok
+test_passes_when_audit_marked_not_run (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_audit_marked_not_run) ... ok
+test_passes_when_audit_marked_not_run_even_if_other_audit_json_in_artifacts (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_audit_marked_not_run_even_if_other_audit_json_in_artifacts) ... ok
+test_passes_when_valid_proof_files_exist (tests.test_validate_pr_proof.TestValidatePrProof.test_passes_when_valid_proof_files_exist) ... ok
+test_shared_rules_content (tests.test_shared_rules_and_skill_index.TestSharedRulesAndSkillIndex.test_shared_rules_content) ... ok
+test_shared_rules_exists (tests.test_shared_rules_and_skill_index.TestSharedRulesAndSkillIndex.test_shared_rules_exists) ... ok
+test_skill_index_content (tests.test_shared_rules_and_skill_index.TestSharedRulesAndSkillIndex.test_skill_index_content) ... ok
+test_skill_index_exists (tests.test_shared_rules_and_skill_index.TestSharedRulesAndSkillIndex.test_skill_index_exists) ... ok
+test_fallback_installation_pins_immutable_commit_shas (tests.test_init_skills_pinning.TestInitSkillsPinning.test_fallback_installation_pins_immutable_commit_shas)
+Verify scripts/init.sh does not use floating branch heads (main) or unpinned repositories in fallback. ... ok
+test_dirty_working_tree_rejected (tests.test_sync_template.TestSyncTemplate.test_dirty_working_tree_rejected) ... ok
+test_dry_run_reverts_cleanly (tests.test_sync_template.TestSyncTemplate.test_dry_run_reverts_cleanly) ... ok
+test_first_time_sync_and_preservation (tests.test_sync_template.TestSyncTemplate.test_first_time_sync_and_preservation) ... ok
+test_help (tests.test_sync_template.TestSyncTemplate.test_help) ... ok
+test_malicious_config_subshell_not_executed (tests.test_sync_template.TestSyncTemplate.test_malicious_config_subshell_not_executed) ... ok
+test_no_eval_in_sync_template_script (tests.test_sync_template.TestSyncTemplate.test_no_eval_in_sync_template_script) ... ok
+test_target_missing_path (tests.test_sync_template.TestSyncTemplate.test_target_missing_path) ... ok
+test_unknown_argument (tests.test_sync_template.TestSyncTemplate.test_unknown_argument) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 8.382s
+
+OK
+
+$ TMPDIR=/private/tmp python3 -m unittest -v tests/test_formal_smoke.py tests/test_lint_factory.py tests/test_models.py tests/test_conventional_branch.py tests/test_validate_pr_proof.py tests/test_shared_rules_and_skill_index.py tests/test_init_skills_pinning.py tests/test_sync_template.py
+Ran 61 tests in 19.933s
+
+OK
+
+## 4. Full Discovery Suite (with TMPDIR=/private/tmp)
+$ TMPDIR=/private/tmp python3 -m unittest discover tests
+Ran 482 tests in 28.975s
+
+OK
+EXIT_CODE=0
+
+## 5. Workflow YAML Validation
+$ python3 -c "import yaml; d = yaml.safe_load(open('.github/workflows/ci.yml')); print('ci.yml jobs:', list(d['jobs'].keys()))"
+ci.yml jobs: ['formal-verify', 'ci']
+EXIT_CODE=0

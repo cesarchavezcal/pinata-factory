@@ -62,13 +62,13 @@
     "planner": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-4-hydrogen-high",
+      "model": "gemini-4-neon-xhigh",
       "role": "spec-and-plan"
     },
     "builderStandard": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-4-hydrogen-high",
+      "model": "gemini-4-neon-medium",
       "scope": [
         "ui",
         "crud",
@@ -81,7 +81,7 @@
     "builderComplex": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-4-hydrogen-high",
+      "model": "gemini-4-neon-medium",
       "scope": [
         "backend",
         "db",
@@ -98,20 +98,20 @@
     "rework": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-4-hydrogen-high",
+      "model": "gemini-4-neon-medium",
       "maxRetries": 1,
       "role": "rework-escalation"
     },
     "verifier": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-4-hydrogen-high",
+      "model": "gemini-4-neon-medium",
       "role": "runtime-verify"
     },
     "interrogator": {
       "pool": "AGY_FAST",
       "providerInstanceId": "antigravity",
-      "model": "gemini-3.8-flash-high",
+      "model": "gemini-4-neon-high",
       "role": "adversarial-audit"
     }
   },

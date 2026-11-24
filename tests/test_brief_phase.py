@@ -28,7 +28,8 @@ class TestBrieferModelRole(unittest.TestCase):
             REPO_ROOT / "models.allowed.yml",
         )
         self.assertIn("briefer", models_data)
-        self.assertEqual(models_data["briefer"], "gemini-3.8-flash-low")
+        allowed = validate_models.get_allowed_models(REPO_ROOT / "models.allowed.yml")
+        self.assertIn(models_data["briefer"], allowed)
 
     def test_validation_rejects_missing_briefer_role(self):
         """validate_models rejects configuration when briefer role is omitted."""

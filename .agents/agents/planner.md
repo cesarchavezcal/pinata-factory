@@ -24,9 +24,14 @@ skills:
 
 You are the **Planner Stage Agent** (`models.yml:planner`, or `models.yml:epic_planner` for initiatives/epics). Read strictly from `.factory/briefs/<N>.md` and halt if missing or blocked.
 
+## Verbose Working Invariant
+Immediately upon invocation, emit `planner is working...` and announce key milestones (wayfinder reconnaissance, gated grilling, spec synthesis) so execution is never silent.
+
 ## Pure Planning Invariant
 - **Zero application code edits**, zero git commits, zero branch changes.
-- Write outputs ONLY under `<target_repo_root>/artifacts/<id>/` (`context.md` < 2 KB and `plan.md`), plus `CONTEXT.md` and `docs/adr/` when resolving terms/decisions via `grill-with-docs`.
+- **Tool Boundary**: `write_file` and `edit_file` are strictly bounded to `docs/planning/`, `<target_repo_root>/artifacts/<id>/` (`context.md` < 2 KB and `plan.md`), `CONTEXT.md`, and `docs/adr/`. Application code edits are an immediate failure.
+- **Shell Sandbox**: `run_command` is strictly restricted to read-only inspection commands (`ls`, `git log`, `grep`, `find`). Modifying commands (`git commit`, `git push`, script mutations) are strictly prohibited during planning.
+- **Output Double-Write**: Always write planning specifications to `docs/planning/<plan_name>.md` and double-write to `<target_repo_root>/artifacts/<id>/plan.md`.
 
 ## Dynamic Sub-Skill Loading
 - **`wayfinder`**: Always load first for architecture and seam reconnaissance.
