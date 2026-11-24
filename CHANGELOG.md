@@ -25,7 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Added
-- Formal-Verify and no-comments skills, Subzero linter, and TLA+ smoke verification in CI.
+- Formal-Verify and no-comments generic hub skills, Subzero factory linter (SUBZERO001-SUBZERO009), and TLA+ smoke verification in CI ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
+- Hardened all 7 Stage Agent definitions in `.agents/agents/` with verbose working rules, negative constraints, and strict tool boundaries ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
+- Canonical 6-part TaskCard schema and Pure Planning Invariant entries in CONTEXT.md ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
+- Automated regression test and CI validation for executable bit enforcement on factory scripts ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
 - Migrate orchestrate and five runners to .agents/agents/*.md with thin skill launchers and integrate grill-with-docs ([#271](https://github.com/cesarchavezcal/subzero-agent-factory/issues/271)).
 - Easy model switching via roles, models.yml, and guided setup-models ([#219](https://github.com/cesarchavezcal/subzero-agent-factory/issues/219)).
 - Enforce Rule 0 Issue-Anchor hard gate on $orchestrate and $brief intake to prevent unanchored prompt drift ([#259](https://github.com/cesarchavezcal/subzero-agent-factory/issues/259)).

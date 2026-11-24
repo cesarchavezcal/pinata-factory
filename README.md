@@ -169,6 +169,15 @@ The setup script and CI checks only permit models declared in [`models.allowed.y
 
 ---
 
+## Formal Verification & Structural Linting
+
+Subzero hardens autonomous workflows against recurring mistakes along the `/poteto-mode` ladder:
+- **TLA+ / TLC Formal Models (`formal/`)**: Mathematical state-machine models checked in CI via Java 17 Temurin and TLC v1.7.4. Every model is paired with a failing `*_bug_replay.cfg` negative test proving historical failure modes are caught.
+- **Factory Linter (`scripts/lint_factory.py`)**: Actionable linter enforcing rules `SUBZERO001` through `SUBZERO009` across code, configuration, agent definitions, and documentation.
+- **Generic Hub Skills**: Reusable hub skills for formal verification ([`.agents/skills/formal-verify/SKILL.md`](.agents/skills/formal-verify/SKILL.md)) and structural comment hygiene ([`.agents/skills/no-comments/SKILL.md`](.agents/skills/no-comments/SKILL.md)).
+
+---
+
 ## Repository Structure
 
 ```text
@@ -201,7 +210,13 @@ The setup script and CI checks only permit models declared in [`models.allowed.y
 │   ├── to-tickets/
 │   ├── tdd/
 │   ├── poteto-mode/
+│   ├── formal-verify/
+│   ├── no-comments/
 │   └── verify-app/
+├── formal/
+│   ├── SmokeExample.tla                         # Baseline TLA+ model specification
+│   ├── SmokeExample.cfg                         # Valid TLC model configuration
+│   └── SmokeBugReplay.cfg                       # Bug-replay negative configuration (TLC exit 12)
 ├── .factory/
 │   ├── config.json                              # Generic factory & model routing configuration
 │   ├── template-sync.json                       # Explicit manifest of managed template sync paths
@@ -236,6 +251,7 @@ The setup script and CI checks only permit models declared in [`models.allowed.y
 │   ├── factory_runner.py                        # External core worktree runner & stage guards
 │   ├── find_or_create_issue.py                  # Issue search and fallback creator
 │   ├── init.sh                                  # Idempotent `template init` bootstrap script
+│   ├── lint_factory.py                          # Factory linter enforcing SUBZERO001–SUBZERO009
 │   ├── memory_store.py                          # Process-safe memory store client with flock
 │   ├── merge_risk.py                            # 5-dimension merge risk scorer
 │   ├── projects_registry.py                     # Target projects discovery & registry engine
