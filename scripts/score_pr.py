@@ -27,6 +27,16 @@ MODELS_FILE = ROOT_DIR / "models.yml"
 ALLOWED_FILE = ROOT_DIR / "models.allowed.yml"
 
 FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
+ALLOWED_CURSOR_SKILL_URL_PATTERN = re.compile(r"https://github\.com/cursor/plugins(?:/[^\s\"'`]+)?")
+ALLOWED_CURSOR_SKILL_SOURCE_PATTERN = re.compile(r'"source"\s*:\s*"cursor/plugins"')
+
+
+def _strip_allowed_skill_sources(line_lower: str, target_path: str) -> str:
+    if target_path == "scripts/init.sh":
+        return ALLOWED_CURSOR_SKILL_URL_PATTERN.sub("", line_lower)
+    if target_path == "skills-lock.json":
+        return ALLOWED_CURSOR_SKILL_SOURCE_PATTERN.sub("", line_lower)
+    return line_lower
 
 
 class ScorerModelUnavailableError(Exception):
@@ -131,9 +141,12 @@ def score_pr_diff(
                     f"Forbidden model or reference '{forbidden}' detected in PR summary"
                 )
 
+    current_file = ""
     current_file_is_exempt = False
     for line in diff.splitlines():
         if line.startswith("diff --git"):
+            diff_parts = line.split()
+            current_file = diff_parts[-1].removeprefix("b/") if len(diff_parts) >= 3 else ""
             current_file_is_exempt = (
                 "tests/" in line
                 or "test_" in line
@@ -157,8 +170,9 @@ def score_pr_diff(
                 or "grok bot" in line_lower
             ):
                 continue
+            sanitized_line = _strip_allowed_skill_sources(line_lower, current_file)
             for forbidden in FORBIDDEN_PATTERNS:
-                if re.search(rf"\b{re.escape(forbidden)}\b", line_lower):
+                if re.search(rf"\b{re.escape(forbidden)}\b", sanitized_line):
                     raise ScorerConfigError(
                         f"Forbidden model or reference '{forbidden}' detected in PR diff: {line.strip()}"
                     )

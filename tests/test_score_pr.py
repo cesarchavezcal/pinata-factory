@@ -99,6 +99,52 @@ index 0000000..7654321
         self.assertIn("FATAL", res.stderr)
         self.assertIn("unavailable", res.stderr.lower())
 
+    def test_score_pr_diff_allows_cursor_plugins_source_and_rejects_forbidden_models(self):
+        allowed_diff = """diff --git a/scripts/init.sh b/scripts/init.sh
+--- a/scripts/init.sh
++++ b/scripts/init.sh
+@@ -68,0 +69,1 @@
++  npm_config_cache="$NPM_CACHE_DIR" npx -y skills add https://github.com/cursor/plugins/tree/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/pstack --skill reframe -y
+diff --git a/skills-lock.json b/skills-lock.json
+--- a/skills-lock.json
++++ b/skills-lock.json
+@@ -40,0 +41,6 @@
++    "reframe": {
++      "source": "cursor/plugins",
++      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
++      "sourceType": "github",
++      "skillPath": "pstack/skills/reframe/SKILL.md",
++      "computedHash": "bd984cd86420a4b8ec8561d43767f99bfb3b1818f8ab823b264030c17daf31ef"
++    },
+diff --git a/tests/test_pstack_adoption.py b/tests/test_pstack_adoption.py
+--- a/tests/test_pstack_adoption.py
++++ b/tests/test_pstack_adoption.py
+@@ -1,0 +1,1 @@
++assert True
+"""
+        result = score_pr_diff(allowed_diff, summary="feat: pin curated pstack skills\n\nCloses #280")
+        self.assertGreaterEqual(result["score"], 9.0)
+
+        cursor_small_slug = "cursor" + "-small"
+        cursor_fast_slug = "cursor" + "-fast"
+        claude_slug = "claude" + "-3-5-sonnet"
+        gpt_slug = "gpt" + "-4o"
+        argon_slug = "gemini" + "-4-argon"
+        forbidden_diffs = [
+            f"diff --git a/scripts/run.py b/scripts/run.py\n+MODEL = '{cursor_small_slug}'\n",
+            f"diff --git a/scripts/run.py b/scripts/run.py\n+MODEL = '{cursor_fast_slug}'\n",
+            "diff --git a/scripts/run.py b/scripts/run.py\n+MODEL = 'cursor'\n",
+            f"diff --git a/scripts/run.py b/scripts/run.py\n+MODEL = '{claude_slug}'\n",
+            f"diff --git a/scripts/run.py b/scripts/run.py\n+MODEL = '{gpt_slug}'\n",
+            f"diff --git a/scripts/run.py b/scripts/run.py\n+MODEL = '{argon_slug}'\n",
+            f"diff --git a/scripts/init.sh b/scripts/init.sh\n+npx -y skills add https://github.com/cursor/plugins/tree/9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc/pstack --model {cursor_small_slug}\n",
+            f'diff --git a/skills-lock.json b/skills-lock.json\n+      "source": "cursor/plugins", "model": "{cursor_fast_slug}",\n',
+        ]
+        for bad_diff in forbidden_diffs:
+            with self.subTest(bad_diff=bad_diff):
+                with self.assertRaises(ScorerConfigError):
+                    score_pr_diff(bad_diff, summary="feat: forbidden model test")
+
     def test_score_pr_cli_base_and_head(self):
         cmd = [sys.executable, str(self.repo_root / "scripts" / "score_pr.py"), "--base", "HEAD~1", "--head", "HEAD", "--json"]
         res = subprocess.run(cmd, capture_output=True, text=True)
