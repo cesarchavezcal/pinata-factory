@@ -241,8 +241,9 @@ class TestSelectProject(unittest.TestCase):
         self.assertEqual(FACTORY_HUB_PROJECT["name"], "Factory Core Hub (pinata-factory)")
         self.assertEqual(FACTORY_HUB_PROJECT["repo_slug"], "cesarchavezcal/pinata-factory")
         options = format_project_options([])
-        self.assertIn("pinata-factory", options[0])
-        self.assertNotIn("subzero", options[0].lower())
+        option_label = options[0].split(" [", 1)[0]
+        self.assertIn("pinata-factory", option_label)
+        self.assertNotIn("subzero", option_label.lower())
         matched_from_option = parse_selected_option(options[0], [])
         self.assertIsNotNone(matched_from_option)
         self.assertEqual(matched_from_option["id"], "factory-hub")
