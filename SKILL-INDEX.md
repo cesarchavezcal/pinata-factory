@@ -27,14 +27,21 @@ Stage Agents (`.agents/agents/*.md`) and thin launcher / helper skills (`.agents
 | **`to-tickets`** | Planning | Decomposes spec into vertical tracer-bullet sub-issues | In Plan step when decomposing an epic |
 | **`domain-modeling`** | Planning | Builds and aligns domain models and project glossary | In Plan step for complex domain logic |
 | **`plan-epic`** | Planning | Epic decomposition engine with label verification gate | When planning initiative epics |
+| **`reframe`** | Planning | Surfaces expert domain concepts and reframes fuzzy problem statements | Gated stop-path in `brief` (top 3–4 concepts) and primary on-demand in `planner` |
+| **`how`** | Planning | Read-only subsystem architecture and ownership walkthrough | On-demand in `planner` before changing subsystem boundaries |
+| **`architect`** | Planning | Sketches competing module shapes, types, and boundaries before implementation | On-demand in `planner` for boundary-crossing designs |
 
 ### C. Core Build Skills
 | Skill Name | Category | Primary Purpose | When to Load |
 | :--- | :--- | :--- | :--- |
 | **`tdd`** | Build | Test-driven development (failing test first) | In Work step before touching application code |
 | **`poteto-mode`** | Build | Production-grade software development playbooks | In Work step for specific task patterns (load pages on-demand) |
-| **`no-comments`** | Build | Strips redundant comments and encodes constraints in types, assertions, and linters | In Work/Review steps before commit or PR review |
+| **`no-comments`** | Build | Strips redundant comments and encodes constraints in types, assertions, and linters | Authoritative comment-hygiene check in Work/Review before commit or PR review |
 | **`formal-verify`** | Verification | TLA+/TLC state-machine models paired with failing bug-replay configs | When building or verifying concurrent/stateful/gate logic |
+| **`blast-radius`** | Build | Finds non-obvious downstream breakage and proves safety by running code | On-demand in `work` for risky or cross-cutting diffs |
+| **`unslop`** | Build | Strips AI writing tells from replies and prose | On-demand in `work` (keep `no-comments` authoritative for `SUBZERO004`) |
+| **`benchmark-checklist`** | Verification | Vets performance baselines, limiters, and repeatability before reporting numbers | On-demand in `work` when measuring perf or benchmarks |
+| **`show-me-your-work`** | Build | Records append-only TSV decision trail (`scripts/log.sh`) | On-demand in `work` for long or multi-phase runs |
 
 ### D. Core Review & Audit Skills
 | Skill Name | Category | Primary Purpose | When to Load |
@@ -44,6 +51,8 @@ Stage Agents (`.agents/agents/*.md`) and thin launcher / helper skills (`.agents
 | **`match`** | Review | Compares UI implementation against visual design references | In Review step for design-fidelity checks |
 | **`viewports`** | Review | Tests responsive layouts across device breakpoints | In Review step for responsive UI changes |
 | **`interrogate`** | Review | Adversarial audit attempting to break PR diff | In Review step for `high-risk` changes |
+| **`arena`** | Review | Parallel multi-candidate bakeoff and `models.yml:auditor` cross-judging (`auditor != builder`) | In `review` (`interrogate` fan-out) or contested designs |
+| **`in-your-own-words`** | Review | Restates user goals and problem framing concisely | In `review` (`interrogate` intent framing) |
 
 ### E. Ship & Intake Skills
 | Skill Name | Category | Primary Purpose | When to Load |

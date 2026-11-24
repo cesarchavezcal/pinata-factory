@@ -37,6 +37,10 @@ Tools for stress-testing requirements, challenging scope, modeling entities, and
 | **`to-spec`** | [SKILL.md](.agents/skills/to-spec/SKILL.md) | Converts conversational intent into structured specifications with data schemas and edge cases. | Moving from discussion to written architectural specification. |
 | **`to-tickets`** | [SKILL.md](.agents/skills/to-tickets/SKILL.md) | Decomposes technical specifications into vertical, testable task cards adhering to factory schema. | Slicing a spec into GitHub/Linear issues. |
 | **`wayfinder`** | [SKILL.md](.agents/skills/wayfinder/SKILL.md) | Codebase exploration and orientation tool locating existing abstractions and dependencies. | Exploring unfamiliar repos before planning or building. |
+| **`reframe`** | [SKILL.md](.agents/skills/reframe/SKILL.md) | Teaches domain terms from neighboring fields and rewrites vague problem descriptions. | Gated stop-path clarifying questions in `brief` (top 3–4 concepts) and primary on-demand in `planner`. |
+| **`how`** | [SKILL.md](.agents/skills/how/SKILL.md) | Read-only subsystem architecture walkthrough explaining runtime flow and ownership. | Exploring how an unfamiliar subsystem works before changing boundaries. |
+| **`architect`** | [SKILL.md](.agents/skills/architect/SKILL.md) | Sketches types, signatures, and module boundaries across competing shapes before coding. | Non-trivial interface design (`arena` for contested designs). |
+| **`in-your-own-words`** | [SKILL.md](.agents/skills/in-your-own-words/SKILL.md) | Restates user goals and problem framing concisely before implementation or interrogation. | Framing intent during `interrogate` or pre-change alignment. |
 
 ---
 
@@ -78,7 +82,12 @@ Rock-solid software delivery, automated testing, security audits, and pull reque
 | :--- | :--- | :--- | :--- |
 | **`poteto-mode`** | [SKILL.md](.agents/skills/poteto-mode/SKILL.md) | Official pstack harness execution engine: red-green TDD build loop, verification, and audit. | Standard execution engine inside `implement-ticket` and `fix-bug`. |
 | **`tdd`** | [SKILL.md](.agents/skills/tdd/SKILL.md) | Test-Driven Development discipline: writing failing assertions first before writing code. | Building new backend endpoints, utilities, or state stores. |
-| **`no-comments`** | [SKILL.md](.agents/skills/no-comments/SKILL.md) | Comment hygiene enforcing `/no-comments` and encoding constraints in types, linters, and assertions. | Before commit or review (`SUBZERO004`). |
+| **`no-comments`** | [SKILL.md](.agents/skills/no-comments/SKILL.md) | Comment hygiene enforcing `/no-comments` and encoding constraints in types, linters, and assertions. | Authoritative comment-hygiene skill before commit or review (`SUBZERO004`). |
+| **`arena`** | [SKILL.md](.agents/skills/arena/SKILL.md) | Parallel multi-candidate design/code bakeoff with `models.yml:auditor` cross-judging (`auditor != builder`) and grafting. | Contested designs or `interrogate` fan-out runs. |
+| **`blast-radius`** | [SKILL.md](.agents/skills/blast-radius/SKILL.md) | Finds non-obvious downstream breakage beyond grep and proves safety via executable checks. | Before finalizing risky or cross-cutting code changes. |
+| **`unslop`** | [SKILL.md](.agents/skills/unslop/SKILL.md) | Removes AI writing tells from replies and prose while preserving `no-comments` (`SUBZERO004`) as authoritative for code comments. | Polishing replies, specs, and docs on-demand. |
+| **`benchmark-checklist`** | [SKILL.md](.agents/skills/benchmark-checklist/SKILL.md) | Seven-question audit (limiters, tuning, error rates, repeatability, end-to-end share) for perf measurements. | Whenever running benchmarks or reporting speedups/regressions. |
+| **`show-me-your-work`** | [SKILL.md](.agents/skills/show-me-your-work/SKILL.md) | Append-only TSV decision trail (`scripts/log.sh`) with transcript audit and `auditor` cross-review. | Long, multi-phase, or unattended execution runs. |
 | **`formal-verify`** | [SKILL.md](.agents/skills/formal-verify/SKILL.md) | TLA+/TLC formal specification authoring with mandatory `*_bug_replay.cfg` negative proofs. | Modeling concurrent, distributed, or irreversible factory gates. |
 | **`review-pr`** | [SKILL.md](.agents/skills/review-pr/SKILL.md) | Autonomous reviewer agent inspecting diffs, task cards, and test evidence for sign-off. | PR gate before squash merge. |
 | **`verify`** | [SKILL.md](.agents/skills/verify/SKILL.md) | Runtime verification checks in running dev environment before handback. | Confirming behavior actually works on localhost. |

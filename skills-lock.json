@@ -37,6 +37,20 @@
       "skillPath": "skills/apple-design/SKILL.md",
       "computedHash": "0190417d092a0df447b000154e39733ea6d97efad6d3bec8a6ce3845aeb88914"
     },
+    "architect": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/architect/SKILL.md",
+      "computedHash": "b2c440fa359b72e30115258c62df7c96713dcac1fee0abb9e18033901d8a9982"
+    },
+    "arena": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/arena/SKILL.md",
+      "computedHash": "926f3a4028a5cdd36e036c5c8146a28f1d685de13a8c6cf9d919e8ed0c7e4060"
+    },
     "ask-sonner": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
@@ -54,6 +68,20 @@
       "sourceType": "github",
       "skillPath": "skills/avatar/SKILL.md",
       "computedHash": "40f29986c667733cc81c94710b9a7ec677d9e6f5608a2d12394fa3db3b0befc5"
+    },
+    "benchmark-checklist": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/benchmark-checklist/SKILL.md",
+      "computedHash": "adc8a48e433402b97a9b6f9393496ee0c02ae437cfc1aba709411c56fd6fb778"
+    },
+    "blast-radius": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/blast-radius/SKILL.md",
+      "computedHash": "f9ec7353939c4449f2edb1cd195049f477b9ba6c0a869de75c7b440e27295f01"
     },
     "bots": {
       "source": "raphaelsalaja/skills",
@@ -142,6 +170,13 @@
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "computedHash": "ef1641a2047b71b60f1942cd35efb47d3afc9d584dff5a0b01f8c7db923aaa08"
     },
+    "how": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/how/SKILL.md",
+      "computedHash": "68d69cebe27179ed5fe090d44aa4841ea808ac0b68c41be2a09d36de6169fc4e"
+    },
     "icons": {
       "source": "raphaelsalaja/skills",
       "sourceType": "github",
@@ -159,6 +194,13 @@
       "sourceType": "github",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "computedHash": "f768cb44209e0d30e3449b8f95ea3dc8293093f73cfe02127d530db43412cf76"
+    },
+    "in-your-own-words": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/in-your-own-words/SKILL.md",
+      "computedHash": "eaacabc9a2c7a1a674334a4e01e5900a6f7a764d405237ce17d4e4200cf528be"
     },
     "interrogate": {
       "source": "cursor/plugins",
@@ -228,6 +270,13 @@
       "skillPath": "skills/prototype/SKILL.md",
       "computedHash": "87be3cabaeacfeea3becb6a2a9419ae3693173adcf745c552e3d1e1813bf0e6b"
     },
+    "reframe": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/reframe/SKILL.md",
+      "computedHash": "bd984cd86420a4b8ec8561d43767f99bfb3b1818f8ab823b264030c17daf31ef"
+    },
     "remove-animations": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
@@ -270,6 +319,13 @@
       "skillPath": "skills/ship/SKILL.md",
       "computedHash": "213f9dbf2055804268877a8a6b48501e09d063366e5912e123a58092fc3e408b"
     },
+    "show-me-your-work": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/show-me-your-work/SKILL.md",
+      "computedHash": "b3b8fc893360ad9551cc87636eeb41777a591a4860af256eae37481517c46c5b"
+    },
     "sketchbook": {
       "source": "raphaelsalaja/skills",
       "sourceType": "github",
@@ -302,6 +358,13 @@
       "sourceType": "github",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
       "computedHash": "5f871bdc46a9212222214ba399be4965374208af1bd7f48f1271bef72841dd31"
+    },
+    "unslop": {
+      "source": "cursor/plugins",
+      "ref": "9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+      "sourceType": "github",
+      "skillPath": "pstack/skills/unslop/SKILL.md",
+      "computedHash": "4bbcb6719a8f0f6f7fb46752e1c360791d7758a837708e300a06fc7d6907938c"
     },
     "verify": {
       "source": "raphaelsalaja/skills",

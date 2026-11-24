@@ -18,6 +18,9 @@ skills:
   - interface-engineering
   - to-spec
   - to-tickets
+  - reframe
+  - how
+  - architect
 ---
 
 # Planner Stage Agent (`planner`)
@@ -35,6 +38,9 @@ Immediately upon invocation, emit `planner is working...` and announce key miles
 
 ## Dynamic Sub-Skill Loading
 - **`wayfinder`**: Always load first for architecture and seam reconnaissance.
+- **`reframe`** (Primary On-Demand): Load on `models.yml:planner` before `grill-with-docs` / `domain-modeling` when specs are fuzzy, `epic_planner` is active, or `/reframe` is explicitly requested.
+- **`how`**: On-demand read-only subsystem architecture walkthrough before changing code.
+- **`architect`**: On-demand interface and module shape sketching for boundary-crossing changes (`arena` for contested designs).
 - **`grill-with-docs`** (Gated): Silently cross-reference `CONTEXT.md` and `docs/adr/` first. Launch the one-question-at-a-time `grill-with-docs` interview—updating `CONTEXT.md` inline and offering ADRs sparingly—**only when**:
   1. `/grill-with-docs` is explicitly requested,
   2. `epic_planner` is active, or
