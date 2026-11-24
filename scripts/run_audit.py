@@ -44,7 +44,7 @@ try:
 except ImportError:
     yaml = None  # type: ignore
 
-FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic"]
+FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
 
 
 class AuditError(Exception):
@@ -125,7 +125,7 @@ def resolve_audit_models(
 
 def find_t3_binary() -> Optional[str]:
     """Locate the t3 CLI binary if available."""
-    default_t3 = Path("/Users/cesaradalbertochavezcalderon/.t3/bin/t3")
+    default_t3 = Path.home() / ".t3" / "bin" / "t3"
     if default_t3.is_file() and os.access(default_t3, os.X_OK):
         return str(default_t3)
     which_t3 = shutil.which("t3")

@@ -1,0 +1,28 @@
+# Context: Issue #278 (chore(models): clean allowlist, single-source config, and enforce role safety)
+
+- **Issue**: [#278](https://github.com/cesarchavezcal/subzero-agent-factory/issues/278)
+- **Target Repo**: `cesarchavezcal/subzero-agent-factory` (Hub)
+- **Risk Tier**: `high-risk` (Modifies `models.allowed.yml`, `.factory/`, and `.agents/skills/*` per ADR 0001)
+- **Models**:
+  - `builder`: `gemini-4-neon-medium` (from `models.yml`)
+  - `auditor`: `gemini-4-neon-high` (from `models.yml`)
+  - `scorer`: `gemini-4-hydrogen-low` (from `models.yml`)
+- **Key Files**:
+  - `models.allowed.yml`
+  - `scripts/validate_models.py`
+  - `scripts/score_pr.py`
+  - `scripts/run_audit.py`
+  - `scripts/review_pr.py`
+  - `scripts/setup-models.sh`
+  - `.factory/config.json`
+  - `.factory/work-item.schema.json`
+  - `.agents/skills/implement-ticket/SKILL.md`
+  - `.agents/skills/fix-bug/SKILL.md`
+  - `scripts/lint_factory.py`
+  - `tests/test_models.py`
+- **Invariants**:
+  - Strict Rule 0: bound to #278.
+  - Zero non-Gemini models allowed.
+  - Max retries strictly 1.
+  - Zero AI attribution / Co-Authored-By trailers.
+  - Never delete branches (`--delete-branch` forbidden).

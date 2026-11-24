@@ -102,8 +102,8 @@
     "retryCount": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 2,
-      "description": "Number of rework attempts (escalated to antigravity::gemini-4-hydrogen-high, max 2)"
+      "maximum": 1,
+      "description": "Number of rework attempts (escalated to configured rework model in models.yml, max 1)"
     },
     "prUrl": {
       "type": "string"

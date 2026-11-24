@@ -80,12 +80,23 @@ if [ -f "$MODELS_FILE" ]; then
 fi
 
 # Fallback defaults from allowed models list if models.yml is missing
-if [ -z "$DEFAULT_BUILDER" ] && [ "${#ALLOWED_MODELS[@]}" -ge 2 ]; then
-  DEFAULT_BUILDER="${ALLOWED_MODELS[2]}"
-  DEFAULT_AUDITOR="${ALLOWED_MODELS[${#ALLOWED_MODELS[@]}-1]}"
-  DEFAULT_SUBAGENTS="${ALLOWED_MODELS[3]}"
-  DEFAULT_SCORER="${ALLOWED_MODELS[0]}"
-  DEFAULT_BRIEFER="${ALLOWED_MODELS[3]}"
+if [ -z "$DEFAULT_BUILDER" ]; then
+  for m in "${ALLOWED_MODELS[@]}"; do
+    case "$m" in
+      *hydrogen-high*|*neon-medium*) [ -z "$DEFAULT_BUILDER" ] && DEFAULT_BUILDER="$m" ;;
+      *flash-high*|*neon-high*) [ -z "$DEFAULT_AUDITOR" ] && DEFAULT_AUDITOR="$m" ;;
+      *flash-low*|*neon-low*)
+        [ -z "$DEFAULT_SUBAGENTS" ] && DEFAULT_SUBAGENTS="$m"
+        [ -z "$DEFAULT_BRIEFER" ] && DEFAULT_BRIEFER="$m"
+        ;;
+      *hydrogen-low*) [ -z "$DEFAULT_SCORER" ] && DEFAULT_SCORER="$m" ;;
+    esac
+  done
+  [ -z "$DEFAULT_BUILDER" ] && DEFAULT_BUILDER="${ALLOWED_MODELS[0]}"
+  [ -z "$DEFAULT_AUDITOR" ] && DEFAULT_AUDITOR="${ALLOWED_MODELS[1]:-${ALLOWED_MODELS[0]}}"
+  [ -z "$DEFAULT_SUBAGENTS" ] && DEFAULT_SUBAGENTS="${ALLOWED_MODELS[0]}"
+  [ -z "$DEFAULT_SCORER" ] && DEFAULT_SCORER="${ALLOWED_MODELS[0]}"
+  [ -z "$DEFAULT_BRIEFER" ] && DEFAULT_BRIEFER="${ALLOWED_MODELS[0]}"
 fi
 
 CHOSEN_BUILDER=""
