@@ -1,6 +1,6 @@
 # Setup & GitHub/Linear Configuration Guide
 
-This guide covers initial setup, GitHub merge policies, branch protection, secrets, labels, GitHub Pages dashboard setup, and legacy template sync for repositories working with `cesarchavezcal/subzero-agent-factory`.
+This guide covers initial setup, GitHub merge policies, branch protection, secrets, labels, GitHub Pages dashboard setup, and legacy template sync for repositories working with `cesarchavezcal/pinata-factory`.
 
 > **Architecture Note ([ADR 0002](adr/0002-external-core-factory-architecture.md)):** For external Hub-and-Spoke operation (`$orchestrate new`, `factory_runner.py`, `.factory.yml`, and `skills_resolver.py`), see [`docs/external-factory-guide.md`](external-factory-guide.md). For the complete agent operating contract and workflow routing matrix, see [`README.md`](../README.md) and [`AGENTS.md`](../AGENTS.md).
 >
@@ -143,7 +143,7 @@ The static operational dashboard (`docs/index.html` and `docs/metrics.js`, readi
 > **César does this by hand in repo settings.**  
 > Due to GitHub security permissions for GitHub Apps and PAT scopes, GitHub Pages activation cannot be automated via agent tokens. César turns on Pages in repo settings by hand.
 
-1. Open `https://github.com/cesarchavezcal/subzero-agent-factory/settings/pages`.
+1. Open `https://github.com/cesarchavezcal/pinata-factory/settings/pages`.
 2. Under **Build and deployment**, select **Source**: `Deploy from a branch`, **Branch**: `main`, and **Folder**: `/docs`, then click **Save**.
 3. **Dashboard Metrics & Security**:
    - Displays PRs opened/merged, average latencies (`Kickoff → PR`, `PR → First Review`, `Review → Merge`), human interventions, and recent runs.

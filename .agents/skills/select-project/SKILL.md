@@ -11,7 +11,7 @@ This skill provides an interactive project intake mechanism for T3 Code threads 
 
 ## When to Trigger
 Trigger this intake flow when:
-1. A new thread starts in the **Factory Core Hub** (`subzero-agent-factory`) and the prompt does not specify an explicit `--repo` or issue identifier.
+1. A new thread starts in the **Factory Core Hub** (`pinata-factory`) and the prompt does not specify an explicit `--repo` or issue identifier.
 2. The user explicitly asks to switch or choose a project (e.g. `$select-project`, "which project should we use?").
 3. A cross-project skill (like `interface-engineering`, `$orchestrate`, `$implement-ticket`) is invoked without project context.
 
@@ -23,7 +23,7 @@ Trigger this intake flow when:
 Candidate projects are gathered by merging:
 - Configured registry projects in `.factory/projects.json`.
 - Discovered local projects from `~/Personal/` and T3 Code workspaces.
-- The default option: **`Factory Core Hub (subzero-agent-factory)`**.
+- The default option: **`Factory Core Hub (pinata-factory)`**.
 
 Run:
 ```bash
@@ -38,7 +38,7 @@ If running in an interactive T3 Code thread, prompt the user using `ask_question
     {
       "question": "Which project do you want to touch?",
       "options": [
-        "Factory Core Hub (subzero-agent-factory) — Core Engine",
+        "Factory Core Hub (pinata-factory) — Core Engine",
         "pinata-website (node) — cesarchavezcal/pinata-website [/Users/.../pinata-website]",
         "small-vercel-app (node) — cesarchavezcal/small-vercel-app [/Users/.../small-vercel-app]"
       ],

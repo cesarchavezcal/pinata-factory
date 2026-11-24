@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        ### Subzero Agent Factory — Bug Ingestion
+        ### Pinata Factory — Bug Ingestion
         - To execute with local agent orchestration: run `$orchestrate bug` in T3 Code / Cursor.
         - To dispatch to an external Grok Bot: add the `agent` label to trigger the webhook.
   - type: textarea

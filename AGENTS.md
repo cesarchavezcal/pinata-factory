@@ -1,4 +1,4 @@
-# AGENTS.md — Subzero Agent Factory (Codename: Subzero)
+# AGENTS.md — Pinata Factory (`pinata-factory`)
 
 Autonomous software factory powered by T3 Code, official skills (`mattpocock/skills`, `pstack/poteto-mode`), and an external dispatcher (Grok Bot).
 

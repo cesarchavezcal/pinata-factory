@@ -1,6 +1,6 @@
 # CONTEXT.md
 
-Canonical glossary and domain model for `subzero-agent-factory` (Codename: **Subzero**). Implementation details, scratchpads, and execution specs belong elsewhere.
+Canonical glossary and domain model for `pinata-factory` (**Pinata Factory**). Implementation details, scratchpads, and execution specs belong elsewhere.
 
 ---
 
@@ -76,5 +76,5 @@ A mandatory, structured section within any self-improvement PR linking the propo
 The strict safety boundary dictating that while ordinary feature and bugfix PRs can auto-merge upon passing CI and independent Grok audit, all self-evolution pull requests modifying `.agents/skills/`, `.agents/agents/`, or `AGENTS.md` require human review and explicit manual merge.
 
 #### Interface Engineering
-The modular, 9-skill architecture embedded in the Subzero Agent Factory that guides agents to plan, compose, validate, and evolve frontend interfaces from product-specific design systems and component registries, enforcing the disciplined `Reuse -> Compose -> Extend -> Create` lifecycle.
+The modular, 9-skill architecture embedded in Pinata Factory that guides agents to plan, compose, validate, and evolve frontend interfaces from product-specific design systems and component registries, enforcing the disciplined `Reuse -> Compose -> Extend -> Create` lifecycle.
 

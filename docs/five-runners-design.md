@@ -1,14 +1,14 @@
 # Architecture Design: Five Runner Skills Pattern
 
 > **Status**: Approved for Planning (Issue #216)  
-> **Author**: Subzero Agent Factory Architectural Governance  
+> **Author**: Pinata Factory Architectural Governance  
 > **Target Version**: Factory Core v3  
 
 ---
 
 ## 1. Executive Summary
 
-The **Five Runner Skills Architecture** restructures the Subzero Agent Factory software development lifecycle from a large, monolithic prompt library into five discrete, narrowly-scoped runner skills:
+The **Five Runner Skills Architecture** restructures the Pinata Factory software development lifecycle from a large, monolithic prompt library into five discrete, narrowly-scoped runner skills:
 1. **`$brief`**: Pre-prompt normalization and ambiguity resolution.
 2. **`$planner`**: Spec synthesis, codebase reconnaissance, and vertical tracer-bullet slicing.
 3. **`$work`**: Test-driven implementation and code construction.
@@ -22,7 +22,7 @@ Orchestrating these runners is a lightweight **`$orchestrate`** harness that cal
 ## 2. Motivation & Token Economics
 
 ### The Problem
-The Subzero factory hub contains 67 skills and multiple agent personas. However, only ~23 of these skills are actively required during everyday engineering flows. Under the legacy design:
+The Pinata Factory hub contains 67 skills and multiple agent personas. However, only ~23 of these skills are actively required during everyday engineering flows. Under the legacy design:
 - Every invocation of `$orchestrate` loads broad sets of rules, multi-step subcommands, and referenced documentation into LLM context.
 - Large skill sets (such as `poteto-mode` at ~250 KB, `AGENTS.md` at ~32 KB, and visual libraries) consume extensive context windows on every interaction.
 - Chat history carries cumulative context across planning, implementation, and audit phases, leading to massive token costs and degraded model attention.
@@ -49,7 +49,7 @@ The Subzero factory hub contains 67 skills and multiple agent personas. However,
 6. **Pre-Brief Intake**: `select-project` remains a lightweight interactive pre-flight step before `$brief` when the target workspace or repo is ambiguous.
 7. **Removal of `run-epic`**: Fully autonomous epic self-looping is decommissioned; César manages and dispatches epic sub-issues directly.
 8. **Automated Design Direction**: `$planner` automatically loads and delegates to `interface-engineering` whenever an issue touches frontend UI, design systems, or visual redesigns.
-9. **Hub Global Layer Ownership**: The Subzero hub maintains exclusive ownership over the global factory workflow layer.
+9. **Hub Global Layer Ownership**: The Pinata Factory hub maintains exclusive ownership over the global factory workflow layer.
 
 ---
 

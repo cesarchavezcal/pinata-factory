@@ -1,5 +1,5 @@
 {
-  "templateRepo": "cesarchavezcal/subzero-agent-factory",
+  "templateRepo": "cesarchavezcal/pinata-factory",
   "defaultRef": "main",
   "versionFile": ".factory/template-version",
   "managedPaths": [

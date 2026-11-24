@@ -144,7 +144,7 @@ class TestWorktreeManager(unittest.TestCase):
             verify_push_destination(wt_path, expected_repo_url="https://github.com/other-owner/target-app.git")
 
         # Fails when remote points to Hub
-        subprocess.run(["git", "remote", "set-url", "origin", "https://github.com/cesarchavezcal/subzero-agent-factory.git"], cwd=wt_path, check=True)
+        subprocess.run(["git", "remote", "set-url", "origin", "https://github.com/cesarchavezcal/pinata-factory.git"], cwd=wt_path, check=True)
         with self.assertRaises(ValueError):
             verify_push_destination(wt_path)
 

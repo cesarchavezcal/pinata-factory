@@ -5,7 +5,7 @@ description: "Grades factory health, scans agent transcripts, records incident r
 
 # Factory Doctor (`factory-doctor`)
 
-Autonomous quality auditor and retrospective engine for Subzero. Grades agent runs, tracks recurring failure patterns, and synthesizes improvements to `.agents/skills/` and `AGENTS.md`.
+Autonomous quality auditor and retrospective engine for Pinata Factory. Grades agent runs, tracks recurring failure patterns, and synthesizes improvements to `.agents/skills/` and `AGENTS.md`.
 
 ---
 

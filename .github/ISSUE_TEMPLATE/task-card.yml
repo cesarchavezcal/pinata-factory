@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        ### Subzero Agent Factory — Task Card Ingestion
+        ### Pinata Factory — Task Card Ingestion
         Every task card requires three mandatory sections: **Goal**, **Done when**, and **Don't touch**.
         - To execute with local agent orchestration: run `$orchestrate` in T3 Code / Cursor.
         - To dispatch to an external Grok Bot: add the `agent` label.

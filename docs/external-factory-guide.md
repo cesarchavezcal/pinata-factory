@@ -83,7 +83,7 @@ python3 scripts/factory_runner.py \
 
 ## 2.1 Project Registry & Interactive Selection (`select-project`)
 
-Subzero maintains a multi-project registry (`.factory/projects.json`) validated against `.factory/schemas/projects-registry.schema.json`:
+Pinata Factory maintains a multi-project registry (`.factory/projects.json`) validated against `.factory/schemas/projects-registry.schema.json`:
 
 ```bash
 # List all configured and auto-discovered projects

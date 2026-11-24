@@ -1,6 +1,6 @@
-# MEMORY.md — Subzero Factory Persistent Memory
+# MEMORY.md — Pinata Factory Persistent Memory
 
-This document is the persistent memory store for Subzero Agent Factory. It preserves active client context, architectural precedents, user preferences, and permanent negative invariants across session compactions.
+This document is the persistent memory store for Pinata Factory. It preserves active client context, architectural precedents, user preferences, and permanent negative invariants across session compactions.
 
 ---
 
@@ -43,7 +43,7 @@ Every agent running in this factory MUST obey these negative constraints:
 
 ## 3. Outer-Loop Memory Store Linkage
 
-Subzero maintains an append-only JSONL friction log and pattern index in `.factory/memory/`:
+Pinata Factory maintains an append-only JSONL friction log and pattern index in `.factory/memory/`:
 
 * **`lessons.jsonl`** (`.factory/memory/lessons.jsonl`):
   Append-only log of atomic friction events recorded during post-mortems or evaluator runs.

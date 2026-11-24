@@ -1,11 +1,11 @@
 ---
 trigger: always_on
-description: Subzero Agent Factory (Subzero) — Multi-Model Autonomous Pipeline (High-Level Orchestrators + Matt Pocock + pstack Autopilot-full)
+description: Pinata Factory (`pinata-factory`) — Multi-Model Autonomous Pipeline (High-Level Orchestrators + Matt Pocock + pstack Autopilot-full)
 ---
 
-# Subzero Agent Factory Rules (Codename: Subzero)
+# Pinata Factory Rules
 
-This repository follows the **Subzero Agent Factory** autonomous workflow. Read `AGENTS.md` and `.factory/config.json` before acting.
+This repository follows the **Pinata Factory** autonomous workflow. Read `AGENTS.md` and `.factory/config.json` before acting.
 
 ## CRITICAL INVARIANTS (Mechanical Stage & Negative Constraint Guards)
 Under high context windows, agents (specifically Gemini models) must strictly respect these negative constraints and stage invariants:
@@ -17,7 +17,7 @@ Under high context windows, agents (specifically Gemini models) must strictly re
 6. **Zero Issue/PR Comments**: Never post comments on issues or PRs. Output questions exclusively in thread final messages.
 
 ## 0. Working Repository Creation & Bootstrap (`template init`)
-- New working repositories created from this template MUST be created as **PUBLIC** (`gh repo create <name> --public --template cesarchavezcal/subzero-agent-factory --clone`) so GitHub Free allows branch protection (`ci` required check) and auto-merge (`allow_auto_merge`).
+- New working repositories created from this template MUST be created as **PUBLIC** (`gh repo create <name> --public --template cesarchavezcal/pinata-factory --clone`) so GitHub Free allows branch protection (`ci` required check) and auto-merge (`allow_auto_merge`).
 - Run `./scripts/init.sh` (idempotent) to install/verify locked skills, create labels (`agent`, `epic`, `deploy`, `bug`, etc.), configure merge policy, and protect `main`.
 
 ## 1. Intake Gate & Skill Routing (`agent`, `bug`, `epic` Labels)

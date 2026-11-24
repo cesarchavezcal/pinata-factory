@@ -20,9 +20,9 @@ class TestDashboardPage(unittest.TestCase):
         self.assertTrue(self.index_html.exists(), "docs/index.html must exist")
         html = self.index_html.read_text(encoding="utf-8")
 
-        # Must be static HTML with no build requirements and updated Subzero branding
+        # Must be static HTML with no build requirements and updated Pinata Factory branding
         self.assertIn("<!DOCTYPE html>", html)
-        self.assertIn("Subzero Agent Factory — Operational Dashboard", html)
+        self.assertIn("Pinata Factory — Operational Dashboard", html)
         self.assertIn("metrics.js", html)
         self.assertIn("setup.md#github-pages-dashboard-setup", html)
         self.assertNotIn("pages-setup.md", html)
@@ -171,6 +171,28 @@ class TestDashboardPage(unittest.TestCase):
         self.assertEqual(res["resultTextContent"], "merged<svg onload=alert(1)>")
         self.assertEqual(res["builderTextContent"], "<script>alert('xss-builder')</script>")
         self.assertEqual(res["auditorTextContent"], "<a href='javascript:alert(1)'>click</a>")
+
+
+EXPECTED_DASHBOARD_REPO_URL = "https://github.com/cesarchavezcal/pinata-factory"
+EXPECTED_DASHBOARD_CHANGELOG_URL = f"{EXPECTED_DASHBOARD_REPO_URL}/blob/main/CHANGELOG.md"
+EXPECTED_DASHBOARD_RUNS_URL = (
+    "https://raw.githubusercontent.com/cesarchavezcal/pinata-factory/main/.factory/runs/runs.jsonl"
+)
+
+
+class TestDashboardPinataBranding(unittest.TestCase):
+    def setUp(self):
+        self.index_html = Path(__file__).parent.parent / "docs" / "index.html"
+
+    def test_dashboard_uses_pinata_factory_identity_and_links(self):
+        html = self.index_html.read_text(encoding="utf-8")
+        self.assertIn("<title>Pinata Factory — Operational Dashboard</title>", html)
+        self.assertIn("<h1>Pinata Factory</h1>", html)
+        self.assertIn("pinata-factory • Operational Performance & Run Metrics", html)
+        self.assertIn(EXPECTED_DASHBOARD_REPO_URL, html)
+        self.assertIn(EXPECTED_DASHBOARD_CHANGELOG_URL, html)
+        self.assertIn(EXPECTED_DASHBOARD_RUNS_URL, html)
+        self.assertNotIn("subzero", html.lower())
 
 
 if __name__ == "__main__":

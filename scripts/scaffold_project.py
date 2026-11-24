@@ -257,7 +257,7 @@ def configure_project_webhook(
     secret: Optional[str] = None,
     dry_run: bool = False,
 ) -> Dict[str, Any]:
-    """Configures repository issue webhook pointing to Subzero factory_daemon.py."""
+    """Configures repository issue webhook pointing to Pinata Factory factory_daemon.py."""
     if dry_run:
         logger.info("[dry-run] Would configure webhook %s on %s", webhook_url, repo_slug)
         return {"success": True, "repo_slug": repo_slug, "webhook_url": webhook_url, "dry_run": True}
@@ -405,7 +405,7 @@ def scaffold_framework_project(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Scaffold external projects for Subzero Agent Factory.")
+    parser = argparse.ArgumentParser(description="Scaffold external projects for Pinata Factory.")
     parser.add_argument("--name", required=True, help="Target project name")
     parser.add_argument("--framework", default="nextjs", choices=list(FRAMEWORK_TEMPLATES.keys()), help="Target framework")
     parser.add_argument("--dir", default=".", help="Destination parent directory")

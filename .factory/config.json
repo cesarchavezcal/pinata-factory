@@ -5,7 +5,7 @@
   "autonomy": "autopilot-full",
   "repository": {
     "workingRepoVisibility": "public",
-    "templateRepo": "cesarchavezcal/subzero-agent-factory"
+    "templateRepo": "cesarchavezcal/pinata-factory"
   },
   "intake": {
     "sources": [

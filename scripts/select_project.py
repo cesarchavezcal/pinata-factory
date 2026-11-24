@@ -32,9 +32,9 @@ DEFAULT_ACTIVE_PROJECT_PATH = ROOT_DIR / ".factory" / "active_project.json"
 
 FACTORY_HUB_PROJECT: Dict[str, Any] = {
     "id": "factory-hub",
-    "name": "Factory Core Hub (subzero-agent-factory)",
+    "name": "Factory Core Hub (pinata-factory)",
     "path": str(ROOT_DIR),
-    "repo_slug": "cesarchavezcal/subzero-agent-factory",
+    "repo_slug": "cesarchavezcal/pinata-factory",
     "framework": "custom",
     "verify_command": "python3 -m unittest discover tests",
     "tags": ["core-hub"],
@@ -44,7 +44,7 @@ FACTORY_HUB_PROJECT: Dict[str, Any] = {
 def format_project_options(projects: List[Dict[str, Any]]) -> List[str]:
     """Formats project records into human-readable choice strings."""
     options = [
-        f"Factory Core Hub (subzero-agent-factory) — Core Engine [{ROOT_DIR}]"
+        f"Factory Core Hub (pinata-factory) — Core Engine [{ROOT_DIR}]"
     ]
 
     for p in projects:
@@ -68,7 +68,7 @@ def parse_selected_option(
     """Resolves a user-selected string back to its project record."""
     s = selected_str.strip()
 
-    if "Factory Core Hub" in s or "subzero-agent-factory" in s:
+    if "Factory Core Hub" in s or "pinata-factory" in s:
         return dict(FACTORY_HUB_PROJECT)
 
     # 1. Exact match on formatted string

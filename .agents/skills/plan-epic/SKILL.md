@@ -63,7 +63,7 @@ Planning-only orchestrator skill for high-level initiative tickets tagged with `
 
 - As soon as `grill-with-docs` finishes and all scope decisions are crystallized, synthesize the specification using [`to-spec`](../to-spec/SKILL.md) and save it to **`<target_repo_root>/artifacts/<id>/plan.md`** (`artifacts/<id>/plan.md` inside the target repository).
 - Break the epic down into sequential, vertical tracer-bullet sub-issues using [`to-tickets`](../to-tickets/SKILL.md).
-- Each sub-issue must be independently testable, deliverable in a single PR, and strictly adhere to the Subzero Task Card schema:
+- Each sub-issue must be independently testable, deliverable in a single PR, and strictly adhere to the Pinata Factory Task Card schema:
   - **Title**: `feat(<epic>): <tracer-bullet summary>` or `fix(<epic>): ...`
   - **Body Schema Invariant**: Every sub-issue body MUST contain the following four mandatory sections:
     ```markdown

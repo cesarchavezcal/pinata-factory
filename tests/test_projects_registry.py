@@ -157,6 +157,36 @@ class TestProjectsRegistry(unittest.TestCase):
         self.assertIn("Configured-Py", names)
         self.assertIn("discovered-go", names)
 
+    def test_root_registry_and_configs_use_pinata_factory_identity(self):
+        factory_dir = ROOT_DIR / ".factory"
+        projects_data = json.loads((factory_dir / "projects.json").read_text(encoding="utf-8"))
+        self.assertTrue(validate_registry_dict(projects_data))
+        hub_entry = projects_data["projects"][0]
+        self.assertEqual(hub_entry["id"], "cesarchavezcal-pinata-factory")
+        self.assertEqual(hub_entry["name"], "Pinata Factory")
+        self.assertTrue(hub_entry["path"].endswith("/pinata-factory"))
+        self.assertEqual(hub_entry["repo_url"], "https://github.com/cesarchavezcal/pinata-factory.git")
+        self.assertEqual(hub_entry["repo_slug"], "cesarchavezcal/pinata-factory")
+
+        config_data = json.loads((factory_dir / "config.json").read_text(encoding="utf-8"))
+        self.assertEqual(config_data["repository"]["templateRepo"], "cesarchavezcal/pinata-factory")
+
+        sync_data = json.loads((factory_dir / "template-sync.json").read_text(encoding="utf-8"))
+        self.assertEqual(sync_data["templateRepo"], "cesarchavezcal/pinata-factory")
+
+        schemas_dir = factory_dir / "schemas"
+        for schema_name, expected_id in (
+            ("lesson.schema.json", "https://github.com/cesarchavezcal/pinata-factory/schemas/memory/lesson.schema.json"),
+            ("patterns.schema.json", "https://github.com/cesarchavezcal/pinata-factory/schemas/memory/patterns.schema.json"),
+            ("run.schema.json", "https://github.com/cesarchavezcal/pinata-factory/schemas/runs/run.schema.json"),
+        ):
+            schema_data = json.loads((schemas_dir / schema_name).read_text(encoding="utf-8"))
+            self.assertEqual(schema_data["$id"], expected_id)
+
+        registry_schema = json.loads((schemas_dir / "projects-registry.schema.json").read_text(encoding="utf-8"))
+        self.assertIn("Pinata Factory", registry_schema["description"])
+        self.assertNotIn("subzero", registry_schema["description"].lower())
+
 
 if __name__ == "__main__":
     unittest.main()

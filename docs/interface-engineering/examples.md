@@ -31,7 +31,7 @@ The user triggers initialization via the user-facing entry point:
 ### 3. Generated Project Manifest (`.factory/interface-manifest.json`)
 ```json
 {
-  "$schema": "https://subzero.factory/schemas/interface-manifest.json",
+  "$schema": "https://pinata.factory/schemas/interface-manifest.json",
   "version": "1.0.0",
   "methodology_version": "1.0.0",
   "status": "initialized",
@@ -87,7 +87,7 @@ Rather than rewriting existing components, the agent logs factual discovery into
 ### 3. Resulting Manifest (`pinata-website/.factory/interface-manifest.json`)
 ```json
 {
-  "$schema": "https://subzero.factory/schemas/interface-manifest.json",
+  "$schema": "https://pinata.factory/schemas/interface-manifest.json",
   "version": "1.0.0",
   "status": "initialized",
   "project": "pinata-website",

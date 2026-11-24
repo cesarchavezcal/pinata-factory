@@ -96,7 +96,7 @@ class TestBriefGenerationAndNormalization(unittest.TestCase):
                 "- Merge rules\n"
             ),
             "labels": [{"name": "enhancement"}, {"name": "high-risk"}],
-            "url": "https://github.com/cesarchavezcal/subzero-agent-factory/issues/214",
+            "url": "https://github.com/cesarchavezcal/pinata-factory/issues/214",
         }
 
         brief_content, has_unanswered, questions = brief.generate_brief(
@@ -126,7 +126,7 @@ class TestBriefGenerationAndNormalization(unittest.TestCase):
             "title": "Make checkout faster",
             "body": "Checkout takes too long sometimes. Please optimize it.",
             "labels": [{"name": "enhancement"}],
-            "url": "https://github.com/cesarchavezcal/subzero-agent-factory/issues/999",
+            "url": "https://github.com/cesarchavezcal/pinata-factory/issues/999",
         }
 
         brief_content, has_unanswered, questions = brief.generate_brief(
@@ -154,7 +154,7 @@ class TestBriefGenerationAndNormalization(unittest.TestCase):
             "title": "Make checkout faster",
             "body": "Checkout takes too long sometimes. Please optimize it.",
             "labels": [{"name": "enhancement"}],
-            "url": "https://github.com/cesarchavezcal/subzero-agent-factory/issues/999",
+            "url": "https://github.com/cesarchavezcal/pinata-factory/issues/999",
         }
 
         answers = {
@@ -175,6 +175,24 @@ class TestBriefGenerationAndNormalization(unittest.TestCase):
         self.assertIn("api/checkout.py payment intent cache", brief_content)
         self.assertIn("Stripe webhook handling", brief_content)
         self.assertFalse(brief.has_unanswered_questions(brief_content))
+
+    def test_omitted_url_defaults_to_pinata_factory_issue_url(self):
+        issue_data = {
+            "number": 282,
+            "title": "Rename project to pinata-factory",
+            "body": (
+                "## Goal\nRename active references.\n\n"
+                "## Done when\n- Suite passes\n\n"
+                "## Don't touch\n- Historical ADRs\n"
+            ),
+            "labels": [{"name": "enhancement"}],
+        }
+        brief_content, has_unanswered, _ = brief.generate_brief(
+            issue_data=issue_data,
+            repo_root=self.repo_root,
+        )
+        self.assertFalse(has_unanswered)
+        self.assertIn("https://github.com/cesarchavezcal/pinata-factory/issues/282", brief_content)
 
 
 class TestOrchestrateBriefHandoff(unittest.TestCase):

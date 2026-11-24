@@ -30,7 +30,7 @@ EXCLUDED_COLLIDING_SKILLS = (
     "create-skill",
     "cursor-team-kit",
 )
-PRESERVED_SUBZERO_SKILLS = (
+PRESERVED_FACTORY_SKILLS = (
     "no-comments",
     "ship",
     "orchestrate",
@@ -117,17 +117,17 @@ class TestPstackAdoption(unittest.TestCase):
         self.assertTrue(log_script.is_file(), f"Missing {log_script}")
         self.assertTrue(os.access(log_script, os.X_OK), f"{log_script} must be executable")
 
-    def test_excluded_colliding_skills_absent_and_subzero_skills_preserved(self):
+    def test_excluded_colliding_skills_absent_and_factory_skills_preserved(self):
         skills_dir = ROOT_DIR / ".agents" / "skills"
         for excluded in EXCLUDED_COLLIDING_SKILLS:
             self.assertFalse(
                 (skills_dir / excluded).exists(),
                 f"Colliding pstack skill '{excluded}' must not be installed",
             )
-        for preserved in PRESERVED_SUBZERO_SKILLS:
+        for preserved in PRESERVED_FACTORY_SKILLS:
             self.assertTrue(
                 (skills_dir / preserved / "SKILL.md").is_file(),
-                f"Preserved Subzero skill '{preserved}/SKILL.md' missing",
+                f"Preserved Pinata Factory skill '{preserved}/SKILL.md' missing",
             )
 
     def test_stage_agents_wire_curated_skills_and_thin_runners_under_5kb(self):
@@ -210,13 +210,13 @@ class TestPstackAdoption(unittest.TestCase):
             *[ROOT_DIR / ".agents" / "skills" / name for name in CURATED_PSTACK_SKILLS],
             *[ROOT_DIR / ".agents" / "skills" / name for name in ("brief", "planner", "work", "review")],
         ]
-        subzero006_violations = lint_factory.run_lint(
+        link_violations = lint_factory.run_lint(
             ROOT_DIR,
             ["SUBZERO006"],
             link_and_path_targets,
         )
         self.assertEqual(
-            [v.format() for v in subzero006_violations],
+            [v.format() for v in link_violations],
             [],
             "lint_factory SUBZERO006 failed on adopted/modified agent & skill docs",
         )

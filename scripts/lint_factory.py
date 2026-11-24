@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actionable structural linter for Subzero Agent Factory (SUBZERO001-SUBZERO009)."""
+"""Actionable structural linter for Pinata Factory (SUBZERO001-SUBZERO009)."""
 
 from __future__ import annotations
 
@@ -968,7 +968,7 @@ def _resolve_plan(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Subzero Agent Factory structural linter")
+    parser = argparse.ArgumentParser(description="Pinata Factory structural linter")
     parser.add_argument("paths", nargs="*", help="Files or directories to check")
     parser.add_argument("--root", default=str(ROOT_DIR), help="Repository root directory")
     parser.add_argument("--rules", default="", help="Comma-separated rule IDs (e.g. SUBZERO001,SUBZERO009)")

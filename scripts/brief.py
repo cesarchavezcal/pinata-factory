@@ -236,7 +236,7 @@ def generate_brief(
     title = issue_data.get("title", "")
     body = issue_data.get("body", "") or ""
     labels = issue_data.get("labels", [])
-    url = issue_data.get("url") or f"https://github.com/cesarchavezcal/subzero-agent-factory/issues/{issue_num}"
+    url = issue_data.get("url") or f"https://github.com/cesarchavezcal/pinata-factory/issues/{issue_num}"
 
     briefer_model = get_briefer_model(models_path)
     risk_tier = determine_risk_tier(labels, body, title)

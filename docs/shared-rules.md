@@ -1,6 +1,6 @@
 # Shared Rules & Core Factory Constraints
 
-This document centralizes common operational invariants, model resolution policies, merge rules, and verification standards for the **Subzero Agent Factory**. All runner skills (`$brief`, `$planner`, `$work`, `$review`, `$ship`) and sub-skills inherit these rules directly instead of duplicating invariant text.
+This document centralizes common operational invariants, model resolution policies, merge rules, and verification standards for **Pinata Factory**. All runner skills (`$brief`, `$planner`, `$work`, `$review`, `$ship`) and sub-skills inherit these rules directly instead of duplicating invariant text.
 
 ---
 
@@ -44,7 +44,7 @@ Under high context windows, agents (specifically Gemini models) must strictly re
 
 ## 3. Merge Policy & Risk Tiers
 
-Pull request merges are governed strictly by the Subzero 3-tier risk classification:
+Pull request merges are governed strictly by the Pinata Factory 3-tier risk classification:
 
 | Risk Tier | Diff Criteria | Governance & Merge Requirement |
 | :--- | :--- | :--- |

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/factory_doctor.py — Deterministic transcript collector and scoring engine for Subzero.
+scripts/factory_doctor.py — Deterministic transcript collector and scoring engine for Pinata Factory.
 Scans local transcripts (.system_generated/logs/transcript.jsonl) and factory runs (.factory/runs/)
 to evaluate efficiency, procedure compliance, error loops, and tool-call health without leaking raw transcripts.
 """
@@ -161,7 +161,7 @@ def format_report_markdown(metrics_list: List[SessionMetrics]) -> str:
     grade = "A" if gpa >= 3.6 else "B" if gpa >= 3.0 else "C" if gpa >= 2.0 else "F"
 
     lines = [
-        "# Subzero Factory Doctor — Health Report",
+        "# Pinata Factory Doctor — Health Report",
         "",
         f"**Factory Health Grade**: **{grade}** (GPA: {gpa:.2f}/4.00)",
         f"- **Sessions Scanned**: {total_sessions}",
@@ -187,7 +187,7 @@ def format_report_markdown(metrics_list: List[SessionMetrics]) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Subzero Factory Doctor Deterministic Scorer")
+    parser = argparse.ArgumentParser(description="Pinata Factory Doctor Deterministic Scorer")
     parser.add_argument("--transcript", type=str, help="Path to specific transcript.jsonl file")
     parser.add_argument("--scan-dir", type=str, default=".", help="Directory to scan for transcripts")
     parser.add_argument("--json", action="store_true", help="Output raw JSON metrics")

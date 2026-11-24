@@ -106,11 +106,11 @@ class TestCreateIssue(unittest.TestCase):
     def test_create_github_issue_success(self, mock_run):
         mock_proc = MagicMock()
         mock_proc.returncode = 0
-        mock_proc.stdout = "https://github.com/cesarchavezcal/subzero-agent-factory/issues/999\n"
+        mock_proc.stdout = "https://github.com/cesarchavezcal/pinata-factory/issues/999\n"
         mock_run.return_value = mock_proc
 
         url = create_github_issue(title="feat: test", body="body", labels="enhancement")
-        self.assertEqual(url, "https://github.com/cesarchavezcal/subzero-agent-factory/issues/999")
+        self.assertEqual(url, "https://github.com/cesarchavezcal/pinata-factory/issues/999")
         mock_run.assert_called_once()
 
     def test_cli_missing_required_sections_exits_code_1(self):

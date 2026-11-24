@@ -5,7 +5,7 @@ description: Top-level orchestrator and normal entry point for frontend interfac
 
 # Interface Engineering (`interface-engineering`)
 
-The central router and lifecycle orchestrator for frontend interface tasks in the Subzero Agent Factory. It guides agents to plan, compose, validate, and evolve UI from a product-specific design system and component registry.
+The central router and lifecycle orchestrator for frontend interface tasks in Pinata Factory. It guides agents to plan, compose, validate, and evolve UI from a product-specific design system and component registry.
 
 Follows the contracts in [`docs/interface-engineering/methodology.md`](../../../docs/interface-engineering/methodology.md).
 

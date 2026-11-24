@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ProjectsRegistry",
-  "description": "Schema for .factory/projects.json project registry in Subzero Agent Factory",
+  "description": "Schema for .factory/projects.json project registry in Pinata Factory",
   "type": "object",
   "properties": {
     "projects": {

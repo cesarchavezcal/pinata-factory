@@ -1,11 +1,11 @@
 ---
 name: setup-models
-description: Guided model configuration skill for Subzero Agent Factory ($setup-models). Interactively queries available models, assigns roles by cost and need (auditor != builder), asks for confirmation, writes models.yml, and regenerates agent frontmatter.
+description: Guided model configuration skill for Pinata Factory ($setup-models). Interactively queries available models, assigns roles by cost and need (auditor != builder), asks for confirmation, writes models.yml, and regenerates agent frontmatter.
 ---
 
 # Guided Model Setup (`setup-models`)
 
-The generic model configuration skill for the Subzero Agent Factory. It replaces static model assignments with a role-based, guided workflow. Skills, agents, and scripts name only roles (`builder`, `auditor`, `planner`, `epic_planner`, `scorer`, `subagents`, `briefer`); actual model names live exclusively in `models.yml` and `models.allowed.yml`.
+The generic model configuration skill for Pinata Factory. It replaces static model assignments with a role-based, guided workflow. Skills, agents, and scripts name only roles (`builder`, `auditor`, `planner`, `epic_planner`, `scorer`, `subagents`, `briefer`); actual model names live exclusively in `models.yml` and `models.allowed.yml`.
 
 ---
 

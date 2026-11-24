@@ -1,4 +1,4 @@
-# SKILLS.md — Subzero Agent Factory Skill Catalog
+# SKILLS.md — Pinata Factory Skill Catalog
 
 This document is the canonical index and composition guide for all skills installed in `.agents/skills/`.
 
@@ -20,7 +20,7 @@ Top-level entry points for driving issues, bug fixes, planning, scaffolding, and
 | **`plan-epic`** | [SKILL.md](.agents/skills/plan-epic/SKILL.md) | Planning-only orchestrator skill for decomposing epics into vertical sub-issues. | When decomposing high-level initiatives into tracer-bullet task cards. |
 | **`implement-ticket`** | [SKILL.md](.agents/skills/implement-ticket/SKILL.md) | Full-lifecycle single feature delivery: plan $\to$ build $\to$ test $\to$ audit $\to$ PR $\to$ merge. | Single discrete feature tickets (`agent` + `feature`). |
 | **`fix-bug`** | [SKILL.md](.agents/skills/fix-bug/SKILL.md) | Reproduction-first bug repair engine using `ce-debug` causal chains and TDD failing tests. | When fixing a reported regression, defect, or test failure. |
-| **`scaffold-project`** | [SKILL.md](.agents/skills/scaffold-project/SKILL.md) | Project intake wizard for bootstrapping new public GitHub repositories from CLI templates. | Bootstrapping a new Next.js, Expo, or node project connected to Subzero. |
+| **`scaffold-project`** | [SKILL.md](.agents/skills/scaffold-project/SKILL.md) | Project intake wizard for bootstrapping new public GitHub repositories from CLI templates. | Bootstrapping a new Next.js, Expo, or node project connected to Pinata Factory. |
 | **`select-project`** | [SKILL.md](.agents/skills/select-project/SKILL.md) | Interactive project intake selector managing `.factory/active_project.json` and worktrees. | When switching target projects in multi-repo workspaces. |
 | **`factory-doctor`** | [SKILL.md](.agents/skills/factory-doctor/SKILL.md) | Factory quality health auditor, post-mortem retro logger, and HITL skill evolution engine. | Auditing factory GPA, logging incident retros, or drafting skill improvements. |
 

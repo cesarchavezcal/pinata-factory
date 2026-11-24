@@ -1,0 +1,328 @@
+=== Environment ===
+2026-11-24T20:11:48Z
+chore/282-rename-pinata-factory
+Python 3.13.7
+pytest not found
+ruff not found
+mypy not found
+
+=== 1. Unit Test Suite (python3 -m unittest discover tests) ===
+$ TMPDIR=/private/tmp/oacp-502/460551d8/run-hsJLRh python3 -m unittest discover tests
+.........2026-11-24 14:11:49,477 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpuzkcznaj/worktrees/test-owner/pinata-website/90 on branch feat/90-i18n
+2026-11-24 14:11:49,501 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpuzkcznaj/worktrees/test-owner/pinata-website/90
+..................................................................2026-11-24 14:11:49,898 [INFO] Provisioning issue on GitHub: feat: test...
+2026-11-24 14:11:49,898 [INFO] Successfully created issue: https://github.com/cesarchavezcal/pinata-factory/issues/999
+................................2026-11-24 14:11:50,871 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmppempa2x0/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
+2026-11-24 14:11:50,895 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmppempa2x0/worktrees/mock/test-e2e/110
+...2026-11-24 14:11:52,402 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
+2026-11-24 14:11:52,403 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+2026-11-24 14:11:52,403 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
+2026-11-24 14:11:52,403 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+..2026-11-24 14:11:53,021 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
+2026-11-24 14:11:53,022 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
+2026-11-24 14:11:53,078 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/greenling/.factory/worktrees/mock-repo.git/110
+............2026-11-24 14:11:53,859 [ERROR] Rule 0 / Stage Boundary Violation: Stage is 'plan', but non-planning application files were modified or created in /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpgreyiy3o/mock_repo:
+  - src/index.js
+$plan is strictly read-only for application code. All edits must wait for $work.
+.2026-11-24 14:11:53,918 [ERROR] Rule 0: Every runner invocation must be bound to an explicit issue identifier (#<N> or <N>), got: 'unanchored-text'
+..2026-11-24 14:11:54,048 [INFO] Using active project from session state: Mock App (/private/tmp/oacp-502/460551d8/run-hsJLRh/tmp1zq7z_qy/mock_repo)
+.2026-11-24 14:11:54,138 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpydidbc9o/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
+2026-11-24 14:11:54,165 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpydidbc9o/factory_worktrees/test-owner/mock-repo/105
+..2026-11-24 14:11:54,311 [INFO] [dry-run] Would create worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmphju440aw/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
+..2026-11-24 14:11:54,482 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpfz_4g3jv/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
+2026-11-24 14:11:54,511 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpfz_4g3jv/factory_worktrees/test-owner/target-app/301
+.2026-11-24 14:11:54,622 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpzathwxqv/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
+2026-11-24 14:11:54,686 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpzathwxqv/factory_worktrees/test-owner/target-app/300
+..2026-11-24 14:11:54,861 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpz992nnvi/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
+2026-11-24 14:11:54,905 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpz992nnvi/factory_worktrees/test-owner/mock-repo/200
+.............................2026-11-24 14:11:57,513 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-24 14:11:57,513 [INFO] Restoring previous active gh account: ace-cesar-c
+.2026-11-24 14:11:57,514 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-24 14:11:57,514 [INFO] Restoring previous active gh account: ace-cesar-c
+........................................................................Worktree ready at: <MagicMock name='create_worktree()' id='4471235520'>
+..........................................✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+........................................................................................................................................2026-11-24 14:12:02,666 [INFO] [dry-run] Would install project skills ['find-skills'] into /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpkzwvlpwr/test-project
+.2026-11-24 14:12:02,667 [INFO] Installing skill 'find-skills' into /private/tmp/oacp-502/460551d8/run-hsJLRh/tmp7rfp76cw/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+.2026-11-24 14:12:02,667 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpsk1av9w0/projects/my-app
+2026-11-24 14:12:02,667 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
+2026-11-24 14:12:02,667 [INFO] Wrote adapter config to /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpsk1av9w0/projects/my-app/.factory.yml
+2026-11-24 14:12:02,667 [INFO] Installing skill 'find-skills' into /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpsk1av9w0/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+2026-11-24 14:12:02,668 [INFO] Synced 5 GitHub template(s) to /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpsk1av9w0/projects/my-app/.github
+.2026-11-24 14:12:02,670 [INFO] Synced 5 GitHub template(s) to /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpmga2t3b6/test-repo/.github
+.2026-11-24 14:12:02,670 [INFO] [dry-run] Would sync issue and PR templates to /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpe10e79xr/test-repo/.github
+.2026-11-24 14:12:02,670 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
+.2026-11-24 14:12:02,670 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
+.2026-11-24 14:12:02,670 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
+.2026-11-24 14:12:02,671 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
+...................2026-11-24 14:12:02,882 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpy78xjhbz/worktrees/test/mock-target/workspace on branch staging/workspace
+2026-11-24 14:12:02,906 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpy78xjhbz/worktrees/test/mock-target/workspace
+..2026-11-24 14:12:02,910 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4473045408'>/main for test-repo...
+2026-11-24 14:12:02,910 [WARNING] Target repository /private/tmp/oacp-502/460551d8/run-hsJLRh/tmpcj3hxz8t/git_repo has uncommitted working tree changes. Skipping automatic fast-forward to prevent conflicts.
+.2026-11-24 14:12:02,911 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4472354672'>/main for test-repo...
+2026-11-24 14:12:02,911 [INFO] Current branch is 'feature/experimental' (not default 'main'). Skipping fast-forward pull.
+..2026-11-24 14:12:02,912 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4474441744'>/main for test-repo...
+2026-11-24 14:12:02,912 [INFO] Successfully synchronized test-repo with <MagicMock name='mock.stdout.split().__getitem__()' id='4474441744'>/main (HEAD at 4d8b12d).
+....................................................
+----------------------------------------------------------------------
+Ran 500 tests in 18.551s
+
+OK
+
+=== 2. Pinata Factory Structural Linter ===
+$ python3 scripts/lint_factory.py
+EXIT: 0
+
+$ python3 scripts/lint_factory.py --rules SUBZERO001,SUBZERO004,SUBZERO006,SUBZERO007,SUBZERO008 tests/test_projects_registry.py tests/test_pstack_adoption.py scripts/lint_factory.py tests/test_lint_factory.py
+
+=== 3. Models, Scorer, Run Log, Brief, and Shell Syntax Checks ===
+$ python3 scripts/validate_models.py
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+$ python3 scripts/score_pr.py --check-model
+✓ Scorer model 'gemini-4-hydrogen-low' is valid and available.
+$ python3 scripts/run_log.py validate
+✓ Validated 43 run record(s) in run log successfully.
+$ python3 scripts/brief.py --issue 282 --check
+✓ Brief for issue #282 is complete and ready for $orchestrate.
+$ bash -n scripts/init.sh && bash -n scripts/sync-template.sh && bash -n scripts/setup-labels.sh && bash -n scripts/setup-models.sh
+bash -n OK
+
+=== 4. Executable Bit & CI Config Invariant Checks ===
+OK +x: scripts/sync-template.sh
+OK +x: scripts/init.sh
+OK +x: scripts/setup-labels.sh
+OK +x: scripts/setup-models.sh
+OK +x: scripts/validate_models.py
+OK +x: scripts/validate_pr_proof.py
+OK +x: scripts/classify_pr_risk.py
+OK +x: scripts/score_pr.py
+OK +x: scripts/run_log.py
+OK +x: scripts/find_or_create_issue.py
+OK +x: scripts/validate_conventions.py
+OK +x: scripts/lint_factory.py
+Node.js config & template-sync invariants OK.
+
+=== 5. Zero-Stale-Reference Audit ===
+$ git grep -ni "subzero" -- ':!docs/adr/' ':!.factory/briefs/' ':!.factory/runs/' ':!.factory/memory/' ':!artifacts/' ':!docs/planning/'
+.agents/agents/work.md:32:   - Load **`blast-radius`** (impact proof on risky/cross-cutting diffs) and **`unslop`** (prose/reply cleanup) strictly on-demand; note **`benchmark-checklist`** for perf measurements and **`show-me-your-work`** for multi-phase decision trails. Keep Pinata Factory's **`no-comments`** (`SUBZERO004`) as the authoritative comment-hygiene skill.
+.agents/skills/formal-verify/SKILL.md:35:- Avoid raw model slugs inside `.tla` or `.cfg` constants; use abstract role identifiers such as `"pro_model"` and `"flash_model"` to satisfy [`lint_factory.py`](../../../scripts/lint_factory.py) (`SUBZERO001`).
+.agents/skills/no-comments/SKILL.md:24:4. **Actionable Lints**: Encode recurring rules in [`scripts/lint_factory.py`](../../../scripts/lint_factory.py) (`SUBZERO004`) emitting `<file>:<line>: <error>. Fix: <exact command>`.
+.agents/skills/no-comments/SKILL.md:34:Run `SUBZERO004` checks before review or commit:
+.agents/skills/no-comments/SKILL.md:37:python3 scripts/lint_factory.py --rules SUBZERO004 scripts/ tests/ docs/metrics.js docs/index.html
+.agents/skills/work/SKILL.md:30:| **`unslop`** | Removes AI writing tells from replies/docs | On-demand (keep `no-comments` authoritative for `SUBZERO004`) |
+CHANGELOG.md:11:- Close audit proof, unverified findings, T3 prompt-echo, and merge verdict bypasses ([#201](https://github.com/cesarchavezcal/subzero-agent-factory/issues/201)).
+CHANGELOG.md:12:- Move verify-pinata out of hub to target repo and add generic vs project-specific skill placement rule ([#193](https://github.com/cesarchavezcal/subzero-agent-factory/issues/193)).
+CHANGELOG.md:13:- Fix `scripts/factory_doctor.py` reading tool-call arguments from `args` (with `arguments` fallback) to eliminate false loops ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+CHANGELOG.md:14:- Resolve real session UUID folder names instead of `.system_generated` in `scripts/factory_doctor.py` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+CHANGELOG.md:15:- Prevent double-counting transcripts in `find_transcripts` when compact and full versions exist ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+CHANGELOG.md:16:- Reset `in_plan_mode` after planning phase completes so implementation writes are not flagged as violations ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+CHANGELOG.md:17:- Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+CHANGELOG.md:20:- Rename project and repository references from subzero-agent-factory to pinata-factory ([#282](https://github.com/cesarchavezcal/pinata-factory/issues/282)).
+CHANGELOG.md:21:- Clean allowlist, single-source config, and enforce role safety (poteto PR 2 of 9) ([#278](https://github.com/cesarchavezcal/subzero-agent-factory/issues/278)).
+CHANGELOG.md:22:- Migrate routine-maker and factory/interface-engineering rules to .agents/ and retire .cursor directory ([#273](https://github.com/cesarchavezcal/subzero-agent-factory/issues/273)).
+CHANGELOG.md:23:- Rename $plan runner skill to $planner to eliminate verb collisions with plan mode ([#255](https://github.com/cesarchavezcal/subzero-agent-factory/issues/255)).
+CHANGELOG.md:24:- Repoint $plan, $work, $orchestrate, $select-project, SKILL-INDEX.md, and documentation to interface-engineering ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
+CHANGELOG.md:27:- Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
+CHANGELOG.md:30:- Adopt 9 curated pstack engineering skills and gated /reframe across Stage Agents ([#280](https://github.com/cesarchavezcal/subzero-agent-factory/issues/280)).
+CHANGELOG.md:31:- Formal-Verify and no-comments generic hub skills, Subzero factory linter (SUBZERO001-SUBZERO009), and TLA+ smoke verification in CI ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
+CHANGELOG.md:32:- Hardened all 7 Stage Agent definitions in `.agents/agents/` with verbose working rules, negative constraints, and strict tool boundaries ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
+CHANGELOG.md:33:- Canonical 6-part TaskCard schema and Pure Planning Invariant entries in CONTEXT.md ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
+CHANGELOG.md:34:- Automated regression test and CI validation for executable bit enforcement on factory scripts ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
+CHANGELOG.md:35:- Migrate orchestrate and five runners to .agents/agents/*.md with thin skill launchers and integrate grill-with-docs ([#271](https://github.com/cesarchavezcal/subzero-agent-factory/issues/271)).
+CHANGELOG.md:36:- Easy model switching via roles, models.yml, and guided setup-models ([#219](https://github.com/cesarchavezcal/subzero-agent-factory/issues/219)).
+CHANGELOG.md:37:- Enforce Rule 0 Issue-Anchor hard gate on $orchestrate and $brief intake to prevent unanchored prompt drift ([#259](https://github.com/cesarchavezcal/subzero-agent-factory/issues/259)).
+CHANGELOG.md:38:- Integrate ui-sdk skill into interface-engineering and component evolution pipeline ([#258](https://github.com/cesarchavezcal/subzero-agent-factory/issues/258)).
+CHANGELOG.md:39:- Synchronize remote default branch on project selection intake in `scripts/select_project.py` with `--pull`/`--no-pull` flags ([#254](https://github.com/cesarchavezcal/subzero-agent-factory/issues/254)).
+CHANGELOG.md:40:- Programmatic issue generation and runner stage guards for Gemini models ([#260](https://github.com/cesarchavezcal/subzero-agent-factory/issues/260)).
+CHANGELOG.md:41:- Author interface-engineering end-to-end examples, multi-stack adaptation guide, and entry points with project test coverage ([#242](https://github.com/cesarchavezcal/subzero-agent-factory/issues/242)).
+CHANGELOG.md:42:- Author interface-audit skill for multidimensional interface audits with strict discovery-first separation ([#241](https://github.com/cesarchavezcal/subzero-agent-factory/issues/241)).
+CHANGELOG.md:43:- Update Quick Start to Hub-and-Spoke architecture, document project scaffolding and selection, and fix init.sh step indexing ([#244](https://github.com/cesarchavezcal/subzero-agent-factory/issues/244)).
+CHANGELOG.md:44:- Author interface-validation and design-system-governance skills for multi-tier validation and human-gated design system changes ([#240](https://github.com/cesarchavezcal/subzero-agent-factory/issues/240)).
+CHANGELOG.md:45:- Author interface-composition and component-evolution skills for pragmatic layout assembly and component gap governance ([#239](https://github.com/cesarchavezcal/subzero-agent-factory/issues/239)).
+CHANGELOG.md:46:- Author component-discovery and interface-planning skills for registry/codebase component search and journey deconstruction ([#238](https://github.com/cesarchavezcal/subzero-agent-factory/issues/238)).
+CHANGELOG.md:47:- Author interface-engineering orchestrator and interface-init skills with selective loading and greenfield/brownfield support ([#237](https://github.com/cesarchavezcal/subzero-agent-factory/issues/237)).
+CHANGELOG.md:48:- Author shared interface engineering methodology and contracts document (`docs/interface-engineering/methodology.md`) defining vocabulary, decision rules, and schemas ([#236](https://github.com/cesarchavezcal/subzero-agent-factory/issues/236)).
+CHANGELOG.md:49:- Deliver Five Runner Skills Architecture ($brief -> $plan -> $work -> $review -> $ship), thin $orchestrate coordinator, central shared rules, and skill index ([#216](https://github.com/cesarchavezcal/subzero-agent-factory/issues/216)).
+CHANGELOG.md:50:- Add comprehensive integration tests for the five runner skills pipeline and handoff contracts ([#226](https://github.com/cesarchavezcal/subzero-agent-factory/issues/226)).
+CHANGELOG.md:51:- Implement standalone $ship runner skill with merge-risk scoring and strict auto-merge gate ([#224](https://github.com/cesarchavezcal/subzero-agent-factory/issues/224)).
+CHANGELOG.md:52:- Implement standalone $review runner skill with runtime verification and risk-gated audit ([#223](https://github.com/cesarchavezcal/subzero-agent-factory/issues/223)).
+CHANGELOG.md:53:- Implement standalone $work runner skill with tdd and targeted poteto-mode loading ([#222](https://github.com/cesarchavezcal/subzero-agent-factory/issues/222)).
+CHANGELOG.md:54:- Implement standalone $plan runner skill with deferred sub-skill loading ([#221](https://github.com/cesarchavezcal/subzero-agent-factory/issues/221)).
+CHANGELOG.md:55:- Author shared rules file and central skill index for the five runner skills architecture ([#220](https://github.com/cesarchavezcal/subzero-agent-factory/issues/220)).
+CHANGELOG.md:56:- Add cheap $brief pre-prompt phase before $orchestrate ([#214](https://github.com/cesarchavezcal/subzero-agent-factory/issues/214)).
+CHANGELOG.md:57:- Auto-archive merged artifacts/<id>/ into artifacts/archive/<id>/ via post-merge workflow and pre-flight sweep ([#209](https://github.com/cesarchavezcal/subzero-agent-factory/issues/209)).
+CHANGELOG.md:58:- Route plan and build artifacts to target project repository and carry planning artifacts into worktrees ([#208](https://github.com/cesarchavezcal/subzero-agent-factory/issues/208)).
+CHANGELOG.md:59:- Persist context.md and plan.md in artifacts/<id>/ during $orchestrate plan and enable wayfinder, to-spec, and to-tickets skills ([#203](https://github.com/cesarchavezcal/subzero-agent-factory/issues/203)).
+CHANGELOG.md:60:- Consolidate docs/pages-setup.md into docs/setup.md, trim setup duplication, and fix README/dashboard links ([#204](https://github.com/cesarchavezcal/subzero-agent-factory/issues/204)).
+CHANGELOG.md:61:- Add merge-risk scoring (alignment, impact, verification, rollback, monitoring) to merge verdict ([#196](https://github.com/cesarchavezcal/subzero-agent-factory/issues/196)).
+CHANGELOG.md:62:- Run pstack interrogate skill as independent Phase 4b adversarial audit ([#195](https://github.com/cesarchavezcal/subzero-agent-factory/issues/195)).
+CHANGELOG.md:63:- Auto-sync and auto-close parent epics upon sub-issue PR merge when all checklist sub-issues are closed ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
+CHANGELOG.md:66:- Refactor $orchestrate into thin five-runner pipeline dispatcher and decommission legacy run-epic skill ([#225](https://github.com/cesarchavezcal/subzero-agent-factory/issues/225)).
+CHANGELOG.md:67:- Cut token usage — risk-gated audit, 1 retry, models.yml as single source, Gemini-only models ([#213](https://github.com/cesarchavezcal/subzero-agent-factory/issues/213)).
+CHANGELOG.md:68:- Switch factory Gemini roles to Gemini 4 Hydrogen (builder/planners `gemini-4-hydrogen-high`, scorer `gemini-4-hydrogen-low`), remove hardcoded Grok defaults, and configure auditor as `gemini-3.8-flash-high` ([#198](https://github.com/cesarchavezcal/subzero-agent-factory/issues/198)).
+CHANGELOG.md:69:- Fix doc and code drift from factory briefing (fallback models, stale reviewer setup links, repo rename, daemon dry-run flag) ([#180](https://github.com/cesarchavezcal/subzero-agent-factory/issues/180)).
+CHANGELOG.md:70:- Wire project selection intake, workspace boundary guards, and active project fallback into runner and documentation ([#150](https://github.com/cesarchavezcal/subzero-agent-factory/issues/150)).
+CHANGELOG.md:71:- Implement interactive project selector module, skill, and workspace boundary guard ([#149](https://github.com/cesarchavezcal/subzero-agent-factory/issues/149)).
+CHANGELOG.md:72:- Implement project registry and discovery engine with schema validation and fallback scanning ([#148](https://github.com/cesarchavezcal/subzero-agent-factory/issues/148)).
+CHANGELOG.md:74:- Sync .github issue templates to pinata-website and standardize issues #30-#34 ([#139](https://github.com/cesarchavezcal/subzero-agent-factory/issues/139)).
+CHANGELOG.md:76:- Enforce explicit Merge verdict in final reports and PR bodies computed from risk classification, CI, and audit proof ([#189](https://github.com/cesarchavezcal/subzero-agent-factory/issues/189)).
+CHANGELOG.md:77:- Add verify-pinata skill and final-report step checklist ([#185](https://github.com/cesarchavezcal/subzero-agent-factory/issues/185)).
+CHANGELOG.md:78:- Add CI proof-file gate and separate grok-4.7 audit thread ([#184](https://github.com/cesarchavezcal/subzero-agent-factory/issues/184)).
+CHANGELOG.md:79:- Hard-require poteto/verify steps, proof-linked PRs, and one auditor rule ([#183](https://github.com/cesarchavezcal/subzero-agent-factory/issues/183)).
+CHANGELOG.md:80:- Create factory-doctor skill and orchestrator routing ([#172](https://github.com/cesarchavezcal/subzero-agent-factory/issues/172)).
+CHANGELOG.md:81:- Implement atomic retro memory store and pattern indexer in .factory/memory/ ([#171](https://github.com/cesarchavezcal/subzero-agent-factory/issues/171)).
+CHANGELOG.md:82:- Implement CLI collector and deterministic transcript scorer ([#170](https://github.com/cesarchavezcal/subzero-agent-factory/issues/170)).
+CHANGELOG.md:83:- Wire SKILLS.md and MEMORY.md into AGENTS.md intake loop ([#169](https://github.com/cesarchavezcal/subzero-agent-factory/issues/169)).
+CHANGELOG.md:84:- Establish canonical factory MEMORY.md system and .factory/memory/ directory ([#168](https://github.com/cesarchavezcal/subzero-agent-factory/issues/168)).
+CHANGELOG.md:85:- Create canonical factory SKILLS.md knowledge catalog ([#167](https://github.com/cesarchavezcal/subzero-agent-factory/issues/167)).
+CHANGELOG.md:86:- Enshrine plan-mode-read-only, interactive-grill-protocol, and assume-inquiry invariants ([#166](https://github.com/cesarchavezcal/subzero-agent-factory/issues/166)).
+CHANGELOG.md:87:- Enshrine orchestrate-plan-to-production hard gate invariant ([#161](https://github.com/cesarchavezcal/subzero-agent-factory/issues/161), [#162](https://github.com/cesarchavezcal/subzero-agent-factory/pull/162)).
+CHANGELOG.md:88:- Enshrine orchestrate-preflight-grill scoping gate invariant ([#163](https://github.com/cesarchavezcal/subzero-agent-factory/issues/163), [#164](https://github.com/cesarchavezcal/subzero-agent-factory/pull/164)).
+CHANGELOG.md:89:- Target repository changelog recording and remote push verification ([#157](https://github.com/cesarchavezcal/subzero-agent-factory/issues/157)).
+CHANGELOG.md:90:- Adapt project selector and design director for in-workspace staging ([#156](https://github.com/cesarchavezcal/subzero-agent-factory/issues/156)).
+CHANGELOG.md:91:- In-workspace staging path and git isolation in factory runner ([#155](https://github.com/cesarchavezcal/subzero-agent-factory/issues/155)).
+CHANGELOG.md:92:- Add design-director meta-skill for dual-track impeccable prompt orchestration ([#145](https://github.com/cesarchavezcal/subzero-agent-factory/issues/145)).
+CHANGELOG.md:94:- Formalize outer-loop retrospective evaluator rule and mandate Task Card schema in plan-epic ([#140](https://github.com/cesarchavezcal/subzero-agent-factory/issues/140)).
+CHANGELOG.md:95:- Provision GitHub issue and PR templates during project scaffolding ([#138](https://github.com/cesarchavezcal/subzero-agent-factory/issues/138)).
+CHANGELOG.md:96:- Configure model settings for Gemini, Grok, and Cursor models (cursor-small) ([#135](https://github.com/cesarchavezcal/subzero-agent-factory/issues/135), [#136](https://github.com/cesarchavezcal/subzero-agent-factory/pull/136)).
+CHANGELOG.md:97:- Interactive wizard orchestrator skill ( new) and documentation ([#131](https://github.com/cesarchavezcal/subzero-agent-factory/issues/131)).
+CHANGELOG.md:98:- Automated github repo bootstrap, labels, and webhook wiring for project scaffolding ([#130](https://github.com/cesarchavezcal/subzero-agent-factory/issues/130)).
+CHANGELOG.md:99:- Framework CLI runner, project-source skills installer, and .factory.yml generator ([#129](https://github.com/cesarchavezcal/subzero-agent-factory/issues/129)).
+CHANGELOG.md:100:- Make Grok Bot webhook dispatch optional and decouple default agent label from issue templates ([#126](https://github.com/cesarchavezcal/subzero-agent-factory/issues/126)).
+CHANGELOG.md:101:- Rebrand and rename template repository to subzero-agent-factory (Codename: Subzero) ([#124](https://github.com/cesarchavezcal/subzero-agent-factory/issues/124)).
+CHANGELOG.md:102:- Install Impeccable UI/UX skill and automate changelog updates on PR merge in $orchestrate ([#122](https://github.com/cesarchavezcal/subzero-agent-factory/issues/122), [#123](https://github.com/cesarchavezcal/subzero-agent-factory/pull/123)).
+CHANGELOG.md:103:- Adopted [Conventional Branch](https://conventionalbranch.org/) specification (`scripts/validate_conventions.py`), establishing `<type>/<issue>-<description>` branch naming alongside Conventional Commits and standardized PR titles ([#94](https://github.com/cesarchavezcal/subzero-agent-factory/issues/94)).
+CHANGELOG.md:106:- Free text request intake for `$run-epic` (`scripts/find_or_create_issue.py`), enabling execution from natural language prompts with automated matching, task card generation, and duplicate prevention via hidden idempotency markers ([#89](https://github.com/cesarchavezcal/subzero-agent-factory/issues/89)).
+CHANGELOG.md:115:- Added structured YAML task card template (`.github/ISSUE_TEMPLATE/task-card.yml`) enforcing mandatory `Goal`, `Done when`, and `Don't touch` fields ([#37](https://github.com/cesarchavezcal/subzero-agent-factory/pull/37)).
+CHANGELOG.md:116:- Enforced task card validation across `AGENTS.md` and autonomous agent skills ([#44](https://github.com/cesarchavezcal/subzero-agent-factory/pull/44)).
+CHANGELOG.md:119:- Defined run log JSON schema (`.factory/schemas/run.schema.json`) with `.gitattributes` union merge strategy for parallel branch safe appending ([#47](https://github.com/cesarchavezcal/subzero-agent-factory/pull/47)).
+CHANGELOG.md:120:- Implemented concurrency-safe append helper `scripts/run_log.py` using `fcntl.flock` on `.factory/runs/.runs.lock` ([#47](https://github.com/cesarchavezcal/subzero-agent-factory/pull/47)).
+CHANGELOG.md:121:- Wired run log recording into agent lifecycle and documented in `AGENTS.md` ([#49](https://github.com/cesarchavezcal/subzero-agent-factory/pull/49)).
+CHANGELOG.md:122:- Expanded run log schema to record autonomous PR review outcomes, review rounds, and reviewer models ([#79](https://github.com/cesarchavezcal/subzero-agent-factory/pull/79)).
+CHANGELOG.md:125:- Built diff risk classifier script `scripts/classify_pr_risk.py` with unit tests evaluating lines changed and protected paths ([#48](https://github.com/cesarchavezcal/subzero-agent-factory/pull/48)).
+CHANGELOG.md:126:- Added CI workflow `.github/workflows/risk-classifier.yml` for automatic `low-risk`, `normal`, and `high-risk` labeling ([#50](https://github.com/cesarchavezcal/subzero-agent-factory/pull/50)).
+CHANGELOG.md:127:- Documented merge rules and branch protection setup in `docs/merge-policy.md` ([#52](https://github.com/cesarchavezcal/subzero-agent-factory/pull/52)).
+CHANGELOG.md:128:- Refined high-risk classification criteria and test coverage for security and infrastructure protection ([#77](https://github.com/cesarchavezcal/subzero-agent-factory/pull/77)).
+CHANGELOG.md:131:- Created `$run-epic` orchestrator skill (`.agents/skills/run-epic/SKILL.md`) to run entire initiatives sequentially without Grok Bot ([#51](https://github.com/cesarchavezcal/subzero-agent-factory/pull/51)).
+CHANGELOG.md:132:- Integrated manual routing in `AGENTS.md`, `docs/setup.md`, and CI verification ([#53](https://github.com/cesarchavezcal/subzero-agent-factory/pull/53)).
+CHANGELOG.md:135:- Enforced concise 4-section PR template (`## Why`, `## What changed`, `## How it was tested`, `Closes #N`) in `.github/PULL_REQUEST_TEMPLATE.md` ([#54](https://github.com/cesarchavezcal/subzero-agent-factory/pull/54)).
+CHANGELOG.md:136:- Strictly prohibited `Refs #` directives across PR templates and agent skills to ensure automatic issue closing upon merge ([#55](https://github.com/cesarchavezcal/subzero-agent-factory/pull/55)).
+CHANGELOG.md:139:- Added `scorer` model role (`gemini-3.8-flash-low`) to `models.yml` and `models.allowed.yml` with setup script validation ([#62](https://github.com/cesarchavezcal/subzero-agent-factory/pull/62)).
+CHANGELOG.md:140:- Implemented zero-paid-API-key PR diff scoring module `scripts/score_pr.py` integrating score rationale into PR bodies and run logs ([#75](https://github.com/cesarchavezcal/subzero-agent-factory/pull/75)).
+CHANGELOG.md:141:- Added CI workflow `.github/workflows/verify-run-log.yml` to validate run log formatting on pull requests ([#85](https://github.com/cesarchavezcal/subzero-agent-factory/pull/85)).
+CHANGELOG.md:144:- Created run log parser and metric calculation engine in `scripts/generate_dashboard.py` calculating throughput, failure rates, intervention frequencies, and average scores ([#63](https://github.com/cesarchavezcal/subzero-agent-factory/pull/63)).
+CHANGELOG.md:145:- Deployed responsive static HTML/JS dashboard at `docs/index.html` with GitHub Pages setup instructions ([#73](https://github.com/cesarchavezcal/subzero-agent-factory/pull/73)).
+CHANGELOG.md:148:- Created `review-pr` skill and automated review submission script `scripts/submit_review.py` supporting autonomous `APPROVE` or `REQUEST_CHANGES` verdicts ([#78](https://github.com/cesarchavezcal/subzero-agent-factory/pull/78)).
+CHANGELOG.md:149:- Integrated autonomous review gates into `implement-ticket`, `fix-bug`, and `run-epic` execution loops ([#80](https://github.com/cesarchavezcal/subzero-agent-factory/pull/80)).
+CHANGELOG.md:150:- Documented branch ruleset and GitHub App configuration in `docs/merge-policy.md` ([#81](https://github.com/cesarchavezcal/subzero-agent-factory/pull/81)).
+CHANGELOG.md:153:- Pinned and normalized upstream skill permissions in `skills-lock.json` ([#74](https://github.com/cesarchavezcal/subzero-agent-factory/pull/74)).
+CHANGELOG.md:154:- Documented UI/UX, motion, and animation skills across lifecycle phases in `AGENTS.md` ([#76](https://github.com/cesarchavezcal/subzero-agent-factory/pull/76)).
+CHANGELOG.md:155:- Mandated `break-ui` and visual parity checks in Phase 4a runtime verification playbooks ([#82](https://github.com/cesarchavezcal/subzero-agent-factory/pull/82)).
+CHANGELOG.md:156:- Configured Grok auditor instructions for restraint and animation audits in Phase 4b ([#84](https://github.com/cesarchavezcal/subzero-agent-factory/pull/84)).
+README.md:176:- **Factory Linter (`scripts/lint_factory.py`)**: Actionable linter enforcing rules `SUBZERO001` through `SUBZERO009` across code, configuration, agent definitions, and documentation.
+README.md:254:│   ├── lint_factory.py                          # Factory linter enforcing SUBZERO001–SUBZERO009
+SKILL-INDEX.md:42:| **`unslop`** | Build | Strips AI writing tells from replies and prose | On-demand in `work` (keep `no-comments` authoritative for `SUBZERO004`) |
+SKILLS.md:85:| **`no-comments`** | [SKILL.md](.agents/skills/no-comments/SKILL.md) | Comment hygiene enforcing `/no-comments` and encoding constraints in types, linters, and assertions. | Authoritative comment-hygiene skill before commit or review (`SUBZERO004`). |
+SKILLS.md:88:| **`unslop`** | [SKILL.md](.agents/skills/unslop/SKILL.md) | Removes AI writing tells from replies and prose while preserving `no-comments` (`SUBZERO004`) as authoritative for code comments. | Polishing replies, specs, and docs on-demand. |
+scripts/lint_factory.py:2:"""Actionable structural linter for Pinata Factory (SUBZERO001-SUBZERO009)."""
+scripts/lint_factory.py:171:    "SUBZERO001",
+scripts/lint_factory.py:172:    "SUBZERO002",
+scripts/lint_factory.py:173:    "SUBZERO003",
+scripts/lint_factory.py:174:    "SUBZERO004",
+scripts/lint_factory.py:175:    "SUBZERO005",
+scripts/lint_factory.py:176:    "SUBZERO006",
+scripts/lint_factory.py:177:    "SUBZERO007",
+scripts/lint_factory.py:178:    "SUBZERO008",
+scripts/lint_factory.py:179:    "SUBZERO009",
+scripts/lint_factory.py:296:def _check_subzero001(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:319:                            "SUBZERO001",
+scripts/lint_factory.py:334:                        "SUBZERO001",
+scripts/lint_factory.py:344:def _check_subzero006(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:358:                        "SUBZERO006",
+scripts/lint_factory.py:375:                                "SUBZERO006",
+scripts/lint_factory.py:385:def _check_subzero008(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:416:                        Violation("SUBZERO008", "models.yml", 1, f"Config/schema drift (missing role '{role}')", fix_cmd)
+scripts/lint_factory.py:421:                            "SUBZERO008",
+scripts/lint_factory.py:433:                        "SUBZERO008",
+scripts/lint_factory.py:454:                        "SUBZERO008",
+scripts/lint_factory.py:473:                        "SUBZERO008",
+scripts/lint_factory.py:488:                    "SUBZERO008",
+scripts/lint_factory.py:510:                        "SUBZERO008",
+scripts/lint_factory.py:547:def _check_subzero002(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:574:                                    "SUBZERO002",
+scripts/lint_factory.py:589:                            "SUBZERO002",
+scripts/lint_factory.py:599:def _check_subzero003(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:617:                            "SUBZERO003",
+scripts/lint_factory.py:628:def _check_subzero009(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:648:                        "SUBZERO009",
+scripts/lint_factory.py:665:                            "SUBZERO009",
+scripts/lint_factory.py:682:                            "SUBZERO009",
+scripts/lint_factory.py:712:def _check_subzero004(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:746:                            "SUBZERO004",
+scripts/lint_factory.py:765:                            "SUBZERO004",
+scripts/lint_factory.py:775:def _check_subzero005(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:794:                                "SUBZERO005",
+scripts/lint_factory.py:805:                        "SUBZERO005",
+scripts/lint_factory.py:876:def _check_subzero007(root: Path, targets: Sequence[Path]) -> list[Violation]:
+scripts/lint_factory.py:918:                                "SUBZERO007",
+scripts/lint_factory.py:929:    "SUBZERO001": RuleSpec("SUBZERO001", "Hardcoded or forbidden model slugs", _check_subzero001),
+scripts/lint_factory.py:930:    "SUBZERO002": RuleSpec("SUBZERO002", "Unwrapped or forbidden gh CLI calls", _check_subzero002),
+scripts/lint_factory.py:931:    "SUBZERO003": RuleSpec("SUBZERO003", "Direct writes to shared runtime state", _check_subzero003),
+scripts/lint_factory.py:932:    "SUBZERO004": RuleSpec("SUBZERO004", "Redundant or phase-narrating comments", _check_subzero004),
+scripts/lint_factory.py:933:    "SUBZERO005": RuleSpec("SUBZERO005", "Swallowed exceptions or synthetic exit-0 fallbacks", _check_subzero005),
+scripts/lint_factory.py:934:    "SUBZERO006": RuleSpec("SUBZERO006", "Machine-local paths or unresolved skill links", _check_subzero006),
+scripts/lint_factory.py:935:    "SUBZERO007": RuleSpec("SUBZERO007", "Prose-pinning unit tests on markdown docs", _check_subzero007),
+scripts/lint_factory.py:936:    "SUBZERO008": RuleSpec("SUBZERO008", "Model/config/schema/agent drift", _check_subzero008),
+scripts/lint_factory.py:937:    "SUBZERO009": RuleSpec("SUBZERO009", "Unsafe workflow interpolation or secret literals", _check_subzero009),
+scripts/lint_factory.py:974:    parser.add_argument("--rules", default="", help="Comma-separated rule IDs (e.g. SUBZERO001,SUBZERO009)")
+scripts/lint_factory.py:975:    parser.add_argument("--all", action="store_true", help="Run all rules SUBZERO001-SUBZERO009 across repo")
+tests/test_dashboard_page.py:195:        self.assertNotIn("subzero", html.lower())
+tests/test_lint_factory.py:76:    def test_list_rules_includes_subzero001_through_009(self) -> None:
+tests/test_lint_factory.py:80:            self.assertIn(f"SUBZERO00{idx}", result.stdout)
+tests/test_lint_factory.py:82:    def test_subzero001_006_008_detect_historical_model_path_and_drift_bugs(self) -> None:
+tests/test_lint_factory.py:118:                "SUBZERO001,SUBZERO006,SUBZERO008",
+tests/test_lint_factory.py:124:            self.assertEqual(rule_ids, {"SUBZERO001", "SUBZERO006", "SUBZERO008"})
+tests/test_lint_factory.py:129:    def test_subzero002_003_009_detect_gh_bypass_shared_state_writes_and_workflow_injection(self) -> None:
+tests/test_lint_factory.py:183:                "SUBZERO002,SUBZERO003,SUBZERO009",
+tests/test_lint_factory.py:186:            self.assertNotEqual(res.returncode, 0, "Expected lint failure on SUBZERO002/003/009 violations")
+tests/test_lint_factory.py:190:            self.assertEqual(rule_ids, {"SUBZERO002", "SUBZERO003", "SUBZERO009"})
+tests/test_lint_factory.py:200:    def test_subzero004_005_007_detect_noise_comments_swallowed_errors_and_prose_pinning(self) -> None:
+tests/test_lint_factory.py:249:                "SUBZERO004,SUBZERO005,SUBZERO007",
+tests/test_lint_factory.py:252:            self.assertNotEqual(res.returncode, 0, "Expected lint failure on SUBZERO004/005/007")
+tests/test_lint_factory.py:256:            self.assertEqual(rule_ids, {"SUBZERO004", "SUBZERO005", "SUBZERO007"})
+tests/test_lint_factory.py:261:                if item["rule_id"] == "SUBZERO004" and item["path"] == "scripts/noisy.py"
+tests/test_lint_factory.py:268:                if item["rule_id"] == "SUBZERO007"
+tests/test_lint_factory.py:279:    def test_skills_catalog_and_index_pass_subzero006(self) -> None:
+tests/test_lint_factory.py:280:        res = _run_linter("--rules", "SUBZERO006", "--json", "SKILLS.md", "SKILL-INDEX.md")
+tests/test_lint_factory.py:284:            f"SUBZERO006 failed on SKILLS.md / SKILL-INDEX.md:\n{res.stdout}\n{res.stderr}",
+tests/test_projects_registry.py:188:        self.assertNotIn("subzero", registry_schema["description"].lower())
+tests/test_pstack_adoption.py:197:            ["SUBZERO001", "SUBZERO008"],
+tests/test_pstack_adoption.py:203:            "lint_factory SUBZERO001/008 failed on .agents, SKILLS.md, or SKILL-INDEX.md",
+tests/test_pstack_adoption.py:215:            ["SUBZERO006"],
+tests/test_pstack_adoption.py:221:            "lint_factory SUBZERO006 failed on adopted/modified agent & skill docs",
+tests/test_pstack_adoption.py:226:            ["SUBZERO004", "SUBZERO007"],
+tests/test_pstack_adoption.py:235:            "lint_factory SUBZERO004/007 failed on Issue #280 test files",
+tests/test_select_project.py:245:        self.assertNotIn("subzero", options[0].lower())

@@ -84,7 +84,7 @@ class TestInterfaceEngineeringE2E(unittest.TestCase):
             os.makedirs(factory_dir, exist_ok=True)
             manifest_path = os.path.join(factory_dir, "interface-manifest.json")
             manifest_data = {
-                "$schema": "https://subzero.factory/schemas/interface-manifest.json",
+                "$schema": "https://pinata.factory/schemas/interface-manifest.json",
                 "version": "1.0.0",
                 "project": "new-test-app",
                 "status": "initialized",
