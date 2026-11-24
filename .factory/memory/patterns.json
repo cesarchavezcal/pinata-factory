@@ -1,0 +1,24 @@
+{
+  "ci_permission_filemode_mismatch::tdd": {
+    "pattern_key": "ci_permission_filemode_mismatch::tdd",
+    "failure_class": "ci_permission_filemode_mismatch",
+    "target_skill": "tdd",
+    "count": 1,
+    "threshold_met": false,
+    "recent_summaries": [
+      "Ruff rule EXE001 requires files with python shebang to have git index mode 100755."
+    ],
+    "last_seen": "2026-11-24T15:36:13Z"
+  },
+  "diff_keyword_scanner_false_positive::ship": {
+    "pattern_key": "diff_keyword_scanner_false_positive::ship",
+    "failure_class": "diff_keyword_scanner_false_positive",
+    "target_skill": "ship",
+    "count": 1,
+    "threshold_met": false,
+    "recent_summaries": [
+      "score_pr.py diff scanning flags forbidden pattern literals in linters unless annotated with # forbidden pattern."
+    ],
+    "last_seen": "2026-11-24T15:36:13Z"
+  }
+}

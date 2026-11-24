@@ -23,5 +23,6 @@ artifacts/**
 .DS_Store
 *.log
 .runs.lock
+.memory.lock
 __pycache__/
 *.py[cod]
