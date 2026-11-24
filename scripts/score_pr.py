@@ -27,15 +27,15 @@ MODELS_FILE = ROOT_DIR / "models.yml"
 ALLOWED_FILE = ROOT_DIR / "models.allowed.yml"
 
 FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
-ALLOWED_CURSOR_SKILL_URL_PATTERN = re.compile(r"https://github\.com/cursor/plugins(?:/[^\s\"'`]+)?")
+ALLOWED_CURSOR_SKILL_URL_PATTERN = re.compile(r"https://github\.com/cursor/plugins/tree/[0-9a-f]{40}/pstack(?=\s|$)")
 ALLOWED_CURSOR_SKILL_SOURCE_PATTERN = re.compile(r'"source"\s*:\s*"cursor/plugins"')
 
 
 def _strip_allowed_skill_sources(line_lower: str, target_path: str) -> str:
     if target_path == "scripts/init.sh":
-        return ALLOWED_CURSOR_SKILL_URL_PATTERN.sub("", line_lower)
+        return ALLOWED_CURSOR_SKILL_URL_PATTERN.sub(" ", line_lower)
     if target_path == "skills-lock.json":
-        return ALLOWED_CURSOR_SKILL_SOURCE_PATTERN.sub("", line_lower)
+        return ALLOWED_CURSOR_SKILL_SOURCE_PATTERN.sub(" ", line_lower)
     return line_lower
 
 
