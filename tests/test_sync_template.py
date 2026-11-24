@@ -114,6 +114,8 @@ class TestSyncTemplate(unittest.TestCase):
             # 2. Check manifest and version files
             target_manifest = os.path.join(target_dir, ".factory", "template-sync.json")
             self.assertTrue(os.path.exists(target_manifest), "Target must have .factory/template-sync.json")
+            with open(target_manifest, encoding="utf-8") as f:
+                self.assertEqual(json.load(f).get("templateRepo"), "cesarchavezcal/pinata-factory")
 
             target_version = os.path.join(target_dir, ".factory", "template-version")
             self.assertTrue(os.path.exists(target_version), "Target must have .factory/template-version")

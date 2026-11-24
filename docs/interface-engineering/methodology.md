@@ -1,6 +1,6 @@
 # Interface Engineering Methodology & Contracts
 
-This document establishes the universal methodology, structural contracts, component schemas, and decision frameworks for the **Interface Engineering** skill system in the Subzero Agent Factory. It serves as the single source of truth for all nine specialized interface engineering skills: `interface-engineering`, `interface-init`, `interface-planning`, `component-discovery`, `interface-composition`, `component-evolution`, `design-system-governance`, `interface-validation`, and `interface-audit`.
+This document establishes the universal methodology, structural contracts, component schemas, and decision frameworks for the **Interface Engineering** skill system in Pinata Factory. It serves as the single source of truth for all nine specialized interface engineering skills: `interface-engineering`, `interface-init`, `interface-planning`, `component-discovery`, `interface-composition`, `component-evolution`, `design-system-governance`, `interface-validation`, and `interface-audit`.
 
 ---
 
@@ -171,7 +171,7 @@ Each target project configured for interface engineering maintains an `interface
 
 ```json
 {
-  "$schema": "https://subzero.factory/schemas/interface-manifest.json",
+  "$schema": "https://pinata.factory/schemas/interface-manifest.json",
   "version": "1.0.0",
   "methodology_version": "1.0.0",
   "status": "initialized",
@@ -193,13 +193,13 @@ Each target project configured for interface engineering maintains an `interface
 }
 ```
 
-This manifest provides immediate, zero-guesswork context for `$planner`, `interface-engineering`, and `$work` across all Subzero runs.
+This manifest provides immediate, zero-guesswork context for `$planner`, `interface-engineering`, and `$work` across all Pinata Factory runs.
 
 ---
 
 ## 10. Headless Interaction Foundation & Framework Adapter Gate (`ui-sdk`)
 
-Interactive components across Subzero target projects require robust, accessible interaction behaviors (focus trapping, roving tabindex, modal dismissal, screen-reader announcements) without coupling them to opinionated visual styles. The factory adopts `@ui-sdk` as its canonical headless foundation, governed by the **Framework Adapter Gate**.
+Interactive components across Pinata Factory target projects require robust, accessible interaction behaviors (focus trapping, roving tabindex, modal dismissal, screen-reader announcements) without coupling them to opinionated visual styles. The factory adopts `@ui-sdk` as its canonical headless foundation, governed by the **Framework Adapter Gate**.
 
 ### Framework Adapter Gate
 When planning or composing interactive widgets, agents must inspect the target project's `package.json` dependencies before selecting interaction primitives:

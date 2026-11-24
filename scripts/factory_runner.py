@@ -310,7 +310,7 @@ class WorktreeManager:
 def verify_push_destination(
     worktree_path: Path | str,
     expected_repo_url: Optional[str] = None,
-    hub_slug: str = "cesarchavezcal/subzero-agent-factory",
+    hub_slug: str = "cesarchavezcal/pinata-factory",
 ) -> bool:
     """Verifies that the push destination remote matches target repo and cannot push to Hub."""
     wt_p = Path(worktree_path).resolve()

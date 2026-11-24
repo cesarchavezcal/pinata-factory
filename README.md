@@ -1,21 +1,21 @@
-# Subzero Agent Factory (Codename: Subzero)
+# Pinata Factory (`pinata-factory`)
 
 Autonomous, zero-paid-API-key, Claude-free software factory template orchestrated with **T3 Code**, official **`mattpocock/skills`**, and official **`pstack` (`poteto-mode`)**, designed to work with an external issue dispatcher (**Grok Bot**).
 
-> **Codename: Subzero**
+> **Pinata Factory (`pinata-factory`)**
 >
-> * **Subzero Cost**: Strict zero-cost invariant (`"strictZeroCost": true`). Operates exclusively through signed-in model sessions (Gemini / Antigravity quota + Grok / Cursor free tiers) with zero paid API keys (`GEMINI_API_KEY`, `XAI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` are forbidden).
-> * **Cold Autonomous Precision**: Worktree-isolated execution, test-driven development (TDD), runtime verification, independent adversarial audits, and automated merge gates without human intervention.
+> * **Zero-Cost Invariant**: Strict zero-cost invariant (`"strictZeroCost": true`). Operates exclusively through signed-in model sessions (Gemini / Antigravity quota + Grok / Cursor free tiers) with zero paid API keys (`GEMINI_API_KEY`, `XAI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` are forbidden).
+> * **Autonomous Precision**: Worktree-isolated execution, test-driven development (TDD), runtime verification, independent adversarial audits, and automated merge gates without human intervention.
 
 ---
 
 ## Quick Start
 
-Subzero operates primarily as an **External Core Factory (Hub-and-Spoke)** ([ADR 0002](docs/adr/0002-external-core-factory-architecture.md)): the Factory Hub orchestrates clean external **Target Projects (Spokes)** from the outside without duplicating scripts or factory boilerplate into client codebases.
+Pinata Factory operates primarily as an **External Core Factory (Hub-and-Spoke)** ([ADR 0002](docs/adr/0002-external-core-factory-architecture.md)): the Factory Hub orchestrates clean external **Target Projects (Spokes)** from the outside without duplicating scripts or factory boilerplate into client codebases.
 
 ### 1. Scaffolding & Initializing Target Projects (Recommended)
 
-To create a new, clean target project configured for Subzero:
+To create a new, clean target project configured for Pinata Factory:
 
 **Via Agent Chat:**
 ```text
@@ -45,11 +45,11 @@ Target projects remain clean and minimal, using [`.factory.yml`](.factory.yml) t
 
 When bootstrapping the Factory Hub checkout itself (or initializing an embedded working repo from this template):
 
-> **Note on Visibility (GitHub Free):** The core template repository (`cesarchavezcal/subzero-agent-factory`) is **PRIVATE**, but **all working repositories created from it MUST be PUBLIC** (`--public`) so GitHub Free enables branch protection (`ci` required status check) and `allow_auto_merge`.
+> **Note on Visibility (GitHub Free):** The core template repository (`cesarchavezcal/pinata-factory`) is **PRIVATE**, but **all working repositories created from it MUST be PUBLIC** (`--public`) so GitHub Free enables branch protection (`ci` required status check) and `allow_auto_merge`.
 
 ```bash
 # 1. Inside the factory checkout (or newly cloned template repository):
-cd subzero-agent-factory
+cd pinata-factory
 
 # 2. Run the idempotent initialization script
 ./scripts/init.sh
@@ -96,7 +96,7 @@ For legacy self-contained repositories derived directly from the template before
 
 ## Workflow Overview
 
-The Subzero Agent Factory software development lifecycle is structured into **Five Standalone Runner Skills** coordinated sequentially by **`$orchestrate`** or executable individually by hand. Work state passes exclusively through discrete file artifacts:
+The Pinata Factory software development lifecycle is structured into **Five Standalone Runner Skills** coordinated sequentially by **`$orchestrate`** or executable individually by hand. Work state passes exclusively through discrete file artifacts:
 
 ```
 $brief ──▶ $planner ──▶ $work ──▶ $review ──▶ $ship
@@ -171,7 +171,7 @@ The setup script and CI checks only permit models declared in [`models.allowed.y
 
 ## Formal Verification & Structural Linting
 
-Subzero hardens autonomous workflows against recurring mistakes along the `/poteto-mode` ladder:
+Pinata Factory hardens autonomous workflows against recurring mistakes along the `/poteto-mode` ladder:
 - **TLA+ / TLC Formal Models (`formal/`)**: Mathematical state-machine models checked in CI via Java 17 Temurin and TLC v1.7.4. Every model is paired with a failing `*_bug_replay.cfg` negative test proving historical failure modes are caught.
 - **Factory Linter (`scripts/lint_factory.py`)**: Actionable linter enforcing rules `SUBZERO001` through `SUBZERO009` across code, configuration, agent definitions, and documentation.
 - **Generic Hub Skills**: Reusable hub skills for formal verification ([`.agents/skills/formal-verify/SKILL.md`](.agents/skills/formal-verify/SKILL.md)) and structural comment hygiene ([`.agents/skills/no-comments/SKILL.md`](.agents/skills/no-comments/SKILL.md)).

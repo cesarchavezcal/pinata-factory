@@ -1,11 +1,11 @@
 {
   "projects": [
     {
-      "id": "cesarchavezcal-subzero-agent-factory",
-      "name": "Subzero Agent Factory",
-      "path": "/Users/cesaradalbertochavezcalderon/Personal/subzero-agent-factory",
-      "repo_url": "https://github.com/cesarchavezcal/subzero-agent-factory.git",
-      "repo_slug": "cesarchavezcal/subzero-agent-factory",
+      "id": "cesarchavezcal-pinata-factory",
+      "name": "Pinata Factory",
+      "path": "/Users/cesaradalbertochavezcalderon/Personal/pinata-factory",
+      "repo_url": "https://github.com/cesarchavezcal/pinata-factory.git",
+      "repo_slug": "cesarchavezcal/pinata-factory",
       "framework": "custom",
       "verify_command": "true",
       "default": true,

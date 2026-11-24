@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/record_retro.py — Atomic retro memory store and pattern indexer for Subzero.
+scripts/record_retro.py — Atomic retro memory store and pattern indexer for Pinata Factory.
 Appends atomic friction lessons to .factory/memory/lessons.jsonl and computes the pattern index
 in .factory/memory/patterns.json with POSIX fcntl.flock concurrency locking.
 """
@@ -133,7 +133,7 @@ class RetroStore:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Subzero Retro Memory Store")
+    parser = argparse.ArgumentParser(description="Pinata Factory Retro Memory Store")
     parser.add_argument("--record-retro", action="store_true", help="Record a new friction lesson")
     parser.add_argument("--failure-class", type=str, help="Failure category (e.g. procedure_violation, template_inertia)")
     parser.add_argument("--target-skill", type=str, help="Target skill or operating rule (e.g. orchestrate, plan-epic)")

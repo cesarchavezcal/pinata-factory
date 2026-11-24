@@ -15,6 +15,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.select_project import (
+    FACTORY_HUB_PROJECT,
     format_project_options,
     parse_selected_option,
     save_active_project,
@@ -95,7 +96,7 @@ class TestSelectProject(unittest.TestCase):
         self.assertEqual(loaded["name"], "Test Project")
 
     def test_is_workspace_boundary_crossed(self):
-        hub_dir = Path("/Users/test/Personal/subzero-agent-factory")
+        hub_dir = Path("/Users/test/Personal/pinata-factory")
         internal_proj = {
             "id": "factory-hub",
             "path": str(hub_dir),
@@ -122,7 +123,7 @@ class TestSelectProject(unittest.TestCase):
 
 
     def test_is_workspace_boundary_crossed_with_staging(self):
-        hub_dir = Path("/Users/test/Personal/subzero-agent-factory")
+        hub_dir = Path("/Users/test/Personal/pinata-factory")
         external_proj = {
             "id": "pinata-website",
             "path": "/Users/test/Personal/pinata-website",
@@ -235,6 +236,20 @@ class TestSelectProject(unittest.TestCase):
         mock_run.side_effect = side_effect
         result = sync_remote_default_branch(proj)
         self.assertFalse(result)
+
+    def test_factory_hub_identity_is_pinata_factory(self):
+        self.assertEqual(FACTORY_HUB_PROJECT["name"], "Factory Core Hub (pinata-factory)")
+        self.assertEqual(FACTORY_HUB_PROJECT["repo_slug"], "cesarchavezcal/pinata-factory")
+        options = format_project_options([])
+        option_label = options[0].split(" [", 1)[0]
+        self.assertIn("pinata-factory", option_label)
+        self.assertNotIn("subzero", option_label.lower())
+        matched_from_option = parse_selected_option(options[0], [])
+        self.assertIsNotNone(matched_from_option)
+        self.assertEqual(matched_from_option["id"], "factory-hub")
+        matched_from_slug = parse_selected_option("pinata-factory", [])
+        self.assertIsNotNone(matched_from_slug)
+        self.assertEqual(matched_from_slug["repo_slug"], "cesarchavezcal/pinata-factory")
 
 
 if __name__ == "__main__":

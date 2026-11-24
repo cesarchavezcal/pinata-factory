@@ -113,7 +113,7 @@ jobs:
             python3 -m playwright install --with-deps chromium
           fi
 
-      - name: Run Ruff, strict Mypy, and Subzero Factory Linter
+      - name: Run Ruff, strict Mypy, and Pinata Factory Linter
         run: |
           ruff check scripts/lint_factory.py tests/test_lint_factory.py tests/test_formal_smoke.py
           mypy --strict --explicit-package-bases scripts/lint_factory.py tests/test_lint_factory.py tests/test_formal_smoke.py

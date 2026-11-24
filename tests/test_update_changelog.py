@@ -6,6 +6,7 @@ from pathlib import Path
 
 from scripts.update_changelog import (
     format_entry,
+    get_repo_slug,
     map_type_to_category,
     update_changelog_content,
     update_changelog_file,
@@ -36,15 +37,15 @@ class TestUpdateChangelog(unittest.TestCase):
         # Entry with both issue and PR
         entry = format_entry(
             summary="support autonomous changelog updates",
-            repo_slug="cesarchavezcal/subzero-agent-factory",
+            repo_slug="cesarchavezcal/pinata-factory",
             issue=122,
             pr=123,
         )
         self.assertEqual(
             entry,
             "- Support autonomous changelog updates "
-            "([#122](https://github.com/cesarchavezcal/subzero-agent-factory/issues/122), "
-            "[#123](https://github.com/cesarchavezcal/subzero-agent-factory/pull/123)).",
+            "([#122](https://github.com/cesarchavezcal/pinata-factory/issues/122), "
+            "[#123](https://github.com/cesarchavezcal/pinata-factory/pull/123)).",
         )
 
         # Entry with only issue
@@ -103,7 +104,7 @@ class TestUpdateChangelog(unittest.TestCase):
             changelog_path=self.changelog_path,
             summary="install impeccable skill and automate changelog updates",
             category="Added",
-            repo_slug="cesarchavezcal/subzero-agent-factory",
+            repo_slug="cesarchavezcal/pinata-factory",
             issue=122,
             pr=123,
         )
@@ -112,6 +113,10 @@ class TestUpdateChangelog(unittest.TestCase):
         self.assertIn("## [Unreleased]", content)
         self.assertIn("### Added", content)
         self.assertIn("Install impeccable skill and automate changelog updates", content)
+
+    def test_get_repo_slug_fallback_returns_pinata_factory(self):
+        slug = get_repo_slug(cwd=Path(self.test_dir))
+        self.assertEqual(slug, "cesarchavezcal/pinata-factory")
 
 
 if __name__ == "__main__":

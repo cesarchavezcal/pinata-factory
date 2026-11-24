@@ -1,0 +1,63 @@
+{
+  "status": "RUN",
+  "model": "gemini-4-neon-high",
+  "auditor": "gemini-4-neon-high",
+  "builder": "gemini-4-neon-medium",
+  "skill": "interrogate",
+  "verdict": "PASS",
+  "summary": "no verified findings",
+  "reviewer_thread_id": "antigravity:edcb9fa9-1e12-4059-9117-1341ff1f2776",
+  "reviewers": [
+    {
+      "model": "gemini-4-neon-high",
+      "thread_id": "antigravity:edcb9fa9-1e12-4059-9117-1341ff1f2776",
+      "commands": [
+        {
+          "command": "python3 scripts/validate_models.py && python3 scripts/lint_factory.py && python3 scripts/brief.py --issue 282 --check && python3 scripts/run_log.py validate && python3 scripts/score_pr.py --check-model && bash -n scripts/init.sh && bash -n scripts/sync-template.sh && bash -n scripts/setup-labels.sh && bash -n scripts/setup-models.sh && TMPDIR=\"$(python3 -c 'import os, tempfile; print(os.path.realpath(tempfile.gettempdir()))')\" python3 -m unittest discover tests",
+          "output": "models.yml valid (builder=gemini-4-neon-medium, auditor=gemini-4-neon-high); brief #282 complete; 43 run records validated; scorer model gemini-4-hydrogen-low valid; bash -n OK; Ran 500 tests in 18.665s \u2014 OK (exit 0)"
+        },
+        {
+          "command": "python3 -m unittest -v tests/test_five_runners_pipeline.py tests/test_dashboard_page.py tests/test_projects_registry.py tests/test_pstack_adoption.py tests/test_lint_factory.py",
+          "output": "Ran 35 tests in 0.510s \u2014 OK (exit 0)"
+        },
+        {
+          "command": "python3 -m unittest -v tests/test_formal_smoke.py",
+          "output": "Ran 4 tests in 2.637s \u2014 OK (exit 0)"
+        },
+        {
+          "command": "python3 scripts/validate_conventions.py branch chore/282-rename-pinata-factory && python3 scripts/validate_conventions.py commit \"chore: rename project references to pinata-factory\" && python3 scripts/validate_conventions.py pr-title \"chore: rename project and GitHub repository to pinata-factory\" && git diff origin/main..HEAD > /tmp/pr282_review_diff.patch && python3 scripts/review_pr.py --issue 282 --diff /tmp/pr282_review_diff.patch --task-card .factory/briefs/282.md --test-evidence artifacts/282/test-evidence.txt --dry-run --json && rm -f /tmp/pr282_review_diff.patch",
+          "output": "Conventions valid; review_pr.py verdict: APPROVE, round: 1/3, models: {auditor: gemini-4-neon-high, builder: gemini-4-neon-medium}, findings: [], 68 changed files inspected, dry_run: true (exit 0)"
+        },
+        {
+          "command": "python3 scripts/classify_pr_risk.py --base origin/main --head HEAD --label",
+          "output": "high-risk (exit 0)"
+        },
+        {
+          "command": "python3 scripts/score_pr.py --base origin/main --head HEAD --json",
+          "output": "{\"score\": 8.0, \"reason\": \"Large diff size (>300 lines) exceeds tracer-bullet target, comprehensive unit test coverage included\", \"model\": \"gemini-4-hydrogen-low\"} (exit 0)"
+        },
+        {
+          "command": "git grep -niE \"subzero|sub-zero\" -- ':!docs/adr/' ':!.factory/briefs/' ':!.factory/runs/' ':!.factory/memory/' ':!artifacts/' ':!docs/planning/' ':!CHANGELOG.md' ':!scripts/lint_factory.py' ':!tests/test_lint_factory.py'",
+          "output": "Matches strictly limited to preserved SUBZERO001-SUBZERO009 rule IDs/docs (.agents/agents/work.md:32, formal-verify/SKILL.md:35, no-comments/SKILL.md:24/34/37, work/SKILL.md:30, README.md:176/254, SKILL-INDEX.md:42, SKILLS.md:85/88, test_pstack_adoption.py) and negative assertions (assertNotIn 'subzero' in test_dashboard_page.py:195, test_projects_registry.py:188, test_select_project.py:245) (exit 0)"
+        },
+        {
+          "command": "git diff origin/main..HEAD -- docs/adr/ .factory/runs/ .factory/memory/ .factory/briefs/2*.md artifacts/archive/ artifacts/poteto-hardening/ models.yml models.allowed.yml",
+          "output": "Only new .factory/briefs/282.md added; zero modifications to docs/adr/, .factory/runs/, .factory/memory/, prior briefs, artifacts/archive/, artifacts/poteto-hardening/, models.yml, or models.allowed.yml (exit 0)"
+        },
+        {
+          "command": "Playwright Chromium live inspection of http://127.0.0.1:18923/docs/index.html across 7 viewports (320x568, 375x812, 768x1024, 1024x768, 1440x900, 812x375, 1024x768-200pct)",
+          "output": "All 7 viewports: pageOverflow=0, findings=[], hasSubzero=false, h1='Pinata Factory', subtitle='pinata-factory \u2022 Operational Performance & Run Metrics', 41 runs loaded, Pinata Factory links verified"
+        },
+        {
+          "command": "Comparative scripts/lint_factory.py --all --json diff (origin/main vs HEAD) and python3 functional probes (select_project, projects_registry, brief, update_changelog, py_compile on 26 modified .py files)",
+          "output": "NONE (zero new lint violations introduced across all non-artifact modified files); all 5 Python functional probes and 26 py_compile checks passed (exit 0)"
+        }
+      ],
+      "findings": "no verified findings"
+    }
+  ],
+  "findings": [],
+  "timestamp": "2026-11-24T20:20:37.962550+00:00",
+  "issue": 282,
+  "pr": null
+}

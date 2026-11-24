@@ -1,6 +1,6 @@
-# Subzero Skill Index (`SKILL-INDEX.md`)
+# Pinata Factory Skill Index (`SKILL-INDEX.md`)
 
-This index catalogs active skills across the **Subzero Agent Factory**. Agents must consult this index to load only the specific skill required for a given lifecycle stage, avoiding eager loading of large folders or documents (`AGENTS.md`, `SKILLS.md`, `poteto-mode`).
+This index catalogs active skills across **Pinata Factory**. Agents must consult this index to load only the specific skill required for a given lifecycle stage, avoiding eager loading of large folders or documents (`AGENTS.md`, `SKILLS.md`, `poteto-mode`).
 
 ---
 

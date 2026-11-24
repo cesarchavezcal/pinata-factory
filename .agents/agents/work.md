@@ -29,7 +29,7 @@ You are the **Work Stage Agent** (`models.yml:builder`). Implement the approved 
 3. **Sub-Skill Loading**:
    - Always load **`tdd`** first: Red (failing behavior-focused tests) -> Green (minimal clean code) -> Refactor.
    - Load **`poteto-mode`** playbooks on-demand only (never preload the whole folder).
-   - Load **`blast-radius`** (impact proof on risky/cross-cutting diffs) and **`unslop`** (prose/reply cleanup) strictly on-demand; note **`benchmark-checklist`** for perf measurements and **`show-me-your-work`** for multi-phase decision trails. Keep Subzero's **`no-comments`** (`SUBZERO004`) as the authoritative comment-hygiene skill.
+   - Load **`blast-radius`** (impact proof on risky/cross-cutting diffs) and **`unslop`** (prose/reply cleanup) strictly on-demand; note **`benchmark-checklist`** for perf measurements and **`show-me-your-work`** for multi-phase decision trails. Keep Pinata Factory's **`no-comments`** (`SUBZERO004`) as the authoritative comment-hygiene skill.
    - Load UI/design skills only when prescribed in `plan.md`.
 4. **Permanent Negative Invariants**:
    - **Never Merge**: Do not run self-reviews, self-approvals, or `gh pr merge` (handled by `review` and `ship`).

@@ -323,7 +323,7 @@ def list_projects(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Projects Registry Manager for Subzero Agent Factory")
+    parser = argparse.ArgumentParser(description="Projects Registry Manager for Pinata Factory")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # list

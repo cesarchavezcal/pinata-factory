@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the Subzero Agent Factory will be documented in this file.
+All notable changes to Pinata Factory will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Changed
+- Rename project and repository references from subzero-agent-factory to pinata-factory ([#282](https://github.com/cesarchavezcal/pinata-factory/issues/282)).
 - Clean allowlist, single-source config, and enforce role safety (poteto PR 2 of 9) ([#278](https://github.com/cesarchavezcal/subzero-agent-factory/issues/278)).
 - Migrate routine-maker and factory/interface-engineering rules to .agents/ and retire .cursor directory ([#273](https://github.com/cesarchavezcal/subzero-agent-factory/issues/273)).
 - Rename $plan runner skill to $planner to eliminate verb collisions with plan mode ([#255](https://github.com/cesarchavezcal/subzero-agent-factory/issues/255)).

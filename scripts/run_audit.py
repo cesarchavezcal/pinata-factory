@@ -183,7 +183,7 @@ def launch_t3_reviewer_thread(
     pr_desc = f"PR #{pr_number}" if pr_number else f"Issue #{issue_id}"
     builder_desc = builder_model or "builder"
     task_prompt = (
-        f"You are an independent, read-only adversarial auditor running Phase 4b $interrogate for {pr_desc} on subzero-agent-factory.\n"
+        f"You are an independent, read-only adversarial auditor running Phase 4b $interrogate for {pr_desc} on pinata-factory.\n"
         f"Reviewer Model: {auditor_model}. Builder is {builder_desc}. Builder must not self-audit.\n"
         f"Execute the following steps:\n"
         f"1. Run: git diff origin/main...HEAD\n"

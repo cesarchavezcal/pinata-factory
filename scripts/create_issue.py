@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Programmatic GitHub Issue Generator for Subzero Agent Factory.
+"""Programmatic GitHub Issue Generator for Pinata Factory.
 
 Enforces 100% adherence to the canonical issue structure established in #219:
 - Opening narrative summary
@@ -169,7 +169,7 @@ def create_github_issue(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Programmatic Issue Generator for Subzero")
+    parser = argparse.ArgumentParser(description="Programmatic Issue Generator for Pinata Factory")
     parser.add_argument("--title", required=False, help="Issue title (e.g. feat: ...)")
     parser.add_argument("--summary", required=False, help="One or two paragraph summary")
     parser.add_argument("--why", required=False, help="Context, findings, and related issues")

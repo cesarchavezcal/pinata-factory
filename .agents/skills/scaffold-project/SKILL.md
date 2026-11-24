@@ -5,7 +5,7 @@ description: Interactive project scaffolding wizard ($orchestrate new) that disc
 
 # Scaffold Project Wizard (`scaffold-project`)
 
-The interactive scaffolding wizard for creating external client projects orchestrated by the Subzero Agent Factory.
+The interactive scaffolding wizard for creating external client projects orchestrated by Pinata Factory.
 
 Accessible via:
 ```bash
@@ -43,7 +43,7 @@ When invoked with `$orchestrate new`, the agent executes a structured 5-step int
   ```bash
   npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills
   ```
-- **Strict Invariant**: Skills are installed into the **client project's source tree** (`<project>/.agents/skills/`), NEVER into Subzero's own factory repository.
+- **Strict Invariant**: Skills are installed into the **client project's source tree** (`<project>/.agents/skills/`), NEVER into Pinata Factory's own repository.
 
 ### Step 4: Adapter Configuration (`.factory.yml`)
 - Automatically generates `.factory.yml` conforming to `factory-adapter.schema.json`.
@@ -57,5 +57,5 @@ When invoked with `$orchestrate new`, the agent executes a structured 5-step int
 - Initializes local git repository on branch `main`.
 - Creates a **public** repository via `gh repo create <name> --public --source . --push` using `cesarchavezcal` credentials.
 - Provisions factory labels (`agent`, `epic`, `deploy`, `bug`) via `scripts/setup-labels.sh`.
-- Optionally registers the webhook pointing to Subzero's `factory_daemon.py` endpoint (`/webhook`).
+- Optionally registers the webhook pointing to Pinata Factory's `factory_daemon.py` endpoint (`/webhook`).
 - Files Issue #1 (`epic` + `agent`) with the initial feature backlog if requested.
