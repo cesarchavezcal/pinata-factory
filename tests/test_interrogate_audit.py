@@ -2,7 +2,7 @@
 
 Tests:
 1. $orchestrate runs $interrogate on the PR diff automatically after poteto-mode build.
-2. Reviewer model resolved from models.yml (auditor: grok-4.7) and differs from builder (gemini-3.8-flash-high).
+2. Reviewer model resolved from models.yml (auditor: gemini-4-neon-high) and differs from builder (gemini-3.8-flash-high).
 3. Reviewer execution evidence (model, thread_id, commands, outputs) is strictly required.
 4. Missing reviewer evidence produces NOT RUN, never PASS.
 5. Findings saved as proof artifact (command + output per finding, or 'no verified findings').
@@ -39,10 +39,10 @@ class TestInterrogateAuditRunner(unittest.TestCase):
         self.models_path = self.repo_dir / "models.yml"
         self.models_path.write_text(
             "builder: gemini-3.8-flash-high\n"
-            "auditor: grok-4.7\n"
+            "auditor: gemini-4-neon-high\n"
             "planner: gemini-3.8-flash-high\n"
             "epic_planner: gemini-3.8-flash-high\n"
-            "subagents: cursor-small\n"
+            "subagents: gemini-3.8-flash-low\n"
             "scorer: gemini-3.8-flash-low\n",
             encoding="utf-8",
         )
@@ -52,7 +52,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
 
     def test_model_resolution_enforces_auditor_differs_from_builder(self):
         models = run_audit.resolve_audit_models(models_path=self.models_path)
-        self.assertEqual(models["auditor"], "grok-4.7")
+        self.assertEqual(models["auditor"], "gemini-4-neon-high")
         self.assertEqual(models["builder"], "gemini-3.8-flash-high")
         self.assertNotEqual(models["auditor"], models["builder"])
 
@@ -90,7 +90,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             artifacts_dir=self.artifacts_dir,
             can_spawn_agents=True,
             model_available=False,
-            spawn_error_reason="Model grok-4.7 unavailable in current session",
+            spawn_error_reason="Model gemini-4-neon-high unavailable in current session",
         )
         self.assertEqual(result["status"], "NOT RUN")
         self.assertIsNone(result["verdict"])
@@ -117,7 +117,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
         # 2. Reviewer passed but has empty commands list
         empty_cmds_evidence = [
             {
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "thread_id": "thread:123",
                 "commands": [],
                 "findings": "no verified findings",
@@ -137,7 +137,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
     def test_run_path_produces_proof_artifact_with_no_findings(self):
         reviewer_evidence = [
             {
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "thread_id": "thread:delegated-task:audit-195",
                 "commands": [
                     {
@@ -169,7 +169,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
 
         data = json.loads(artifact_file.read_text(encoding="utf-8"))
         self.assertEqual(data["status"], "RUN")
-        self.assertEqual(data["model"], "grok-4.7")
+        self.assertEqual(data["model"], "gemini-4-neon-high")
         self.assertEqual(data["builder"], "gemini-3.8-flash-high")
         self.assertEqual(data["verdict"], "PASS")
         self.assertEqual(data["summary"], "no verified findings")
@@ -189,7 +189,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
         ]
         reviewer_evidence = [
             {
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "thread_id": "thread:delegated-task:audit-195",
                 "commands": [
                     {
@@ -229,7 +229,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             stats=stats,
             ci_passed=True,
             audit_passed=True,
-            auditor_model="grok-4.7",
+            auditor_model="gemini-4-neon-high",
             builder_model="gemini-3.8-flash-high",
             audit_proof_artifact=missing_artifact,
         )
@@ -241,7 +241,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
         fake_artifact.write_text(
             json.dumps({
                 "status": "RUN",
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "builder": "gemini-3.8-flash-high",
                 "verdict": "PASS",
                 "summary": "no verified findings",
@@ -254,7 +254,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             stats=stats,
             ci_passed=True,
             audit_passed=True,
-            auditor_model="grok-4.7",
+            auditor_model="gemini-4-neon-high",
             builder_model="gemini-3.8-flash-high",
             audit_proof_artifact=fake_artifact,
         )
@@ -266,13 +266,13 @@ class TestInterrogateAuditRunner(unittest.TestCase):
         real_artifact.write_text(
             json.dumps({
                 "status": "RUN",
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "builder": "gemini-3.8-flash-high",
                 "verdict": "PASS",
                 "summary": "no verified findings",
                 "reviewers": [
                     {
-                        "model": "grok-4.7",
+                        "model": "gemini-4-neon-high",
                         "thread_id": "thread:1",
                         "commands": [{"command": "git diff", "output": "clean"}],
                         "findings": "no verified findings",
@@ -286,7 +286,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             stats=stats,
             ci_passed=True,
             audit_passed=True,
-            auditor_model="grok-4.7",
+            auditor_model="gemini-4-neon-high",
             builder_model="gemini-3.8-flash-high",
             audit_proof_artifact=real_artifact,
         )
@@ -297,7 +297,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
         fake_audit.write_text(
             json.dumps({
                 "status": "RUN",
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "builder": "gemini-3.8-flash-high",
                 "verdict": "PASS",
                 "summary": "no verified findings",
@@ -323,7 +323,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             stats=stats,
             ci_passed=True,
             audit_passed=True,
-            auditor_model="grok-4.7",
+            auditor_model="gemini-4-neon-high",
             builder_model="gemini-3.8-flash-high",
             audit_proof_artifact=non_json_file,
         )
@@ -336,13 +336,13 @@ class TestInterrogateAuditRunner(unittest.TestCase):
         inconsistent_file.write_text(
             json.dumps({
                 "status": "RUN",
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "builder": "gemini-3.8-flash-high",
                 "verdict": "PASS",
                 "summary": "claimed pass",
                 "reviewers": [
                     {
-                        "model": "grok-4.7",
+                        "model": "gemini-4-neon-high",
                         "thread_id": "thread:1",
                         "commands": [{"command": "git diff", "output": "clean"}],
                     }
@@ -362,7 +362,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             stats=stats,
             ci_passed=True,
             audit_passed=True,
-            auditor_model="grok-4.7",
+            auditor_model="gemini-4-neon-high",
             builder_model="gemini-3.8-flash-high",
             audit_proof_artifact=inconsistent_file,
         )
@@ -406,7 +406,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
 
     def test_dict_finding_on_reviewer_fails_audit_and_rejects_auto_merge(self):
         ev_data = {
-            "model": "grok-4.7",
+            "model": "gemini-4-neon-high",
             "thread_id": "thread:audit-probe",
             "commands": [{"command": "python3 crash.py", "output": "Traceback: boom"}],
             "findings": {
@@ -435,7 +435,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             stats=stats,
             ci_passed=True,
             audit_passed=True,
-            auditor_model="grok-4.7",
+            auditor_model="gemini-4-neon-high",
             builder_model="gemini-3.8-flash-high",
             audit_proof_artifact=art_file,
         )
@@ -448,7 +448,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             stats=stats,
             ci_passed=True,
             audit_passed=True,
-            auditor_model="grok-4.7",
+            auditor_model="gemini-4-neon-high",
             builder_model="gemini-3.8-flash-high",
             audit_proof_artifact=None,
         )
@@ -471,11 +471,11 @@ class TestInterrogateAuditRunner(unittest.TestCase):
 
         with patch.object(run_audit, "find_t3_binary", return_value="/mock/t3"), \
              patch("subprocess.run", side_effect=fake_run):
-            rev, err = run_audit.launch_t3_reviewer_thread("grok-4.7", 195)
+            rev, err = run_audit.launch_t3_reviewer_thread("gemini-4-neon-high", 195)
             self.assertIsNone(err)
             self.assertIsNotNone(rev)
             self.assertEqual(rev["thread_id"], "thread:auditor-test-abc")
-            self.assertEqual(rev["model"], "grok-4.7")
+            self.assertEqual(rev["model"], "gemini-4-neon-high")
             self.assertEqual(len(rev["commands"]), 1)
             self.assertEqual(rev["commands"][0]["command"], "git diff")
             self.assertEqual(rev["findings"], "no verified findings")
@@ -487,7 +487,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             models_path=self.models_path,
             artifacts_dir=self.artifacts_dir,
             reviewers_evidence=[{
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "thread_id": "thread:201",
                 "commands": [{"command": "git diff", "output": "diff"}],
                 "findings": [{"title": "Auth bypass", "command": "", "output": ""}],
@@ -504,7 +504,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             models_path=self.models_path,
             artifacts_dir=self.artifacts_dir,
             reviewers_evidence=[{
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "thread_id": "thread:201",
                 "commands": [{"command": "git diff", "output": "diff"}],
                 "findings": ["CRITICAL: drops all findings"],
@@ -521,7 +521,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             models_path=self.models_path,
             artifacts_dir=self.artifacts_dir,
             reviewers_evidence=[{
-                "model": "grok-4.7",
+                "model": "gemini-4-neon-high",
                 "thread_id": "thread:201",
                 "commands": [{"command": "   ", "output": "   "}],
                 "findings": "no verified findings",
@@ -538,7 +538,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
                 models_path=self.models_path,
                 artifacts_dir=self.artifacts_dir,
                 reviewers_evidence=[
-                    {"model": "grok-4.7", "thread_id": "t1", "commands": [{"command": "git diff", "output": "ok"}], "findings": "no verified findings"},
+                    {"model": "gemini-4-neon-high", "thread_id": "t1", "commands": [{"command": "git diff", "output": "ok"}], "findings": "no verified findings"},
                     {"model": "gemini-3.8-flash-high", "thread_id": "t2", "commands": [{"command": "ls", "output": "ok"}], "findings": "no verified findings"},
                 ],
             )
@@ -562,7 +562,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
 
         with patch.object(run_audit, "find_t3_binary", return_value="/mock/t3"), \
              patch("subprocess.run", side_effect=fake_run):
-            rev, err = run_audit.launch_t3_reviewer_thread("grok-4.7", 201)
+            rev, err = run_audit.launch_t3_reviewer_thread("gemini-4-neon-high", 201)
             self.assertIsNone(err)
             self.assertEqual(len(rev["commands"]), 1)
             self.assertEqual(rev["commands"][0]["command"], "python3 repro.py")
@@ -587,7 +587,7 @@ class TestInterrogateAuditRunner(unittest.TestCase):
 
         with patch.object(run_audit, "find_t3_binary", return_value="/mock/t3"), \
              patch("subprocess.run", side_effect=fake_run):
-            rev, err = run_audit.launch_t3_reviewer_thread("grok-4.7", 201)
+            rev, err = run_audit.launch_t3_reviewer_thread("gemini-4-neon-high", 201)
             self.assertIsNone(err)
             self.assertIn("Ran 38 tests", rev["commands"][0]["output"])
             self.assertEqual(rev["findings"], "no verified findings")

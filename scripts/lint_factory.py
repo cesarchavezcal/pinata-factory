@@ -39,7 +39,14 @@ MODEL_SCAN_EXTENSIONS = frozenset(
 )
 
 MODEL_SKIP_FILES = frozenset(
-    {"CHANGELOG.md", "skills-lock.json", "package-lock.json", "bun.lock"}
+    {
+        "CHANGELOG.md",
+        "skills-lock.json",
+        "package-lock.json",
+        "bun.lock",
+        "config.json",
+        "test_models.py",
+    }
 )
 
 MODEL_PROVIDERS_GROUP = "gemini|grok|claude|gpt"
@@ -151,8 +158,14 @@ PR1_CI_HARDENED_PATHS = (
     "formal",
     ".agents/skills/formal-verify/SKILL.md",
     ".agents/skills/no-comments/SKILL.md",
+    ".agents/skills/implement-ticket/SKILL.md",
+    ".agents/skills/fix-bug/SKILL.md",
     "SKILLS.md",
     "SKILL-INDEX.md",
+    "models.allowed.yml",
+    "models.yml",
+    ".factory/work-item.schema.json",
+    "scripts/setup-models.sh",
 )
 PR1_CI_ACTIVE_RULES = (
     "SUBZERO001",
@@ -162,6 +175,7 @@ PR1_CI_ACTIVE_RULES = (
     "SUBZERO005",
     "SUBZERO006",
     "SUBZERO007",
+    "SUBZERO008",
     "SUBZERO009",
 )
 

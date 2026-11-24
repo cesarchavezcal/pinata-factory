@@ -31,7 +31,7 @@ except ImportError:
     yaml = None  # type: ignore
 
 
-FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic"]
+FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
 
 
 class ReviewerError(Exception):

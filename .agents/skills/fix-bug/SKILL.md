@@ -24,7 +24,7 @@ High-level bug fixing skill for autonomous defect triage, reproduction-first dia
 5. Verification: All tests pass + run the application once
      ↓
 6. Independent Audit (Configured auditor model from models.yml, must differ from builder)
-     ↓ (If audit fails: rework with builder/planner distinct from auditor, max 2 retries)
+     ↓ (If audit fails: rework with builder/planner distinct from auditor, max 1 retry)
 7. PR & Squash Merge (Closes #N; green CI 'ci' + audit PASS; gh pr merge --squash without --delete-branch)
      ↓
 8. Deploy Check (Deploy only if issue carries 'deploy' label, after green merge)

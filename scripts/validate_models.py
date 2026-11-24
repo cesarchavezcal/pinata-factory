@@ -18,7 +18,7 @@ import sys
 import yaml
 
 REQUIRED_ROLES = ["builder", "auditor", "planner", "epic_planner", "subagents", "scorer", "briefer"]
-FORBIDDEN_PATTERNS = ["argon"]
+FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
 
 
 def load_yaml(filepath):

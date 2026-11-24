@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import tempfile
@@ -45,14 +46,20 @@ class TestModelsConfig(unittest.TestCase):
         self.assertIn("gemini-3.8-flash-high", allowed)
         self.assertIn("gemini-3.8-flash-medium", allowed)
         self.assertIn("gemini-3.8-flash-low", allowed)
-        self.assertIn("grok-2", allowed)
-        self.assertIn("grok-beta", allowed)
-        self.assertIn("gpt-4o", allowed)
-        self.assertIn("gpt-4o-mini", allowed)
-        self.assertIn("claude-3-5-sonnet", allowed)
-        self.assertIn("claude-3-5-haiku", allowed)
-        self.assertIn("cursor-small", allowed)
-        self.assertNotIn("unauthorized-custom-model", allowed)
+        self.assertIn("gemini-4-neon-high", allowed)
+        self.assertIn("gemini-4-neon-medium", allowed)
+        self.assertIn("gemini-4-neon-low", allowed)
+        for non_gemini in [
+            "grok-2",
+            "grok-beta",
+            "gpt-4o",
+            "gpt-4o-mini",
+            "claude-3-5-sonnet",
+            "claude-3-5-haiku",
+            "cursor-small",
+            "unauthorized-custom-model",
+        ]:
+            self.assertNotIn(non_gemini, allowed)
 
     def test_default_models_yml_valid(self):
         self.assertTrue(os.path.exists(MODELS_FILE), "models.yml must exist")
@@ -131,29 +138,36 @@ class TestModelsConfig(unittest.TestCase):
             finally:
                 os.remove(temp_path)
 
-    def test_validation_accepts_multiprovider_models(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
-            yaml.dump(
-                {
-                    "builder": "gpt-4o",
-                    "auditor": "claude-3-5-sonnet",
-                    "planner": "grok-2",
-                    "epic_planner": "gpt-4o",
-                    "subagents": "cursor-small",
-                    "scorer": "gpt-4o-mini",
-                    "briefer": "claude-3-5-haiku",
-                },
-                f,
-            )
-            temp_path = f.name
-        try:
-            data = validate_models(temp_path, ALLOWED_FILE)
-            self.assertEqual(data["builder"], "gpt-4o")
-            self.assertEqual(data["auditor"], "claude-3-5-sonnet")
-            self.assertEqual(data["planner"], "grok-2")
-            self.assertEqual(data["subagents"], "cursor-small")
-        finally:
-            os.remove(temp_path)
+    def test_validation_rejects_non_gemini_models(self):
+        non_gemini_samples = [
+            {"builder": "gpt-4o", "auditor": "gemini-4-neon-high"},
+            {"builder": "gemini-4-neon-medium", "auditor": "claude-3-5-sonnet"},
+            {"builder": "grok-2", "auditor": "gemini-4-neon-high"},
+            {"builder": "cursor-small", "auditor": "gemini-4-neon-high"},
+        ]
+        for sample in non_gemini_samples:
+            full_config = {
+                "builder": sample["builder"],
+                "auditor": sample["auditor"],
+                "planner": "gemini-4-neon-xhigh",
+                "epic_planner": "gemini-4-neon-xhigh",
+                "subagents": "gemini-4-neon-low",
+                "scorer": "gemini-4-hydrogen-low",
+                "briefer": "gemini-4-neon-low",
+            }
+            with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
+                yaml.dump(full_config, f)
+                temp_path = f.name
+            try:
+                with self.assertRaises(ValueError) as ctx:
+                    validate_models(temp_path, ALLOWED_FILE)
+                err_msg = str(ctx.exception).lower()
+                self.assertTrue(
+                    "unauthorized model" in err_msg or "forbidden pattern" in err_msg,
+                    f"Expected rejection of non-Gemini model in {sample}, got: {err_msg}",
+                )
+            finally:
+                os.remove(temp_path)
 
     def test_validation_rejects_missing_role(self):
         with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
@@ -443,6 +457,28 @@ class TestHardcodedSlugScan(unittest.TestCase):
             with self.assertRaises(ValueError) as ctx:
                 scan_for_hardcoded_slugs(root_dir=tmp)
             self.assertIn("docs/setup.md:1", str(ctx.exception))
+
+
+class TestPotetoHardeningModelRules(unittest.TestCase):
+    def test_allowed_models_contains_only_gemini(self):
+        allowed = get_allowed_models(ALLOWED_FILE)
+        self.assertTrue(len(allowed) > 0)
+        for m in allowed:
+            self.assertTrue(m.startswith("gemini-"), f"Non-Gemini model in allowlist: {m}")
+
+    def test_work_item_schema_max_retries_is_one(self):
+        schema_path = Path(ROOT_DIR) / ".factory" / "work-item.schema.json"
+        self.assertTrue(schema_path.is_file())
+        with open(schema_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        max_retry = data["properties"]["retryCount"]["maximum"]
+        self.assertEqual(max_retry, 1, f"retryCount maximum must be 1, got {max_retry}")
+
+    def test_run_audit_has_no_hardcoded_machine_path(self):
+        run_audit_path = Path(ROOT_DIR) / "scripts" / "run_audit.py"
+        self.assertTrue(run_audit_path.is_file())
+        content = run_audit_path.read_text(encoding="utf-8")
+        self.assertNotIn("/Users/", content)
 
 
 if __name__ == "__main__":

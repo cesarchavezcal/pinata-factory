@@ -21,7 +21,7 @@ High-level orchestrator skill designed for autonomous feature tickets and issue-
 3. Build (Configured builder model from models.yml: poteto-mode + tdd; proof: artifacts/<id>/test-evidence.txt)
      ↓
 4. Verification & Audit (verify-<app> proof: artifacts/<id>/verify.md; Grok audit proof: artifacts/<id>/audit.json)
-     ↓ (If audit fails: rework with planner or builder model distinct from auditor, max 2 retries)
+     ↓ (If audit fails: rework with planner or builder model distinct from auditor, max 1 retry)
 5. PR & Squash Merge (Closes #N; PR links all proof files; green CI 'ci' + audit PASS; gh pr merge --squash without --delete-branch)
      ↓
 6. Deploy Check (Deploy ONLY if issue has 'deploy' label, after green merge)

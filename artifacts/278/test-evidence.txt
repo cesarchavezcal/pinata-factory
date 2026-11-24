@@ -1,0 +1,127 @@
+=== Test Suite Execution Evidence: Issue #278 ===
+Tue Nov 24 15:57:43 UTC 2026
+
+--- 1. tests/test_models.py ---
+......✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+............
+----------------------------------------------------------------------
+Ran 19 tests in 3.361s
+
+OK
+
+--- 2. tests/test_interrogate_audit.py ---
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 0.127s
+
+OK
+
+--- 3. scripts/validate_models.py ---
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+
+--- 4. scripts/lint_factory.py ---
+
+--- 5. scripts/score_pr.py --check-model ---
+✓ Scorer model 'gemini-4-hydrogen-low' is valid and available.
+
+--- 6. Full unittest discovery (TMPDIR=/private/tmp) ---
+.........2026-11-24 09:57:47,738 [INFO] Successfully created worktree at /private/tmp/tmp8_eb7w44/worktrees/test-owner/pinata-website/90 on branch feat/90-i18n
+2026-11-24 09:57:47,763 [INFO] Cleaned up worktree at /private/tmp/tmp8_eb7w44/worktrees/test-owner/pinata-website/90
+.................................................................2026-11-24 09:57:48,257 [INFO] Provisioning issue on GitHub: feat: test...
+2026-11-24 09:57:48,258 [INFO] Successfully created issue: https://github.com/cesarchavezcal/subzero-agent-factory/issues/999
+...............................2026-11-24 09:57:50,086 [INFO] Successfully created worktree at /private/tmp/tmp65m4r05f/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
+2026-11-24 09:57:50,117 [INFO] Cleaned up worktree at /private/tmp/tmp65m4r05f/worktrees/mock/test-e2e/110
+...2026-11-24 09:57:51,588 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
+2026-11-24 09:57:51,589 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+2026-11-24 09:57:51,589 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
+2026-11-24 09:57:51,589 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+..2026-11-24 09:57:52,706 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
+2026-11-24 09:57:52,707 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
+2026-11-24 09:57:52,761 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/kelpie/.factory/worktrees/mock-repo.git/110
+............2026-11-24 09:57:53,582 [ERROR] Rule 0 / Stage Boundary Violation: Stage is 'plan', but non-planning application files were modified or created in /private/tmp/tmpnxkl33fk/mock_repo:
+  - src/index.js
+$plan is strictly read-only for application code. All edits must wait for $work.
+.2026-11-24 09:57:53,661 [ERROR] Rule 0: Every runner invocation must be bound to an explicit issue identifier (#<N> or <N>), got: 'unanchored-text'
+..2026-11-24 09:57:53,822 [INFO] Using active project from session state: Mock App (/private/tmp/tmp7rwqln6k/mock_repo)
+.2026-11-24 09:57:53,941 [INFO] Successfully created worktree at /private/tmp/tmpwr40iw2w/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
+2026-11-24 09:57:53,974 [INFO] Cleaned up worktree at /private/tmp/tmpwr40iw2w/factory_worktrees/test-owner/mock-repo/105
+..2026-11-24 09:57:54,133 [INFO] [dry-run] Would create worktree at /private/tmp/tmp63_etyyp/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
+..2026-11-24 09:57:54,316 [INFO] Successfully created worktree at /private/tmp/tmpnki0_mzz/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
+2026-11-24 09:57:54,346 [INFO] Cleaned up worktree at /private/tmp/tmpnki0_mzz/factory_worktrees/test-owner/target-app/301
+.2026-11-24 09:57:54,473 [INFO] Successfully created worktree at /private/tmp/tmp7js_s8px/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
+2026-11-24 09:57:54,547 [INFO] Cleaned up worktree at /private/tmp/tmp7js_s8px/factory_worktrees/test-owner/target-app/300
+..2026-11-24 09:57:54,775 [INFO] Successfully created worktree at /private/tmp/tmppcpv1twf/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
+2026-11-24 09:57:54,837 [INFO] Cleaned up worktree at /private/tmp/tmppcpv1twf/factory_worktrees/test-owner/mock-repo/200
+.............................2026-11-24 09:57:57,545 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-24 09:57:57,546 [INFO] Restoring previous active gh account: ace-cesar-c
+.2026-11-24 09:57:57,546 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-24 09:57:57,546 [INFO] Restoring previous active gh account: ace-cesar-c
+......................................................................Worktree ready at: <MagicMock name='create_worktree()' id='4473741936'>
+..........................................✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+..................................................................................................................................2026-11-24 09:58:03,600 [INFO] [dry-run] Would install project skills ['find-skills'] into /private/tmp/tmpx3njt0al/test-project
+.2026-11-24 09:58:03,600 [INFO] Installing skill 'find-skills' into /private/tmp/tmps9n6af8o/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+.2026-11-24 09:58:03,601 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /private/tmp/tmpdef74r8c/projects/my-app
+2026-11-24 09:58:03,601 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
+2026-11-24 09:58:03,601 [INFO] Wrote adapter config to /private/tmp/tmpdef74r8c/projects/my-app/.factory.yml
+2026-11-24 09:58:03,601 [INFO] Installing skill 'find-skills' into /private/tmp/tmpdef74r8c/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+2026-11-24 09:58:03,603 [INFO] Synced 5 GitHub template(s) to /private/tmp/tmpdef74r8c/projects/my-app/.github
+.2026-11-24 09:58:03,604 [INFO] Synced 5 GitHub template(s) to /private/tmp/tmpp8vxatsl/test-repo/.github
+.2026-11-24 09:58:03,604 [INFO] [dry-run] Would sync issue and PR templates to /private/tmp/tmpqd3rwmv5/test-repo/.github
+.2026-11-24 09:58:03,605 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
+.2026-11-24 09:58:03,605 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
+.2026-11-24 09:58:03,605 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
+.2026-11-24 09:58:03,605 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
+................2026-11-24 09:58:03,863 [INFO] Successfully created worktree at /private/tmp/tmp5ow1s_ft/worktrees/test/mock-target/workspace on branch staging/workspace
+2026-11-24 09:58:03,898 [INFO] Cleaned up worktree at /private/tmp/tmp5ow1s_ft/worktrees/test/mock-target/workspace
+..2026-11-24 09:58:03,902 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4475539808'>/main for test-repo...
+2026-11-24 09:58:03,902 [WARNING] Target repository /private/tmp/tmplzxvojmy/git_repo has uncommitted working tree changes. Skipping automatic fast-forward to prevent conflicts.
+.2026-11-24 09:58:03,903 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4475539136'>/main for test-repo...
+2026-11-24 09:58:03,903 [INFO] Current branch is 'feature/experimental' (not default 'main'). Skipping fast-forward pull.
+..2026-11-24 09:58:03,904 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4474857392'>/main for test-repo...
+2026-11-24 09:58:03,905 [INFO] Successfully synchronized test-repo with <MagicMock name='mock.stdout.split().__getitem__()' id='4474857392'>/main (HEAD at 4d8b12d).
+...................................................
+----------------------------------------------------------------------
+Ran 486 tests in 26.048s
+
+OK

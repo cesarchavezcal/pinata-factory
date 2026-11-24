@@ -26,7 +26,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 MODELS_FILE = ROOT_DIR / "models.yml"
 ALLOWED_FILE = ROOT_DIR / "models.allowed.yml"
 
-FORBIDDEN_PATTERNS = ["argon"]
+FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
 
 
 class ScorerModelUnavailableError(Exception):
@@ -140,6 +140,7 @@ def score_pr_diff(
                 or ".agents/skills/" in line
                 or ".md" in line
                 or "docs/" in line
+                or "artifacts/" in line
             )
         elif line.startswith("+") and not line.startswith("+++") and not current_file_is_exempt:
             line_lower = line.lower()
@@ -152,6 +153,8 @@ def score_pr_diff(
                 or ".test(" in line_lower
                 or "regex" in line_lower
                 or "pattern" in line_lower
+                or "grok-bot" in line_lower
+                or "grok bot" in line_lower
             ):
                 continue
             for forbidden in FORBIDDEN_PATTERNS:
