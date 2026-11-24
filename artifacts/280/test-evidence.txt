@@ -1,0 +1,217 @@
+=== Test Suite Execution Evidence: Issue #280 ===
+2026-11-24T18:18:39Z
+
+--- 1. scripts/validate-models.py ---
+$ /usr/local/bin/python3 scripts/validate-models.py
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+exit_code: 0
+
+--- 2. scripts/score_pr.py --check-model ---
+$ /usr/local/bin/python3 scripts/score_pr.py --check-model
+✓ Scorer model 'gemini-4-hydrogen-low' is valid and available.
+exit_code: 0
+
+--- 3. scripts/lint_factory.py (PR-1 CI profile) ---
+$ /usr/local/bin/python3 scripts/lint_factory.py
+(no output)
+exit_code: 0
+
+--- 4. scripts/lint_factory.py --rules SUBZERO001,SUBZERO008 .agents SKILLS.md SKILL-INDEX.md ---
+$ /usr/local/bin/python3 scripts/lint_factory.py --rules SUBZERO001,SUBZERO008 .agents SKILLS.md SKILL-INDEX.md
+(no output)
+exit_code: 0
+
+--- 5. scripts/lint_factory.py --rules SUBZERO006 (adopted/modified .agents, SKILLS.md, SKILL-INDEX.md) ---
+$ /usr/local/bin/python3 scripts/lint_factory.py --rules SUBZERO006 .agents/agents .agents/skills/arena .agents/skills/in-your-own-words .agents/skills/reframe .agents/skills/how .agents/skills/architect .agents/skills/blast-radius .agents/skills/unslop .agents/skills/benchmark-checklist .agents/skills/show-me-your-work .agents/skills/brief .agents/skills/planner .agents/skills/work .agents/skills/review SKILLS.md SKILL-INDEX.md
+(no output)
+exit_code: 0
+
+--- 6. scripts/lint_factory.py --rules SUBZERO004,SUBZERO007 tests/test_init_skills_pinning.py tests/test_pstack_adoption.py ---
+$ /usr/local/bin/python3 scripts/lint_factory.py --rules SUBZERO004,SUBZERO007 tests/test_init_skills_pinning.py tests/test_pstack_adoption.py
+(no output)
+exit_code: 0
+
+--- 7. scripts/validate_conventions.py branch ---
+$ /usr/local/bin/python3 scripts/validate_conventions.py branch
+Branch 'feat/280-adopt-curated-pstack-skills' conforms to Conventional Branch.
+exit_code: 0
+
+--- 8. bash -n scripts/init.sh ---
+$ bash -n scripts/init.sh
+(no output)
+exit_code: 0
+
+--- 9. Targeted unittest suite ---
+$ /usr/local/bin/python3 -m unittest -v tests/test_init_skills_pinning.py tests/test_pstack_adoption.py tests/test_five_runners_pipeline.py tests/test_planner_runner.py tests/test_work_runner.py tests/test_review_runner.py tests/test_shared_rules_and_skill_index.py tests/test_lint_factory.py tests/test_models.py
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+test_curated_pstack_skill_files_exist_on_disk (tests.test_init_skills_pinning.TestInitSkillsPinning.test_curated_pstack_skill_files_exist_on_disk)
+Verify all 9 curated pstack SKILL.md files exist under .agents/skills/. ... ok
+test_fallback_installation_pins_immutable_commit_shas (tests.test_init_skills_pinning.TestInitSkillsPinning.test_fallback_installation_pins_immutable_commit_shas)
+Verify scripts/init.sh does not use floating branch heads (main) or unpinned repositories in fallback. ... ok
+test_skills_lock_pins_curated_and_legacy_pstack_shas (tests.test_init_skills_pinning.TestInitSkillsPinning.test_skills_lock_pins_curated_and_legacy_pstack_shas)
+Verify skills-lock.json preserves legacy pins and locks all 9 curated pstack skills. ... ok
+test_arena_adapted_and_factory_linters_pass (tests.test_pstack_adoption.TestPstackAdoption.test_arena_adapted_and_factory_linters_pass) ... ok
+test_catalogs_include_all_curated_pstack_skills (tests.test_pstack_adoption.TestPstackAdoption.test_catalogs_include_all_curated_pstack_skills) ... ok
+test_curated_skills_exist_with_matching_yaml_frontmatter (tests.test_pstack_adoption.TestPstackAdoption.test_curated_skills_exist_with_matching_yaml_frontmatter) ... ok
+test_excluded_colliding_skills_absent_and_subzero_skills_preserved (tests.test_pstack_adoption.TestPstackAdoption.test_excluded_colliding_skills_absent_and_subzero_skills_preserved) ... ok
+test_stage_agents_wire_curated_skills_and_thin_runners_under_5kb (tests.test_pstack_adoption.TestPstackAdoption.test_stage_agents_wire_curated_skills_and_thin_runners_under_5kb) ... ok
+test_all_five_runners_exist_and_under_5kb (tests.test_five_runners_pipeline.TestFiveRunnersPipeline.test_all_five_runners_exist_and_under_5kb) ... ok
+test_handoff_files_contract_simulation (tests.test_five_runners_pipeline.TestFiveRunnersPipeline.test_handoff_files_contract_simulation) ... ok
+test_merge_risk_fails_gracefully_when_audit_missing (tests.test_five_runners_pipeline.TestFiveRunnersPipeline.test_merge_risk_fails_gracefully_when_audit_missing) ... ok
+test_orchestrator_exists_and_under_6kb (tests.test_five_runners_pipeline.TestFiveRunnersPipeline.test_orchestrator_exists_and_under_6kb) ... ok
+test_pipeline_sequential_order_in_orchestrator (tests.test_five_runners_pipeline.TestFiveRunnersPipeline.test_pipeline_sequential_order_in_orchestrator) ... ok
+test_runners_role_mapping_against_models_yml (tests.test_five_runners_pipeline.TestFiveRunnersPipeline.test_runners_role_mapping_against_models_yml) ... ok
+test_stage_agents_exist_with_roles_and_orchestrator_delegates (tests.test_five_runners_pipeline.TestFiveRunnersPipeline.test_stage_agents_exist_with_roles_and_orchestrator_delegates) ... ok
+test_standalone_invocations_documented (tests.test_five_runners_pipeline.TestFiveRunnersPipeline.test_standalone_invocations_documented) ... ok
+test_planner_agent_integrates_gated_grill_with_docs (tests.test_planner_runner.TestPlannerRunner.test_planner_agent_integrates_gated_grill_with_docs) ... ok
+test_planner_skill_content (tests.test_planner_runner.TestPlannerRunner.test_planner_skill_content) ... ok
+test_planner_skill_exists_and_old_plan_removed (tests.test_planner_runner.TestPlannerRunner.test_planner_skill_exists_and_old_plan_removed) ... ok
+test_planner_skill_size_under_5kb (tests.test_planner_runner.TestPlannerRunner.test_planner_skill_size_under_5kb) ... ok
+test_work_skill_content (tests.test_work_runner.TestWorkRunner.test_work_skill_content) ... ok
+test_work_skill_exists (tests.test_work_runner.TestWorkRunner.test_work_skill_exists) ... ok
+test_work_skill_size_under_5kb (tests.test_work_runner.TestWorkRunner.test_work_skill_size_under_5kb) ... ok
+test_review_skill_content (tests.test_review_runner.TestReviewRunner.test_review_skill_content) ... ok
+test_review_skill_exists (tests.test_review_runner.TestReviewRunner.test_review_skill_exists) ... ok
+test_review_skill_size_under_5kb (tests.test_review_runner.TestReviewRunner.test_review_skill_size_under_5kb) ... ok
+test_shared_rules_content (tests.test_shared_rules_and_skill_index.TestSharedRulesAndSkillIndex.test_shared_rules_content) ... ok
+test_shared_rules_exists (tests.test_shared_rules_and_skill_index.TestSharedRulesAndSkillIndex.test_shared_rules_exists) ... ok
+test_skill_index_content (tests.test_shared_rules_and_skill_index.TestSharedRulesAndSkillIndex.test_skill_index_content) ... ok
+test_skill_index_exists (tests.test_shared_rules_and_skill_index.TestSharedRulesAndSkillIndex.test_skill_index_exists) ... ok
+test_ci_workflow_wires_linter_typing_and_formal_verify (tests.test_lint_factory.TestLintFactory.test_ci_workflow_wires_linter_typing_and_formal_verify) ... ok
+test_default_pr1_ci_profile_passes_on_clean_repo (tests.test_lint_factory.TestLintFactory.test_default_pr1_ci_profile_passes_on_clean_repo) ... ok
+test_lint_factory_is_executable (tests.test_lint_factory.TestLintFactory.test_lint_factory_is_executable) ... ok
+test_list_rules_includes_subzero001_through_009 (tests.test_lint_factory.TestLintFactory.test_list_rules_includes_subzero001_through_009) ... ok
+test_skills_catalog_and_index_pass_subzero006 (tests.test_lint_factory.TestLintFactory.test_skills_catalog_and_index_pass_subzero006) ... ok
+test_subzero001_006_008_detect_historical_model_path_and_drift_bugs (tests.test_lint_factory.TestLintFactory.test_subzero001_006_008_detect_historical_model_path_and_drift_bugs) ... ok
+test_subzero002_003_009_detect_gh_bypass_shared_state_writes_and_workflow_injection (tests.test_lint_factory.TestLintFactory.test_subzero002_003_009_detect_gh_bypass_shared_state_writes_and_workflow_injection) ... ok
+test_subzero004_005_007_detect_noise_comments_swallowed_errors_and_prose_pinning (tests.test_lint_factory.TestLintFactory.test_subzero004_005_007_detect_noise_comments_swallowed_errors_and_prose_pinning) ... ok
+test_scan_for_hardcoded_slugs_excludes_docs_planning (tests.test_models.TestHardcodedSlugScan.test_scan_for_hardcoded_slugs_excludes_docs_planning) ... ok
+test_scan_for_hardcoded_slugs_still_scans_non_planning_docs (tests.test_models.TestHardcodedSlugScan.test_scan_for_hardcoded_slugs_still_scans_non_planning_docs) ... ok
+test_agent_frontmatter_generated_from_models_yml (tests.test_models.TestModelsConfig.test_agent_frontmatter_generated_from_models_yml) ... ok
+test_allowed_models_file_exists_and_valid (tests.test_models.TestModelsConfig.test_allowed_models_file_exists_and_valid) ... ok
+test_default_models_yml_valid (tests.test_models.TestModelsConfig.test_default_models_yml_valid) ... ok
+test_scan_for_hardcoded_slugs_detects_slug_with_file_and_line (tests.test_models.TestModelsConfig.test_scan_for_hardcoded_slugs_detects_slug_with_file_and_line) ... ok
+test_setup_script_cli (tests.test_models.TestModelsConfig.test_setup_script_cli) ... ok
+test_setup_script_interactive (tests.test_models.TestModelsConfig.test_setup_script_interactive) ... ok
+test_stage_agents_frontmatter_synced_and_exempt_from_hardcoded_slug_scan (tests.test_models.TestModelsConfig.test_stage_agents_frontmatter_synced_and_exempt_from_hardcoded_slug_scan) ... ok
+test_stage_agents_synced_and_cursor_retired (tests.test_models.TestModelsConfig.test_stage_agents_synced_and_cursor_retired) ... ok
+test_sync_orchestrator_models_parsing_and_fallback (tests.test_models.TestModelsConfig.test_sync_orchestrator_models_parsing_and_fallback) ... ok
+test_validation_rejects_auditor_equal_builder (tests.test_models.TestModelsConfig.test_validation_rejects_auditor_equal_builder) ... ok
+test_validation_rejects_missing_role (tests.test_models.TestModelsConfig.test_validation_rejects_missing_role) ... ok
+test_validation_rejects_non_gemini_models (tests.test_models.TestModelsConfig.test_validation_rejects_non_gemini_models) ... ok
+test_validation_rejects_unauthorized_model (tests.test_models.TestModelsConfig.test_validation_rejects_unauthorized_model) ... ok
+test_validation_rejects_unauthorized_models (tests.test_models.TestModelsConfig.test_validation_rejects_unauthorized_models) ... ok
+test_allowed_models_contains_only_gemini (tests.test_models.TestPotetoHardeningModelRules.test_allowed_models_contains_only_gemini) ... ok
+test_run_audit_has_no_hardcoded_machine_path (tests.test_models.TestPotetoHardeningModelRules.test_run_audit_has_no_hardcoded_machine_path) ... ok
+test_work_item_schema_max_retries_is_one (tests.test_models.TestPotetoHardeningModelRules.test_work_item_schema_max_retries_is_one) ... ok
+
+----------------------------------------------------------------------
+Ran 57 tests in 3.682s
+
+OK
+exit_code: 0
+
+--- 10. Full unittest discovery (resolved realpath TMPDIR for macOS /tmp -> /private/tmp) ---
+$ /usr/local/bin/python3 -m unittest discover tests
+# extra env: TMPDIR=/private/tmp/oacp-502/460551d8/run-K3BNNv
+Worktree ready at: <MagicMock name='create_worktree()' id='4462846576'>
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+.........2026-11-24 12:18:44,630 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpx2yz4__j/worktrees/test-owner/pinata-website/90 on branch feat/90-i18n
+2026-11-24 12:18:44,653 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpx2yz4__j/worktrees/test-owner/pinata-website/90
+.................................................................2026-11-24 12:18:45,079 [INFO] Provisioning issue on GitHub: feat: test...
+2026-11-24 12:18:45,079 [INFO] Successfully created issue: https://github.com/cesarchavezcal/subzero-agent-factory/issues/999
+...............................2026-11-24 12:18:46,134 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpg1bna0ja/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
+2026-11-24 12:18:46,163 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpg1bna0ja/worktrees/mock/test-e2e/110
+...2026-11-24 12:18:47,682 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
+2026-11-24 12:18:47,683 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+2026-11-24 12:18:47,683 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
+2026-11-24 12:18:47,683 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+..2026-11-24 12:18:48,805 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
+2026-11-24 12:18:48,808 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
+2026-11-24 12:18:48,886 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/orca/workspaces/grok-bot-agent-factory/arapaima/.factory/worktrees/mock-repo.git/110
+............2026-11-24 12:18:49,666 [ERROR] Rule 0 / Stage Boundary Violation: Stage is 'plan', but non-planning application files were modified or created in /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpbulnrtx3/mock_repo:
+  - src/index.js
+$plan is strictly read-only for application code. All edits must wait for $work.
+.2026-11-24 12:18:49,730 [ERROR] Rule 0: Every runner invocation must be bound to an explicit issue identifier (#<N> or <N>), got: 'unanchored-text'
+..2026-11-24 12:18:49,854 [INFO] Using active project from session state: Mock App (/private/tmp/oacp-502/460551d8/run-K3BNNv/tmpocg5b1rr/mock_repo)
+.2026-11-24 12:18:49,945 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpvn0djfrr/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
+2026-11-24 12:18:49,971 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpvn0djfrr/factory_worktrees/test-owner/mock-repo/105
+..2026-11-24 12:18:50,097 [INFO] [dry-run] Would create worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpg19g00do/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
+..2026-11-24 12:18:50,256 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpyndhqfuj/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
+2026-11-24 12:18:50,281 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpyndhqfuj/factory_worktrees/test-owner/target-app/301
+.2026-11-24 12:18:50,384 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpvz54g0o3/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
+2026-11-24 12:18:50,451 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpvz54g0o3/factory_worktrees/test-owner/target-app/300
+..2026-11-24 12:18:50,625 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmptprhk_3k/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
+2026-11-24 12:18:50,668 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmptprhk_3k/factory_worktrees/test-owner/mock-repo/200
+.............................2026-11-24 12:18:53,260 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-24 12:18:53,260 [INFO] Restoring previous active gh account: ace-cesar-c
+.2026-11-24 12:18:53,261 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-24 12:18:53,261 [INFO] Restoring previous active gh account: ace-cesar-c
+..........................................................................................................................................................................................................................................................2026-11-24 12:18:58,420 [INFO] [dry-run] Would install project skills ['find-skills'] into /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp_j88jj_v/test-project
+.2026-11-24 12:18:58,421 [INFO] Installing skill 'find-skills' into /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp97iqeo7h/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+.2026-11-24 12:18:58,421 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp2qzvqgdz/projects/my-app
+2026-11-24 12:18:58,421 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
+2026-11-24 12:18:58,422 [INFO] Wrote adapter config to /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp2qzvqgdz/projects/my-app/.factory.yml
+2026-11-24 12:18:58,422 [INFO] Installing skill 'find-skills' into /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp2qzvqgdz/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+2026-11-24 12:18:58,423 [INFO] Synced 5 GitHub template(s) to /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp2qzvqgdz/projects/my-app/.github
+.2026-11-24 12:18:58,424 [INFO] Synced 5 GitHub template(s) to /private/tmp/oacp-502/460551d8/run-K3BNNv/tmpd13qoqmo/test-repo/.github
+.2026-11-24 12:18:58,425 [INFO] [dry-run] Would sync issue and PR templates to /private/tmp/oacp-502/460551d8/run-K3BNNv/tmppbr4cv0c/test-repo/.github
+.2026-11-24 12:18:58,425 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
+.2026-11-24 12:18:58,425 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
+.2026-11-24 12:18:58,425 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
+.2026-11-24 12:18:58,426 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
+................2026-11-24 12:18:58,640 [INFO] Successfully created worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp3lehueol/worktrees/test/mock-target/workspace on branch staging/workspace
+2026-11-24 12:18:58,666 [INFO] Cleaned up worktree at /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp3lehueol/worktrees/test/mock-target/workspace
+..2026-11-24 12:18:58,669 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4465024304'>/main for test-repo...
+2026-11-24 12:18:58,669 [WARNING] Target repository /private/tmp/oacp-502/460551d8/run-K3BNNv/tmp_86gts0s/git_repo has uncommitted working tree changes. Skipping automatic fast-forward to prevent conflicts.
+.2026-11-24 12:18:58,670 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4464339872'>/main for test-repo...
+2026-11-24 12:18:58,670 [INFO] Current branch is 'feature/experimental' (not default 'main'). Skipping fast-forward pull.
+..2026-11-24 12:18:58,671 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4465822752'>/main for test-repo...
+2026-11-24 12:18:58,672 [INFO] Successfully synchronized test-repo with <MagicMock name='mock.stdout.split().__getitem__()' id='4465822752'>/main (HEAD at 4d8b12d).
+...................................................
+----------------------------------------------------------------------
+Ran 493 tests in 19.419s
+
+OK
+exit_code: 0

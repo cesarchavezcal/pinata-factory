@@ -26,7 +26,7 @@ $orchestrate <issue>
 | **`verify-<app>`** | Target runtime verification | First check in `<target_repo_root>/.agents/skills/verify-<app>/SKILL.md`; if missing, record `NOT RUN: no verify-<app> skill in target repo` |
 | **`break-ui`**, **`match`**, **`viewports`** | UI stress, visual parity, responsive checks | UI changes only |
 | **`review-pr`** | PR review against task card | All PRs (`scripts/review_pr.py`) |
-| **`interrogate`** | Adversarial audit | `high-risk` PRs (`scripts/run_audit.py --issue <id>`) |
+| **`interrogate`** | Adversarial audit resolving local `arena` and `in-your-own-words` on `models.yml:auditor` (`auditor != builder`) | `high-risk` PRs (`scripts/run_audit.py --issue <id>`) |
 
 ## Required Output Artifacts
 

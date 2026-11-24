@@ -11,6 +11,7 @@ tools:
   - run_command
 skills:
   - brief
+  - reframe
 ---
 
 # Brief Stage Agent (`brief`)
@@ -28,7 +29,7 @@ You are the **Brief Stage Agent** (`models.yml:briefer`, read-only on domain doc
 4. **Normalize into Canonical TaskCard**:
    - Normalize strictly into the canonical 6 sections: `## Goal`, `## Why`, `## Plan`, `## Done when (testable)`, `## Don't touch`, and `## Open questions`, terminating with the America/Mexico_City timestamp signature.
    - Embed negative constraint: **Never comment on issues or PRs**. Output questions directly in the thread final message.
-5. **Fast-Path vs. Stop Gate**:
-   - Complete card (Goal, Done when, Don't touch present, zero contradictions) -> normalize immediately via `python3 scripts/brief.py --issue <N>`.
-   - Missing info or contradiction -> formulate 3–4 concrete questions at once, save brief as `Awaiting César's response`, and stop immediately.
+5. **Fast-Path vs. Stop Gate (Gated `reframe`)**:
+   - **Fast-Path**: Complete card (`Goal`, `Done when`, `Don't touch` present, zero `CONTEXT.md` contradictions) -> bypass `reframe` completely and normalize immediately via `python3 scripts/brief.py --issue <N>`.
+   - **Stop-Gate Path Only**: When the task card is incomplete, vague, or contradictory (or `/reframe` is explicitly requested), load `reframe` scoped strictly to the **top 3–4 concepts** folded directly into the 3–4 clarifying questions, save `.factory/briefs/<N>.md` as `Awaiting César's response`, and stop immediately.
 6. **Return to Orchestrator**: Output `.factory/briefs/<N>.md` path and readiness status (`complete` or `blocked`).

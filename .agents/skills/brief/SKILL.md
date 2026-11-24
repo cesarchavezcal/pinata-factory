@@ -23,7 +23,7 @@ python3 scripts/brief.py --issue <issue_number>
    - Halt and surface clarifying questions only on **direct `CONTEXT.md` contradictions**.
    - For new/undefined terms or `_Avoid_` aliases, preserve the complete-card fast-path and record a `Domain glossary note` for `planner`.
 4. **6 Mandatory Sections**: `## Goal`, `## Done when (testable)`, `## Don't touch`, `## Edge cases`, `## Test plan`, `## Risk & Open questions`.
-5. **Fast-Path vs. Stop Gate**:
-   - Complete task card (**Goal**, **Done when**, **Don't touch**, zero contradictions) -> normalize immediately to `.factory/briefs/<N>.md`.
-   - Incomplete or contradiction detected -> formulate 3–4 concrete questions at once, save `.factory/briefs/<N>.md`, and stop immediately.
+5. **Fast-Path vs. Stop Gate (Gated `reframe`)**:
+   - **Fast-Path**: Complete task card (**Goal**, **Done when**, **Don't touch**, zero `CONTEXT.md` contradictions) -> bypass `reframe` completely and normalize immediately to `.factory/briefs/<N>.md`.
+   - **Stop-Gate Path Only**: Incomplete, vague, or contradiction detected (or `/reframe` explicitly requested) -> invoke `reframe` capped to the **top 3–4 concepts** folded into 3–4 concrete questions at once, save `.factory/briefs/<N>.md` as `Awaiting César's response`, and stop immediately.
 6. **Verify**: `python3 scripts/brief.py --issue <issue_number> --check` (exits `0` when ready).

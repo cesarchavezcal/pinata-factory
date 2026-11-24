@@ -15,6 +15,8 @@ skills:
   - viewports
   - review-pr
   - interrogate
+  - arena
+  - in-your-own-words
 ---
 
 # Review Stage Agent (`review`)
@@ -32,7 +34,7 @@ You are the **Review Stage Agent** (`models.yml:auditor`, read-only on source co
    - **`verify-<app>`**: Look for `<target_repo_root>/.agents/skills/verify-<app>/SKILL.md`. If absent, record `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy).
    - **UI Checks** (UI changes only): Load `break-ui`, `match`, and `viewports`.
    - **`review-pr`**: Run PR diff review against `.factory/briefs/<N>.md` (`scripts/review_pr.py`).
-   - **`interrogate`**: For `high-risk` PRs, execute adversarial interrogation (`scripts/run_audit.py --issue <id>`).
+   - **`interrogate`**: For `high-risk` PRs, execute adversarial interrogation (`scripts/run_audit.py --issue <id>`). `interrogate` resolves `arena` and `in-your-own-words` locally on `models.yml:auditor` (`auditor != builder`).
 
 ## Handoff Output
 Persist `<target_repo_root>/artifacts/<id>/verify.md` and `audit.json` (`SKIPPED (low-risk PR)` for low-risk, or verified findings / `"no verified findings"` + `PASS`/`FAIL`).

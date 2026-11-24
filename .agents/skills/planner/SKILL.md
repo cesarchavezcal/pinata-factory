@@ -25,6 +25,9 @@ $orchestrate <issue>
 | Sub-Skill | Purpose | When Loaded |
 | :--- | :--- | :--- |
 | **`wayfinder`** | Maps modules and seams | Always first |
+| **`reframe`** | Surfaces expert concepts and reframes fuzzy scope | Primary on-demand on `planner` before `grill-with-docs` on fuzzy specs/epics or `/reframe` |
+| **`how`** | Read-only subsystem architecture walkthrough | On-demand before boundary changes |
+| **`architect`** | Sketches types, signatures, and module boundaries (`arena` if contested) | On-demand for boundary-crossing design |
 | **`grill-with-docs`** | One-by-one domain/code/ADR grilling | Gated: when `/grill-with-docs` requested, `epic_planner`, or domain/code contradiction found |
 | **`domain-modeling`** | Aligns domain terminology | Complex entity boundaries |
 | **`interface-engineering`** | Frontend architecture & component planning | Automatically when brief touches UI |

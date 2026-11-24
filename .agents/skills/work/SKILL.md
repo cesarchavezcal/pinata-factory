@@ -26,6 +26,9 @@ $orchestrate <issue>
 | :--- | :--- | :--- |
 | **`tdd`** | Test-driven development (Red-Green-Refactor) | Always first |
 | **`poteto-mode`** | Production playbooks & patterns | Targeted pages on-demand |
+| **`blast-radius`** | Runtime proof of cross-cutting change safety | On-demand for risky diffs |
+| **`unslop`** | Removes AI writing tells from replies/docs | On-demand (keep `no-comments` authoritative for `SUBZERO004`) |
+| **`benchmark-checklist`** / **`show-me-your-work`** | Perf measurement vetting / TSV decision trails | On-demand when benchmarking or running multi-phase trails |
 | **Design Skills** | UI polish, copy, color, motion | Only if prescribed in `plan.md` |
 
 ## Required Output Artifact
