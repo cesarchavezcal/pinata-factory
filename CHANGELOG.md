@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Changed
+- Prune the hub to the 41 Tier 1 skills, drop the ship lockfile collision, and route feature and bug work through orchestrate ([#291](https://github.com/cesarchavezcal/pinata-factory/issues/291)).
 - Rename project and repository references from subzero-agent-factory to pinata-factory ([#282](https://github.com/cesarchavezcal/pinata-factory/issues/282)).
 - Clean allowlist, single-source config, and enforce role safety (poteto PR 2 of 9) ([#278](https://github.com/cesarchavezcal/subzero-agent-factory/issues/278)).
 - Migrate routine-maker and factory/interface-engineering rules to .agents/ and retire .cursor directory ([#273](https://github.com/cesarchavezcal/subzero-agent-factory/issues/273)).

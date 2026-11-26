@@ -146,21 +146,10 @@ class TestInterfaceEngineeringE2E(unittest.TestCase):
                 # Verify no specific private hex values or tokens leaked as hub definitions
                 self.assertNotIn("pinata_private_key", content)
 
-    def test_ui_sdk_skill_installed_and_valid(self):
-        """Verifies .agents/skills/ui-sdk/SKILL.md exists with valid YAML frontmatter."""
+    def test_ui_sdk_skill_is_not_bundled_in_the_hub(self):
+        """ui-sdk is project opt-in and is not part of the 41-skill hub bundle."""
         ui_sdk_path = os.path.join(REPO_ROOT, ".agents", "skills", "ui-sdk", "SKILL.md")
-        self.assertTrue(os.path.exists(ui_sdk_path), "ui-sdk/SKILL.md missing from hub")
-        with open(ui_sdk_path, "r", encoding="utf-8") as f:
-            content = f.read()
-
-        # Verify YAML frontmatter
-        self.assertTrue(content.startswith("---\n"), "Missing frontmatter start delimiter")
-        parts = content.split("---", 2)
-        self.assertGreaterEqual(len(parts), 3, "Malformed YAML frontmatter")
-        frontmatter = parts[1]
-        self.assertIn("name: ui-sdk", frontmatter)
-        self.assertIn("description:", frontmatter)
-        self.assertIn("@ui-sdk/core", content)
+        self.assertFalse(os.path.exists(ui_sdk_path), "ui-sdk must not stay in the hub bundle")
 
     def test_methodology_documents_framework_adapter_gate_and_migration(self):
         """Verifies methodology.md documents Framework Adapter Gate, Part Schema, and Migration Protocol."""

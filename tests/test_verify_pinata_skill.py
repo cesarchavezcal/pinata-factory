@@ -16,9 +16,6 @@ class TestVerifyPinataSkill(unittest.TestCase):
         self.verify_app_path = (
             self.repo_root / ".agents" / "skills" / "verify-app" / "SKILL.md"
         )
-        self.implement_ticket_path = (
-            self.repo_root / ".agents" / "skills" / "implement-ticket" / "SKILL.md"
-        )
         self.orchestrate_path = (
             self.repo_root / ".agents" / "skills" / "orchestrate" / "SKILL.md"
         )
@@ -81,14 +78,11 @@ class TestVerifyPinataSkill(unittest.TestCase):
             self.assertIsNone(skill_path)
             self.assertEqual(reason, "NOT RUN: no verify-<app> skill in target repo")
 
-    def test_orchestrate_and_implement_ticket_phase_4a_requirement(self):
-        """orchestrate and implement-ticket Phase 4a specify target repo lookup and NOT RUN fallback."""
-        impl_content = self.implement_ticket_path.read_text(encoding="utf-8")
-        orch_content = self.orchestrate_path.read_text(encoding="utf-8")
-
-        for content in [impl_content, orch_content]:
-            self.assertRegex(content, r"NOT RUN:\s*no verify-<app> skill in target repo")
-            self.assertRegex(content, r"(?i)never fall back to a hub copy")
+    def test_orchestrate_phase_4a_requirement(self):
+        """orchestrate Phase 4a specifies target repo lookup and NOT RUN fallback."""
+        content = self.orchestrate_path.read_text(encoding="utf-8")
+        self.assertRegex(content, r"NOT RUN:\s*no verify-<app> skill in target repo")
+        self.assertRegex(content, r"(?i)never fall back to a hub copy")
 
     def test_skill_placement_rule_in_agents_md_and_guidance(self):
         """Rule: before adding or creating any skill, ask César 'Is this skill generic or project-specific?'"""

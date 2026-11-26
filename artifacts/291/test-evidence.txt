@@ -1,0 +1,7 @@
+Removed 49 skill directories named by the Tier 3 list plus the five Tier 2 opt-in skills and the two legacy orchestrators.
+Committed hub set is the 41 Tier 1 skills. Untracked security-audit was left in place because it is outside the 90-skill audit.
+skills-lock.json no longer contains ship or the pruned keys.
+
+python3 -m unittest tests.test_proof_backed_workflow tests.test_agents_pr_template_enforcement tests.test_merge_verdict.TestSkillsAndPRTemplateEnforceMergeVerdict tests.test_validate_pr_proof.TestValidatePrProof.test_orchestrate_skill_specifies_separate_audit_thread tests.test_artifact_routing.TestArtifactRouting.test_skills_specify_target_repo_root_for_artifacts tests.test_verify_pinata_skill.TestVerifyPinataSkill.test_orchestrate_phase_4a_requirement
+Ran 10 tests
+OK

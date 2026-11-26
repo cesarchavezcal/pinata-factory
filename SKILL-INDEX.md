@@ -37,7 +37,6 @@ Stage Agents (`.agents/agents/*.md`) and thin launcher / helper skills (`.agents
 | **`tdd`** | Build | Test-driven development (failing test first) | In Work step before touching application code |
 | **`poteto-mode`** | Build | Production-grade software development playbooks | In Work step for specific task patterns (load pages on-demand) |
 | **`no-comments`** | Build | Strips redundant comments and encodes constraints in types, assertions, and linters | Authoritative comment-hygiene check in Work/Review before commit or PR review |
-| **`formal-verify`** | Verification | TLA+/TLC state-machine models paired with failing bug-replay configs | When building or verifying concurrent/stateful/gate logic |
 | **`blast-radius`** | Build | Finds non-obvious downstream breakage and proves safety by running code | On-demand in `work` for risky or cross-cutting diffs |
 | **`unslop`** | Build | Strips AI writing tells from replies and prose | On-demand in `work` (keep `no-comments` authoritative for `SUBZERO004`) |
 | **`benchmark-checklist`** | Verification | Vets performance baselines, limiters, and repeatability before reporting numbers | On-demand in `work` when measuring perf or benchmarks |
@@ -47,9 +46,6 @@ Stage Agents (`.agents/agents/*.md`) and thin launcher / helper skills (`.agents
 | Skill Name | Category | Primary Purpose | When to Load |
 | :--- | :--- | :--- | :--- |
 | **`review-pr`** | Review | Autonomous code reviewer checking git diff against task card | In Review step for all pull requests |
-| **`break-ui`** | Review | Stress-tests UI components with worst-case data | In Review step for frontend UI changes |
-| **`match`** | Review | Compares UI implementation against visual design references | In Review step for design-fidelity checks |
-| **`viewports`** | Review | Tests responsive layouts across device breakpoints | In Review step for responsive UI changes |
 | **`interrogate`** | Review | Adversarial audit attempting to break PR diff | In Review step for `high-risk` changes |
 | **`arena`** | Review | Parallel multi-candidate bakeoff and `models.yml:auditor` cross-judging (`auditor != builder`) | In `review` (`interrogate` fan-out) or contested designs |
 | **`in-your-own-words`** | Review | Restates user goals and problem framing concisely | In `review` (`interrogate` intent framing) |
@@ -72,15 +68,6 @@ Skills residing strictly inside target project repositories. **Never move or cop
 | Skill Name | Category | Primary Purpose | When to Load |
 | :--- | :--- | :--- | :--- |
 | **`verify-<app>`** | Verification | Project-specific runtime verification test suite | In Review step (required in target repo) |
-| **`copy`** | UX Copy | Short, plain interface copy in Title Case | In Work step when writing UI labels |
-| **`color`** | Design | Contrast ratios, dark mode palettes, semantic tokens | In Work step when adjusting palettes |
-| **`defaults`** | UI Defaults | House defaults for focus, surfaces, forms, hotkeys | In Work step when building controls |
-| **`icons`** | Graphics | Custom project SVG icon creation and morphing | In Work step when missing icons |
-| **`emil-design-eng`**| UI Polish | Interaction polish and micro-interaction details | In Work step for UI polish passes |
-| **`animate`** | Motion | Motion design, timing curves, and exit transitions | In Work step for web animations |
-| **`motion`** | Motion | House motion curves, springs, reduced-motion fallbacks | In Work step for standard UI motion |
-| **`animation-performance`** | Performance | Compositor-only properties, frame budget auditing | In Work/Review step if jank is detected |
-| **`mobile-native`** | Mobile | Native mobile feel (tap highlights, safe areas, 100vh) | In Work step for mobile web surfaces |
 
 ---
 

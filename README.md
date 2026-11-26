@@ -174,7 +174,7 @@ The setup script and CI checks only permit models declared in [`models.allowed.y
 Pinata Factory hardens autonomous workflows against recurring mistakes along the `/poteto-mode` ladder:
 - **TLA+ / TLC Formal Models (`formal/`)**: Mathematical state-machine models checked in CI via Java 17 Temurin and TLC v1.7.4. Every model is paired with a failing `*_bug_replay.cfg` negative test proving historical failure modes are caught.
 - **Factory Linter (`scripts/lint_factory.py`)**: Actionable linter enforcing rules `SUBZERO001` through `SUBZERO009` across code, configuration, agent definitions, and documentation.
-- **Generic Hub Skills**: Reusable hub skills for formal verification ([`.agents/skills/formal-verify/SKILL.md`](.agents/skills/formal-verify/SKILL.md)) and structural comment hygiene ([`.agents/skills/no-comments/SKILL.md`](.agents/skills/no-comments/SKILL.md)).
+- **Generic Hub Skill**: Structural comment hygiene ([`.agents/skills/no-comments/SKILL.md`](.agents/skills/no-comments/SKILL.md)). Formal models stay in `formal/` and run in CI.
 
 ---
 
@@ -198,19 +198,16 @@ Pinata Factory hardens autonomous workflows against recurring mistakes along the
 │   ├── review/                                  # Stage 4: Independent verification & audit
 │   ├── ship/                                    # Stage 5: Merge-risk scoring & release gate
 │   ├── interface-engineering/                   # Frontend architecture & component evolution
-│   ├── ui-sdk/                                  # Accessible component composition with ui-sdk
 │   ├── select-project/                          # Interactive project intake & remote sync
 │   ├── scaffold-project/                        # Greenfield project scaffolding wizard
 │   ├── factory-doctor/                          # Factory health audit & transcript retros
 │   ├── wayfinder/
 │   ├── grill-with-docs/
-│   ├── grilling/
 │   ├── domain-modeling/
 │   ├── to-spec/
 │   ├── to-tickets/
 │   ├── tdd/
 │   ├── poteto-mode/
-│   ├── formal-verify/
 │   ├── no-comments/
 │   └── verify-app/
 ├── formal/

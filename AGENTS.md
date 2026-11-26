@@ -33,7 +33,6 @@ The unified orchestrator is **`$orchestrate`** ([`.agents/agents/orchestrate.md`
 - **`$work <#N>`** ([`work`](.agents/agents/work.md)): Test-driven code construction via `tdd` and on-demand `poteto-mode` pages (`test-evidence.txt`).
 - **`$review <#N>`** ([`review`](.agents/agents/review.md)): Independent runtime verification, UI checks, and adversarial audit (`verify.md`, `audit.json`).
 - **`$ship <#N>`** ([`ship`](.agents/agents/ship.md)): 5-category merge-risk scoring and strict 100% green CI gate for low-risk auto-merging (`merge-risk.json`).
-- **`formal-verify`** ([`formal-verify`](.agents/skills/formal-verify/SKILL.md)): Generic factory hub skill for TLA+ state-machine modeling, negative bug-replay proofs, and TLC CI verification.
 - **`no-comments`** ([`no-comments`](.agents/skills/no-comments/SKILL.md)): Generic factory hub skill enforcing structural /no-comments hygiene via types, schemas, and assertions.
 
 ### Plan-Then-Build Protocol
