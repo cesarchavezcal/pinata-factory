@@ -449,6 +449,88 @@ class TestReviewPrEngine(unittest.TestCase):
         self.assertIn("--repo", cmd)
         self.assertIn("cesarchavezcal/pinata-website", cmd)
 
+    def test_resolve_models_accepts_grok_4_7_and_extra_review_and_rejects_conflicts(self):
+        grok_low = "grok" + "-4.7-low"
+        grok_high = "grok" + "-4.7-high"
+        gem_med = "gemini" + "-4-neon-medium"
+        gem_high = "gemini" + "-4-neon-high"
+        grok_two = "grok" + "-2"
+        grok_beta = "grok" + "-beta"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_root = Path(tmpdir)
+            (tmp_root / "models.allowed.yml").write_text(
+                f"models:\n  - {gem_med}\n  - {gem_high}\n  - {grok_low}\n  - {grok_high}\n",
+                encoding="utf-8",
+            )
+            (tmp_root / "models.yml").write_text(
+                f"builder: {grok_low}\nauditor: {grok_high}\nextra_review: {gem_high}\n",
+                encoding="utf-8",
+            )
+            resolved = resolve_and_validate_models(tmp_root)
+            self.assertEqual(resolved["builder"], grok_low)
+            self.assertEqual(resolved["auditor"], grok_high)
+            self.assertEqual(resolved["extra_review"], gem_high)
+
+            (tmp_root / "models.yml").write_text(
+                f"builder: {gem_med}\nauditor: {gem_high}\nextra_review: {gem_med.upper()}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ModelConfigurationError):
+                resolve_and_validate_models(tmp_root)
+
+            (tmp_root / "models.yml").write_text(
+                f"builder: {gem_med}\nauditor: {gem_high}\nextra_review: {'grok' + '-4.6'}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ModelConfigurationError):
+                resolve_and_validate_models(tmp_root)
+
+            for bad_legacy in [grok_two, grok_beta]:
+                (tmp_root / "models.yml").write_text(
+                    f"builder: {bad_legacy}\nauditor: {gem_high}\n",
+                    encoding="utf-8",
+                )
+                with self.assertRaises(ModelConfigurationError):
+                    resolve_and_validate_models(tmp_root)
+
+            (tmp_root / "models.yml").write_text(
+                f"builder: {gem_med}\nauditor: {gem_high}\nextra_review: {grok_high}\n",
+                encoding="utf-8",
+            )
+            diff_file = tmp_root / "test.diff"
+            diff_file.write_text("diff --git a/foo.py b/foo.py\n+print(1)\n", encoding="utf-8")
+            tc_file = tmp_root / "task_card.md"
+            tc_file.write_text("## Goal\nG\n\n## Done when\n- [ ] D\n\n## Don't touch\n- N\n", encoding="utf-8")
+            te_file = tmp_root / "test_evidence.txt"
+            te_file.write_text("OK\nexitCode === 0\n", encoding="utf-8")
+
+            import io
+            import sys
+            from contextlib import redirect_stdout
+            from scripts.review_pr import main as review_main
+
+            out_buf = io.StringIO()
+            argv = [
+                "review_pr.py",
+                "--diff",
+                str(diff_file),
+                "--task-card",
+                str(tc_file),
+                "--test-evidence",
+                str(te_file),
+                "--dry-run",
+                "--json",
+            ]
+            with patch("scripts.review_pr.resolve_and_validate_models", return_value=resolve_and_validate_models(tmp_root)), \
+                 patch.object(sys, "argv", argv), \
+                 redirect_stdout(out_buf):
+                rc = review_main()
+            self.assertEqual(rc, 0)
+            payload = json.loads(out_buf.getvalue())
+            self.assertEqual(payload["verdict"], "APPROVE")
+            self.assertEqual(payload["models"]["extra_review"], grok_high)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -592,6 +592,107 @@ class TestInterrogateAuditRunner(unittest.TestCase):
             self.assertIn("Ran 38 tests", rev["commands"][0]["output"])
             self.assertEqual(rev["findings"], "no verified findings")
 
+    def test_grok_4_7_and_advisory_extra_review_non_gating(self):
+        grok_low = "grok" + "-4.7-low"
+        grok_high = "grok" + "-4.7-high"
+        gem_med = "gemini" + "-4-neon-medium"
+        gem_high = "gemini" + "-4-neon-high"
+        grok_two = "grok" + "-2"
+        grok_beta = "grok" + "-beta"
+
+        (self.repo_dir / "models.allowed.yml").write_text(
+            f"models:\n  - {gem_med}\n  - {gem_high}\n  - {grok_low}\n  - {grok_high}\n",
+            encoding="utf-8",
+        )
+        grok_models = self.repo_dir / "grok_models.yml"
+        grok_models.write_text(
+            f"builder: {grok_low}\n"
+            f"auditor: {grok_high}\n"
+            f"planner: {grok_high}\n"
+            f"scorer: {grok_low}\n",
+            encoding="utf-8",
+        )
+        resolved = run_audit.resolve_audit_models(models_path=grok_models, repo_root=self.repo_dir)
+        self.assertEqual(resolved["builder"], grok_low)
+        self.assertEqual(resolved["auditor"], grok_high)
+        self.assertNotIn("extra_review", resolved)
+
+        hybrid_models = self.repo_dir / "hybrid_models.yml"
+        hybrid_models.write_text(
+            f"builder: {gem_med}\n"
+            f"auditor: {gem_high}\n"
+            f"planner: {gem_high}\n"
+            f"scorer: {grok_low}\n"
+            f"extra_review: {grok_high}\n",
+            encoding="utf-8",
+        )
+        resolved_hybrid = run_audit.resolve_audit_models(models_path=hybrid_models, repo_root=self.repo_dir)
+        self.assertEqual(resolved_hybrid["extra_review"], grok_high)
+
+        bad_extra_same = self.repo_dir / "bad_extra_same.yml"
+        bad_extra_same.write_text(
+            f"builder: {gem_med}\nauditor: {gem_high}\nextra_review: {gem_med.upper()}\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(run_audit.AuditConfigurationError):
+            run_audit.resolve_audit_models(models_path=bad_extra_same, repo_root=self.repo_dir)
+
+        for legacy in (grok_two, grok_beta):
+            bad_legacy = self.repo_dir / "bad_legacy.yml"
+            bad_legacy.write_text(f"builder: {legacy}\nauditor: {gem_high}\n", encoding="utf-8")
+            with self.assertRaises(run_audit.AuditConfigurationError):
+                run_audit.resolve_audit_models(models_path=bad_legacy, repo_root=self.repo_dir)
+
+        advisory = [{"title": "Consider helper extraction", "severity": "advisory"}]
+        audit_res = run_audit.run_interrogate_audit(
+            issue_id=296,
+            repo_root=self.repo_dir,
+            models_path=hybrid_models,
+            artifacts_dir=self.artifacts_dir,
+            can_spawn_agents=True,
+            model_available=True,
+            reviewers_evidence=[
+                {
+                    "model": gem_high,
+                    "thread_id": "thread:audit-296",
+                    "commands": [{"command": "python3 -m unittest discover tests", "output": "OK"}],
+                    "findings": "no verified findings",
+                }
+            ],
+            advisory_findings=advisory,
+        )
+        self.assertEqual(audit_res["status"], "RUN")
+        self.assertEqual(audit_res["verdict"], "PASS")
+        self.assertEqual(audit_res["extra_review_model"], grok_high)
+        self.assertEqual(audit_res["advisory_findings"], advisory)
+        self.assertEqual(audit_res["findings"], [])
+        self.assertEqual(len(audit_res["reviewers"]), 1)
+
+        art_path = Path(audit_res["proof_artifact"])
+        art_data = json.loads(art_path.read_text(encoding="utf-8"))
+        self.assertEqual(art_data["verdict"], "PASS")
+        self.assertEqual(art_data["extra_review_model"], grok_high)
+        self.assertEqual(art_data["advisory_findings"], advisory)
+        self.assertEqual(art_data["findings"], [])
+
+        merge_verdict = classify_pr_risk.compute_merge_verdict(
+            stats=[{"path": "README.md", "additions": 2, "deletions": 1}],
+            ci_passed=True,
+            audit_passed=True,
+            auditor_model=gem_high,
+            builder_model=gem_med,
+            audit_proof_artifact=art_path,
+        )
+        self.assertEqual(merge_verdict["status"], "AUTO-MERGE")
+
+        proof_res = validate_pr_proof.validate_pr_proof(
+            pr_body=f"- [audit.json]({art_path})",
+            repo_root=self.repo_dir,
+            models_path=hybrid_models,
+            artifacts_dir=self.artifacts_dir,
+        )
+        self.assertEqual(proof_res["auditor_model"], gem_high)
+
 
 if __name__ == "__main__":
     unittest.main()

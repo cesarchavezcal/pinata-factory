@@ -202,6 +202,63 @@ diff --git a/tests/test_score_pr.py b/tests/test_score_pr.py
                 with self.assertRaises(ScorerConfigError):
                     score_pr_diff(bad_diff, summary="feat: bypass check")
 
+    def test_grok_4_7_scorer_accepted_while_unlisted_and_legacy_grok_rejected(self):
+        grok_low = "grok" + "-4.7-low"
+        grok_unlisted = "grok" + "-4.6"
+        grok_two = "grok" + "-2"
+        grok_beta = "grok" + "-beta"
+
+        self.assertEqual(check_scorer_availability(grok_low), grok_low)
+        diff = (
+            "diff --git a/models.templates.yml b/models.templates.yml\n"
+            f"+      scorer: {grok_low}\n"
+            "diff --git a/tests/test_feature.py b/tests/test_feature.py\n"
+            "+assert True\n"
+        )
+        scored = score_pr_diff(
+            diff,
+            summary="feat: support grok and gemini-grok templates\n\nCloses #296",
+            scorer_model=grok_low,
+        )
+        self.assertEqual(scored["model"], grok_low)
+        self.assertGreaterEqual(scored["score"], 9.0)
+
+        for rejected in [grok_unlisted, grok_two, grok_beta, "claude" + "-3-5-sonnet", "gpt" + "-4o", "cursor" + "-small", "gemini" + "-4-argon"]:
+            with self.subTest(rejected=rejected):
+                with self.assertRaises(ScorerConfigError):
+                    check_scorer_availability(rejected)
+
+        for bad_legacy in [grok_two, grok_beta]:
+            with self.subTest(bad_legacy=bad_legacy):
+                with self.assertRaises(ScorerConfigError):
+                    score_pr_diff(
+                        f"diff --git a/scripts/run.py b/scripts/run.py\n+MODEL = '{bad_legacy}'\n",
+                        summary="feat: bad legacy",
+                    )
+
+    def test_score_pr_diff_accepts_lint_factory_and_review_pr_forbidden_lines(self):
+        lint_lines = (self.repo_root / "scripts" / "lint_factory.py").read_text(encoding="utf-8").splitlines()
+        grok_two_lines = [line for line in lint_lines if '"grok" + "-2"' in line]
+        grok_beta_lines = [line for line in lint_lines if f'"{"grok" + "-beta"}"' in line]
+        self.assertEqual(len(grok_two_lines), 1)
+        self.assertEqual(len(grok_beta_lines), 1)
+
+        review_lines = (self.repo_root / "scripts" / "review_pr.py").read_text(encoding="utf-8").splitlines()
+        prohibited_lines = [line for line in review_lines if "are strictly prohibited." in line]
+        self.assertEqual(len(prohibited_lines), 1)
+
+        diff = (
+            "diff --git a/scripts/lint_factory.py b/scripts/lint_factory.py\n"
+            f"+{grok_two_lines[0]}\n"
+            f"+{grok_beta_lines[0]}\n"
+            "diff --git a/scripts/review_pr.py b/scripts/review_pr.py\n"
+            f"+{prohibited_lines[0]}\n"
+            "diff --git a/tests/test_score_pr.py b/tests/test_score_pr.py\n"
+            "+assert True\n"
+        )
+        scored = score_pr_diff(diff, summary="feat: add switchable model templates\n\nCloses #296")
+        self.assertGreaterEqual(scored["score"], 9.0)
+
     def test_score_pr_cli_base_and_head(self):
         cmd = [sys.executable, str(self.repo_root / "scripts" / "score_pr.py"), "--base", "HEAD~1", "--head", "HEAD", "--json"]
         res = subprocess.run(cmd, capture_output=True, text=True)

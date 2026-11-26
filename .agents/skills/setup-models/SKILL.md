@@ -5,7 +5,7 @@ description: Guided model configuration skill for Pinata Factory ($setup-models)
 
 # Guided Model Setup (`setup-models`)
 
-The generic model configuration skill for Pinata Factory. It replaces static model assignments with a role-based, guided workflow. Skills, agents, and scripts name only roles (`builder`, `auditor`, `planner`, `epic_planner`, `scorer`, `subagents`, `briefer`); actual model names live exclusively in `models.yml` and `models.allowed.yml`.
+The generic model configuration skill for Pinata Factory. It replaces static model assignments with a role-based, guided workflow and switchable templates (`gemini`, `grok`, `gemini-grok`). Skills, agents, and scripts name only roles (`builder`, `auditor`, `planner`, `epic_planner`, `scorer`, `subagents`, `briefer`, plus optional advisory `extra_review`); actual model names live exclusively in `models.yml`, `models.templates.yml`, and `models.allowed.yml`.
 
 ---
 
@@ -18,11 +18,17 @@ $setup-models
 # Or via script CLI:
 ./scripts/setup-models.sh
 
-# Apply template defaults (builder: strong, auditor: independent, subagents/briefer: cheap):
+# List available templates from models.templates.yml with (default) and (active) markers:
+./scripts/setup-models.sh --list-templates
+
+# Switch active template on demand (gemini default, grok, or gemini-grok hybrid):
+./scripts/setup-models.sh --template <gemini|grok|gemini-grok>
+
+# Apply default template from models.templates.yml:
 ./scripts/setup-models.sh --defaults
 
-# Non-interactive CLI flag assignment:
-./scripts/setup-models.sh --builder <model> --auditor <model> [--planner <m>] [--epic-planner <m>] [--subagents <m>] [--scorer <m>] [--briefer <m>]
+# Non-interactive CLI flag assignment (can also override a template):
+./scripts/setup-models.sh --builder <model> --auditor <model> [--planner <m>] [--epic-planner <m>] [--subagents <m>] [--scorer <m>] [--briefer <m>] [--extra-review <m>]
 ```
 
 ---
@@ -40,21 +46,24 @@ When assigning models to roles, the skill follows cost and capability tiering:
    - `briefer`: Pre-prompt task card normalization and clarifying inquiry.
    - `scorer`: PR diff quality and safety scoring.
    - `subagents`: Read-only helper searches, file lookups, and background routines.
+4. **Optional Advisory Review (`extra_review`)**:
+   - Optional second-opinion review pass (enabled by default in the `gemini-grok` hybrid template; omitted in `gemini` and `grok`).
+   - **Hard Invariant**: `extra_review != builder` when configured, and strictly non-gating (advisory findings never block or flip a passing `auditor` verdict). Pass `--extra-review ""` or switch to `gemini` / `grok` to clear it cleanly.
 
 ---
 
 ## 3. Interactive Protocol
 
-When executed interactively:
-1. **Query Available Models**: First checks live environment capabilities using `orchestrator_capabilities` or runs `python3 scripts/sync_orchestrator_models.py --sync` to ensure `models.allowed.yml` contains all active, enabled models across installed providers. Reads allowed model slugs from `models.allowed.yml`.
-2. **Prompt for Selection**: Prompts César to select available models or accept proposed assignments, without artificial subset filtering.
+When executed interactively (via `$setup-models`):
+1. **Inspect Templates & Capabilities**: Optionally list presets with `./scripts/setup-models.sh --list-templates` (`gemini` default, `grok`, `gemini-grok`), and check live environment capabilities using `orchestrator_capabilities` or `python3 scripts/sync_orchestrator_models.py --sync` so `models.allowed.yml` contains all active, enabled allowlisted models.
+2. **Select Template or Individual Roles**: Prompt César to choose a named template (`./scripts/setup-models.sh --template <name>`) or customize individual roles from `models.allowed.yml` without artificial subset filtering.
 3. **Validate Invariants**:
-   - Rejects unlisted or prohibited model families.
-   - Forbids assigning the same model to both `builder` and `auditor`.
-4. **Present Role Map for Approval**: Displays the complete role mapping table and prompts for explicit confirmation (`Y/n`).
+   - Rejects unlisted, legacy Grok, or prohibited model families (Claude, GPT, OpenAI, Anthropic, Cursor, Argon).
+   - Forbids assigning the same model to `builder` and `auditor` or `extra_review`.
+4. **Present Role Map for Approval**: Displays the complete role mapping table (including `extra_review` if set) and prompts for explicit confirmation (`Y/n`).
 5. **Persist & Synchronize**:
-   - Writes `models.yml`.
-   - Synchronizes agent frontmatter tiers in `.agents/agents/*.md`.
+   - Writes `models.yml` (recording `# Template: <name>` when applied from a template and omitting `extra_review` when unset).
+   - Synchronizes `.factory/config.json` (updating or cleanly removing `models.extraReview`) and agent frontmatter tiers in `.agents/agents/*.md`.
    - Runs `python3 scripts/validate_models.py` to ensure 100% compliance.
 
 ---

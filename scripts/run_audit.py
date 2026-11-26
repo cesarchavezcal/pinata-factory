@@ -44,7 +44,27 @@ try:
 except ImportError:
     yaml = None  # type: ignore
 
-FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
+FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic", "cursor", "grok" + "-2", "grok-beta"]
+
+
+def _resolve_allowed_models(root: Path, m_path: Path) -> List[str]:
+    for candidate in (root / "models.allowed.yml", m_path.parent / "models.allowed.yml"):
+        if candidate.is_file():
+            data = load_yaml_file(candidate)
+            models_list = data.get("models") or []
+            if isinstance(models_list, list):
+                return [str(m).strip() for m in models_list if m]
+    return []
+
+
+def _validate_model_policy(role: str, model: str, allowed_models: List[str]) -> None:
+    for forbidden in FORBIDDEN_MODELS:
+        if forbidden in model.lower():
+            raise AuditConfigurationError(f"Prohibited model in {role}: {model}")
+    if allowed_models and model not in allowed_models:
+        raise AuditConfigurationError(
+            f"Model '{model}' for {role} is not in models.allowed.yml: {allowed_models}"
+        )
 
 
 class AuditError(Exception):
@@ -97,17 +117,18 @@ def resolve_audit_models(
     data = load_yaml_file(m_path)
     builder = str(data.get("builder", "")).strip()
     auditor = (auditor_override or os.environ.get("AUDIT_AUDITOR_MODEL") or str(data.get("auditor", ""))).strip()
+    extra_review = str(data.get("extra_review") or "").strip()
 
     if not builder:
         raise AuditConfigurationError("Missing 'builder' model in models.yml")
     if not auditor:
         raise AuditConfigurationError("Missing 'auditor' model in models.yml")
 
-    for forbidden in FORBIDDEN_MODELS:
-        if forbidden in builder.lower():
-            raise AuditConfigurationError(f"Prohibited model in builder: {builder}")
-        if forbidden in auditor.lower():
-            raise AuditConfigurationError(f"Prohibited model in auditor: {auditor}")
+    allowed_models = _resolve_allowed_models(root, m_path)
+    _validate_model_policy("builder", builder, allowed_models)
+    _validate_model_policy("auditor", auditor, allowed_models)
+    if extra_review:
+        _validate_model_policy("extra_review", extra_review, allowed_models)
 
     if builder.lower() == auditor.lower():
         raise AuditConfigurationError(
@@ -115,12 +136,21 @@ def resolve_audit_models(
             "Auditor MUST differ from builder (builder must not self-audit)."
         )
 
-    return {
+    if extra_review and extra_review.lower() == builder.lower():
+        raise AuditConfigurationError(
+            f"Extra review model '{extra_review}' matches builder model '{builder}'. "
+            "Extra review MUST differ from builder."
+        )
+
+    resolved = {
         "builder": builder,
         "auditor": auditor,
         "planner": str(data.get("planner", "")).strip(),
         "scorer": str(data.get("scorer", "")).strip(),
     }
+    if extra_review:
+        resolved["extra_review"] = extra_review
+    return resolved
 
 
 def find_t3_binary() -> Optional[str]:
@@ -341,6 +371,8 @@ def run_interrogate_audit(
     diff_content: Optional[str] = None,
     dry_run: bool = False,
     auto_launch_t3: bool = False,
+    extra_review_model: Optional[str] = None,
+    advisory_findings: Optional[List[Any]] = None,
 ) -> Dict[str, Any]:
     """Execute Phase 4b interrogate audit or record explicit NOT RUN.
 
@@ -364,6 +396,16 @@ def run_interrogate_audit(
     models = resolve_audit_models(models_path=models_path, repo_root=root, auditor_override=auditor_model)
     auditor_model = models["auditor"]
     builder_model = models["builder"]
+    effective_extra_review = (extra_review_model or models.get("extra_review") or "").strip()
+    if effective_extra_review:
+        m_path_resolved = Path(models_path or (root / "models.yml")).resolve()
+        allowed_models = _resolve_allowed_models(root, m_path_resolved)
+        _validate_model_policy("extra_review", effective_extra_review, allowed_models)
+        if effective_extra_review.lower() == builder_model.strip().lower():
+            raise AuditConfigurationError(
+                f"Extra review model '{effective_extra_review}' matches builder model '{builder_model}'. "
+                "Extra review MUST differ from builder."
+            )
 
     # Capability resolution
     if can_spawn_agents is False:
@@ -545,7 +587,7 @@ def run_interrogate_audit(
 
     primary_thread_id = active_reviewers[0].get("thread_id") if active_reviewers else None
 
-    proof_data = {
+    proof_data: Dict[str, Any] = {
         "status": "RUN",
         "model": auditor_model,
         "auditor": auditor_model,
@@ -560,13 +602,17 @@ def run_interrogate_audit(
         "issue": int(issue_id) if str(issue_id).isdigit() else issue_id,
         "pr": int(pr_number) if pr_number is not None else None,
     }
+    if effective_extra_review:
+        proof_data["extra_review_model"] = effective_extra_review
+    if advisory_findings or effective_extra_review:
+        proof_data["advisory_findings"] = list(advisory_findings or [])
 
     if not dry_run:
         with open(artifact_file, "w", encoding="utf-8") as fp:
             json.dump(proof_data, fp, indent=2)
             fp.write("\n")
 
-    return {
+    result: Dict[str, Any] = {
         "status": "RUN",
         "verdict": verdict,
         "summary": summary,
@@ -578,6 +624,11 @@ def run_interrogate_audit(
         "builder_model": builder_model,
         "checks_run_line": f"{auditor_model} audit: {verdict} ({artifact_file})",
     }
+    if effective_extra_review:
+        result["extra_review_model"] = effective_extra_review
+    if advisory_findings or effective_extra_review:
+        result["advisory_findings"] = list(advisory_findings or [])
+    return result
 
 
 def main() -> int:

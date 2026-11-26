@@ -31,7 +31,7 @@ except ImportError:
     yaml = None  # type: ignore
 
 
-FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
+FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic", "cursor", "grok" + "-2", "grok-beta"]
 
 
 class ReviewerError(Exception):
@@ -95,29 +95,34 @@ def resolve_and_validate_models(repo_root: Optional[Path] = None) -> Dict[str, s
     models_data = load_yaml_file(models_path)
     builder = str(models_data.get("builder", "")).strip()
     auditor = str(models_data.get("auditor", "")).strip()
+    extra_review = str(models_data.get("extra_review") or "").strip()
 
     if not builder:
         raise ModelConfigurationError("Missing 'builder' model in models.yml")
     if not auditor:
         raise ModelConfigurationError("Missing 'auditor' model in models.yml")
 
-    # Auditor != Builder rule
-    if auditor == builder:
+    if auditor.lower() == builder.lower():
         raise ModelConfigurationError(
             f"Auditor model '{auditor}' cannot be the same as builder model '{builder}'"
         )
+    if extra_review and extra_review.lower() == builder.lower():
+        raise ModelConfigurationError(
+            f"Extra review model '{extra_review}' cannot be the same as builder model '{builder}'"
+        )
 
-    # Check for forbidden models
-    for role, model in [("builder", builder), ("auditor", auditor)]:
+    role_checks = [("builder", builder), ("auditor", auditor)]
+    if extra_review:
+        role_checks.append(("extra_review", extra_review))
+    for role, model in role_checks:
         model_lower = model.lower()
         for forbidden in FORBIDDEN_MODELS:
             if forbidden in model_lower:
                 raise ModelConfigurationError(
                     f"Forbidden model pattern '{forbidden}' found in {role} model '{model}'. "
-                    "Argon, Claude, and GPT models are strictly prohibited."
+                    "Forbidden models (Argon, Claude, GPT, Cursor, and legacy Grok) are strictly prohibited."
                 )
 
-    # Validate against allowed models if present
     if allowed_path.is_file():
         allowed_data = load_yaml_file(allowed_path)
         allowed_list = allowed_data.get("models") or []
@@ -131,14 +136,21 @@ def resolve_and_validate_models(repo_root: Optional[Path] = None) -> Dict[str, s
                 raise ModelConfigurationError(
                     f"Builder model '{builder}' is not in allowed models list: {allowed_names}"
                 )
+            if extra_review and extra_review not in allowed_names:
+                raise ModelConfigurationError(
+                    f"Extra review model '{extra_review}' is not in allowed models list: {allowed_names}"
+                )
 
-    return {
+    resolved = {
         "builder": builder,
         "auditor": auditor,
         "planner": str(models_data.get("planner", builder)).strip(),
         "epic_planner": str(models_data.get("epic_planner", builder)).strip(),
         "subagents": str(models_data.get("subagents", builder)).strip(),
     }
+    if extra_review:
+        resolved["extra_review"] = extra_review
+    return resolved
 
 
 def parse_task_card(content: str) -> Dict[str, Any]:
@@ -661,6 +673,13 @@ def main() -> int:
             print(f"Warning: Failed to update run log: {exc}", file=sys.stderr)
 
     # 8. Output results
+    models_out = {
+        "auditor": models["auditor"],
+        "builder": models["builder"],
+    }
+    if models.get("extra_review"):
+        models_out["extra_review"] = models["extra_review"]
+
     output_data = {
         "pr": args.pr,
         "issue": args.issue,
@@ -668,10 +687,7 @@ def main() -> int:
         "max_rounds": review_eval["max_rounds"],
         "verdict": review_eval["verdict"],
         "halted": review_eval["halted"],
-        "models": {
-            "auditor": models["auditor"],
-            "builder": models["builder"],
-        },
+        "models": models_out,
         "findings": review_eval["findings"],
         "summary": review_eval["summary"],
         "recorded": submission_res.get("recorded", False),

@@ -1,0 +1,68 @@
+{
+  "issue": "296",
+  "rating": "medium",
+  "risk_tier": "high-risk",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Code changes align directly with ticket scope: Switchable gemini, grok, and gemini-grok model templates (#296)"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Touches protected agent control plane path: .agents/agents/review.md (ADR 0001)",
+        "Touches protected rules control plane path: .agents/rules/factory.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/setup-models/SKILL.md (ADR 0001)",
+        "Touches protected factory config path: .factory/template-sync.json",
+        "Touches protected skill evolution / control plane path: AGENTS.md (ADR 0001)",
+        "Touches protected model configuration: models.allowed.yml",
+        "Touches protected model configuration: models.yml",
+        "Touches protected script automation path: scripts/classify_pr_risk.py",
+        "Touches protected script automation path: scripts/lint_factory.py",
+        "Touches protected script automation path: scripts/review_pr.py",
+        "Touches protected script automation path: scripts/run_audit.py",
+        "Touches protected script automation path: scripts/score_pr.py",
+        "Touches protected script automation path: scripts/setup-models.sh",
+        "Touches protected script automation path: scripts/validate_models.py",
+        "Touches protected model configuration: models.templates.yml",
+        "Touches protected factory config path: .factory/briefs/296.md"
+      ]
+    },
+    "verification": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Independent interrogate audit passed with 0 findings (/Users/cesaradalbertochavezcalderon/.gemini/antigravity/worktrees/grok-bot-agent-factory/grok_gemini_model_templates/artifacts/296/audit.json)"
+      ]
+    },
+    "rollback": {
+      "verdict": "medium",
+      "emoji": "\ud83d\udc40",
+      "reasons": [
+        "Configuration change requires operational coordination to roll back"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Exceptions and failure modes are explicitly caught and surfaced"
+      ]
+    }
+  },
+  "ci_snapshot": {
+    "branch": "grok_gemini_model_templates",
+    "pr_number": null,
+    "pr_state": "NO_PR_OPENED_YET_LOCAL_WORKTREE",
+    "checks": [],
+    "local_audit": "PASS (artifacts/296/audit.json; 80+1+96 unit tests, validate_models.py, lint_factory.py, score_pr.py --check-model)",
+    "github_ci": "NOT RUN (uncommitted local worktree changes; no PR opened yet)"
+  },
+  "merge_verdict": "WAIT FOR CÉSAR",
+  "merge_verdict_reason": "ADR 0001 high-risk protected paths touched (models.allowed.yml, models.templates.yml, models.yml, AGENTS.md, .agents/, .factory/, scripts/) and composite merge-risk rating is medium; never auto-merge.",
+  "timestamp": "2026-11-26T17:05:19.502645+00:00"
+}

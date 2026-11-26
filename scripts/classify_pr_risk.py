@@ -59,6 +59,7 @@ HIGH_RISK_EXACT_FILES = {
     # Models & model routing
     "models.yml",
     "models.allowed.yml",
+    "models.templates.yml",
     "AGENTS.md",
     # Package manifests and lockfiles
     "package.json",

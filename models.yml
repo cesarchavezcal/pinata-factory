@@ -1,5 +1,6 @@
 # Model configuration for Grok Bot Agent Factory
 # Run ./scripts/setup-models.sh to change these models.
+# Template: gemini
 builder: gemini-4-neon-medium
 auditor: gemini-4-neon-high
 planner: gemini-4-neon-xhigh

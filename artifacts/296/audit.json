@@ -1,0 +1,55 @@
+{
+  "status": "RUN",
+  "model": "gemini-4-neon-high",
+  "auditor": "gemini-4-neon-high",
+  "builder": "gemini-4-neon-medium",
+  "skill": "interrogate",
+  "verdict": "PASS",
+  "summary": "no verified findings",
+  "reviewer_thread_id": "thread:66abb495-aa96-4264-96a0-58ad7d39b14c",
+  "reviewers": [
+    {
+      "model": "gemini-4-neon-high",
+      "thread_id": "thread:66abb495-aa96-4264-96a0-58ad7d39b14c",
+      "commands": [
+        {
+          "command": "python3 -c 'from pathlib import Path; from scripts.score_pr import score_pr_diff\nfor rel, lineno in [(\"scripts/lint_factory.py\", 65), (\"scripts/lint_factory.py\", 66), (\"scripts/review_pr.py\", 123)]:\n    line = Path(rel).read_text(encoding=\"utf-8\").splitlines()[lineno - 1]\n    diff = f\"diff --git a/{rel} b/{rel}\\n--- a/{rel}\\n+++ b/{rel}\\n@@ -{lineno},1 +{lineno},1 @@\\n+{line}\\n\"\n    res = score_pr_diff(diff, summary=\"feat: add switchable model templates\\n\\nCloses #296\")\n    sc = res[\"score\"]\n    mdl = res[\"model\"]\n    print(f\"{rel}:{lineno}: PASS (score={sc}, model={mdl})\")'",
+          "output": "scripts/lint_factory.py:65: PASS (score=8.5, model=gemini-4-hydrogen-low)\nscripts/lint_factory.py:66: PASS (score=8.5, model=gemini-4-hydrogen-low)\nscripts/review_pr.py:123: PASS (score=8.5, model=gemini-4-hydrogen-low)"
+        },
+        {
+          "command": "python3 scripts/validate_models.py",
+          "output": "✓ models.yml is valid and synchronized:\n  - builder: gemini-4-neon-medium\n  - auditor: gemini-4-neon-high\n  - planner: gemini-4-neon-xhigh\n  - epic_planner: gemini-4-neon-xhigh\n  - subagents: gemini-4-neon-low\n  - scorer: gemini-4-hydrogen-low\n  - briefer: gemini-4-neon-low"
+        },
+        {
+          "command": "python3 scripts/lint_factory.py",
+          "output": "lint_factory exit=0"
+        },
+        {
+          "command": "python3 scripts/lint_factory.py --rules SUBZERO001,SUBZERO004,SUBZERO005,SUBZERO006,SUBZERO007,SUBZERO008,SUBZERO009 models.allowed.yml models.templates.yml models.yml .agents/skills/setup-models/SKILL.md .agents/agents/review.md AGENTS.md scripts/lint_factory.py scripts/setup-models.sh tests/test_lint_factory.py tests/test_formal_smoke.py",
+          "output": "hardened_lint exit=0"
+        },
+        {
+          "command": "python3 scripts/score_pr.py --check-model",
+          "output": "✓ Scorer model 'gemini-4-hydrogen-low' is valid and available."
+        },
+        {
+          "command": "python3 -m unittest -v tests/test_models.py tests/test_lint_factory.py tests/test_score_pr.py tests/test_review_pr.py",
+          "output": "Ran 80 tests in 8.483s\nOK"
+        },
+        {
+          "command": "python3 -m unittest -v tests.test_interrogate_audit.TestInterrogateAuditRunner.test_grok_4_7_and_advisory_extra_review_non_gating",
+          "output": "Ran 1 test in 0.019s\nOK"
+        },
+        {
+          "command": "HOME=/tmp TMPDIR=/private/tmp python3 -m unittest tests/test_classify_pr_risk.py tests/test_validate_pr_proof.py tests/test_quickstart_and_init.py tests/test_changelog.py tests/test_brief_phase.py tests/test_merge_verdict.py tests/test_risk_gated_audit.py",
+          "output": "Ran 96 tests in 0.313s\nOK"
+        }
+      ],
+      "findings": "no verified findings"
+    }
+  ],
+  "findings": [],
+  "timestamp": "2026-11-26T17:02:23Z",
+  "issue": 296,
+  "pr": null
+}
