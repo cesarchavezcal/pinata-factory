@@ -68,6 +68,15 @@ Skills residing strictly inside target project repositories. **Never move or cop
 | Skill Name | Category | Primary Purpose | When to Load |
 | :--- | :--- | :--- | :--- |
 | **`verify-<app>`** | Verification | Project-specific runtime verification test suite | In Review step (required in target repo) |
+| **`copy`** | UX Copy | Short, plain interface copy in Title Case | In Work step when writing UI labels |
+| **`color`** | Design | Contrast ratios, dark mode palettes, semantic tokens | In Work step when adjusting palettes |
+| **`defaults`** | UI Defaults | House defaults for focus, surfaces, forms, hotkeys | In Work step when building controls |
+| **`icons`** | Graphics | Custom project SVG icon creation and morphing | In Work step when missing icons |
+| **`emil-design-eng`**| UI Polish | Interaction polish and micro-interaction details | In Work step for UI polish passes |
+| **`animate`** | Motion | Motion design, timing curves, and exit transitions | In Work step for web animations |
+| **`motion`** | Motion | House motion curves, springs, reduced-motion fallbacks | In Work step for standard UI motion |
+| **`animation-performance`** | Performance | Compositor-only properties, frame budget auditing | In Work/Review step if jank is detected |
+| **`mobile-native`** | Mobile | Native mobile feel (tap highlights, safe areas, 100vh) | In Work step for mobile web surfaces |
 
 ---
 

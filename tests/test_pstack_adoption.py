@@ -51,7 +51,6 @@ STAGE_AGENT_EXPECTED_SKILLS = {
         "wayfinder",
         "grill-with-docs",
         "domain-modeling",
-        "interface-engineering",
         "to-spec",
         "to-tickets",
         "reframe",
@@ -60,9 +59,6 @@ STAGE_AGENT_EXPECTED_SKILLS = {
     },
     "work": {"tdd", "poteto-mode", "blast-radius", "unslop"},
     "review": {
-        "break-ui",
-        "match",
-        "viewports",
         "review-pr",
         "interrogate",
         "arena",
