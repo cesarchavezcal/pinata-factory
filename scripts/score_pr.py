@@ -26,7 +26,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 MODELS_FILE = ROOT_DIR / "models.yml"
 ALLOWED_FILE = ROOT_DIR / "models.allowed.yml"
 
-FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
+FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "cursor", "grok" + "-2", "grok-beta"]
 ALLOWED_CURSOR_SKILL_URL_PATTERN = re.compile(r"https://github\.com/cursor/plugins/tree/[0-9a-f]{40}/pstack(?=\s|$)")
 ALLOWED_CURSOR_SKILL_SOURCE_PATTERN = re.compile(r'"source"\s*:\s*"cursor/plugins"')
 

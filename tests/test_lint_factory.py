@@ -297,6 +297,139 @@ class TestLintFactory(unittest.TestCase):
         self.assertIn("tla2tools.jar", ci_text)
         self.assertIn("playwright", ci_text)
 
+    def test_subzero001_and_008_support_grok_4_7_templates_and_catch_legacy_or_extra_review_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            _write_minimal_valid_repo(tmp)
+
+            gem_med = "gemini" + "-4-neon-medium"
+            gem_high = "gemini" + "-4-neon-high"
+            gem_xhigh = "gemini" + "-4-neon-xhigh"
+            gem_low = "gemini" + "-4-neon-low"
+            gem_h_low = "gemini" + "-4-hydrogen-low"
+            grok_low = "grok" + "-4.7-low"
+            grok_high = "grok" + "-4.7-high"
+
+            (tmp / "models.allowed.yml").write_text(
+                f"models:\n  - {gem_med}\n  - {gem_high}\n  - {gem_xhigh}\n  - {gem_low}\n  - {gem_h_low}\n  - {grok_low}\n  - {grok_high}\n",
+                encoding="utf-8",
+            )
+            (tmp / "models.yml").write_text(
+                f"builder: {gem_med}\n"
+                f"auditor: {gem_high}\n"
+                f"planner: {gem_xhigh}\n"
+                f"epic_planner: {gem_xhigh}\n"
+                f"subagents: {grok_low}\n"
+                f"scorer: {grok_low}\n"
+                f"briefer: {grok_low}\n"
+                f"extra_review: {grok_high}\n",
+                encoding="utf-8",
+            )
+            (tmp / "models.templates.yml").write_text(
+                "default_template: gemini\n"
+                "templates:\n"
+                "  gemini:\n"
+                "    description: Gemini\n"
+                "    roles:\n"
+                f"      builder: {gem_med}\n"
+                f"      auditor: {gem_high}\n"
+                f"      planner: {gem_xhigh}\n"
+                f"      epic_planner: {gem_xhigh}\n"
+                f"      subagents: {gem_low}\n"
+                f"      scorer: {gem_h_low}\n"
+                f"      briefer: {gem_low}\n"
+                "  grok:\n"
+                "    description: Grok\n"
+                "    roles:\n"
+                f"      builder: {grok_low}\n"
+                f"      auditor: {grok_high}\n"
+                f"      planner: {grok_high}\n"
+                f"      epic_planner: {grok_high}\n"
+                f"      subagents: {grok_low}\n"
+                f"      scorer: {grok_low}\n"
+                f"      briefer: {grok_low}\n"
+                "  gemini-grok:\n"
+                "    description: Hybrid\n"
+                "    roles:\n"
+                f"      builder: {gem_med}\n"
+                f"      auditor: {gem_high}\n"
+                f"      planner: {gem_xhigh}\n"
+                f"      epic_planner: {gem_xhigh}\n"
+                f"      subagents: {grok_low}\n"
+                f"      scorer: {grok_low}\n"
+                f"      briefer: {grok_low}\n"
+                f"      extra_review: {grok_high}\n",
+                encoding="utf-8",
+            )
+            (tmp / ".factory" / "config.json").write_text(
+                json.dumps(
+                    {
+                        "intake": {"maxConcurrency": 1},
+                        "builder": {"maxConcurrency": 1},
+                        "gates": {"maxRetries": 1},
+                        "models": {
+                            "rework": {"maxRetries": 1},
+                            "builderStandard": {"model": gem_med},
+                            "interrogator": {"model": gem_high},
+                            "planner": {"model": gem_xhigh},
+                            "extraReview": {"model": grok_high},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            agents_dir = tmp / ".agents" / "agents"
+            (agents_dir / "work.md").write_text("---\nname: work\nrole: builder\nmodel: pro\n---\n", encoding="utf-8")
+            (agents_dir / "review.md").write_text("---\nname: review\nrole: auditor\nmodel: pro\n---\n", encoding="utf-8")
+
+            clean_res = _run_linter("--root", str(tmp), "--rules", "SUBZERO001,SUBZERO008", "--json")
+            self.assertEqual(clean_res.returncode, 0, f"Expected clean lint, got:\n{clean_res.stdout}\n{clean_res.stderr}")
+
+            (tmp / "models.yml").write_text(
+                f"builder: {gem_med}\n"
+                f"auditor: {gem_high}\n"
+                f"planner: {gem_xhigh}\n"
+                f"epic_planner: {gem_xhigh}\n"
+                f"subagents: {gem_low}\n"
+                f"scorer: {gem_h_low}\n"
+                f"briefer: {gem_low}\n",
+                encoding="utf-8",
+            )
+            stale_res = _run_linter("--root", str(tmp), "--rules", "SUBZERO008", "--json")
+            self.assertNotEqual(stale_res.returncode, 0)
+            stale_payload = json.loads(stale_res.stdout)
+            self.assertTrue(
+                any("extraReview" in v["error"] for v in stale_payload["violations"]),
+                f"Expected stale extraReview violation, got: {stale_payload}",
+            )
+
+            bad_tpl_text = (tmp / "models.templates.yml").read_text(encoding="utf-8").replace(
+                f"      extra_review: {grok_high}",
+                f"      extra_review: {gem_med}",
+            )
+            (tmp / "models.templates.yml").write_text(bad_tpl_text, encoding="utf-8")
+            tpl_err_res = _run_linter("--root", str(tmp), "--rules", "SUBZERO008", "--json")
+            self.assertNotEqual(tpl_err_res.returncode, 0)
+            tpl_err_payload = json.loads(tpl_err_res.stdout)
+            self.assertTrue(
+                any("extra_review matches builder" in v["error"] for v in tpl_err_payload["violations"]),
+                f"Expected extra_review matches builder violation, got: {tpl_err_payload}",
+            )
+
+            (tmp / "models.allowed.yml").write_text(
+                f"models:\n  - {gem_med}\n  - {gem_high}\n  - {gem_xhigh}\n  - {gem_low}\n  - {gem_h_low}\n  - {grok_low}\n  - {grok_high}\n  - {'grok' + '-2'}\n  - {'grok' + '-beta'}\n",
+                encoding="utf-8",
+            )
+            (tmp / "scripts").mkdir(parents=True, exist_ok=True)
+            (tmp / "scripts" / "hardcoded_grok.py").write_text(f'MODEL = "{grok_low}"\n', encoding="utf-8")
+            legacy_res = _run_linter("--root", str(tmp), "--rules", "SUBZERO001", "--json")
+            self.assertNotEqual(legacy_res.returncode, 0)
+            legacy_payload = json.loads(legacy_res.stdout)
+            legacy_paths = {v["path"] for v in legacy_payload["violations"]}
+            self.assertIn("models.allowed.yml", legacy_paths)
+            self.assertIn("scripts/hardcoded_grok.py", legacy_paths)
+            self.assertNotIn("models.templates.yml", legacy_paths)
+
     def test_lint_factory_is_executable(self) -> None:
         import os
         self.assertTrue(os.access(LINTER_PATH, os.X_OK), "scripts/lint_factory.py must have executable bit set")

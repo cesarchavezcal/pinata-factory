@@ -12,3 +12,6 @@ models:
   - gemini-4-neon-medium
   - gemini-4-neon-high
   - gemini-4-neon-xhigh
+  # Grok models
+  - grok-4.7-low
+  - grok-4.7-high

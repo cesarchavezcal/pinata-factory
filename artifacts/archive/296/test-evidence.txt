@@ -1,0 +1,224 @@
+=== 1. Baseline Validators, Structural Lint & Scorer Repro Check ===
+$ python3 scripts/validate_models.py
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+$ python3 scripts/lint_factory.py
+lint_factory exit=0
+$ python3 scripts/lint_factory.py --rules SUBZERO001,SUBZERO004,SUBZERO005,SUBZERO006,SUBZERO007,SUBZERO008,SUBZERO009 models.allowed.yml models.templates.yml models.yml .agents/skills/setup-models/SKILL.md .agents/agents/review.md AGENTS.md scripts/lint_factory.py scripts/setup-models.sh tests/test_lint_factory.py tests/test_formal_smoke.py
+hardened lint exit=0
+$ python3 scripts/score_pr.py --check-model
+✓ Scorer model 'gemini-4-hydrogen-low' is valid and available.
+$ python3 -c '<score_pr_diff probe on scripts/lint_factory.py:65-66 & scripts/review_pr.py:123>'
+scripts/lint_factory.py:65: PASS (score=8.5)
+scripts/lint_factory.py:66: PASS (score=8.5)
+scripts/review_pr.py:123: PASS (score=8.5)
+
+=== 2. Manual Template Switching Verification ===
+$ ./scripts/setup-models.sh --list-templates
+gemini (default) (active)
+  description: Default Gemini-only template balancing neon planning/coding with hydrogen scoring
+  planner: gemini-4-neon-xhigh
+  epic_planner: gemini-4-neon-xhigh
+  builder: gemini-4-neon-medium
+  auditor: gemini-4-neon-high
+  scorer: gemini-4-hydrogen-low
+  subagents: gemini-4-neon-low
+  briefer: gemini-4-neon-low
+grok
+  description: Pure Grok 4.7 template pairing low-tier execution with high-tier planning and review
+  planner: grok-4.7-high
+  epic_planner: grok-4.7-high
+  builder: grok-4.7-low
+  auditor: grok-4.7-high
+  scorer: grok-4.7-low
+  subagents: grok-4.7-low
+  briefer: grok-4.7-low
+gemini-grok
+  description: Hybrid Gemini + Grok 4.7 template with optional non-gating Grok advisory review
+  planner: gemini-4-neon-xhigh
+  epic_planner: gemini-4-neon-xhigh
+  builder: gemini-4-neon-medium
+  auditor: gemini-4-neon-high
+  scorer: grok-4.7-low
+  subagents: grok-4.7-low
+  briefer: grok-4.7-low
+  extra_review: grok-4.7-high
+$ ./scripts/setup-models.sh --template grok
+✓ models.yml is valid and synchronized:
+  - builder: grok-4.7-low
+  - auditor: grok-4.7-high
+  - planner: grok-4.7-high
+  - epic_planner: grok-4.7-high
+  - subagents: grok-4.7-low
+  - scorer: grok-4.7-low
+  - briefer: grok-4.7-low
+✓ Successfully configured models in models.yml
+$ ./scripts/setup-models.sh --template gemini-grok
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: grok-4.7-low
+  - scorer: grok-4.7-low
+  - briefer: grok-4.7-low
+  - extra_review: grok-4.7-high
+✓ Successfully configured models in models.yml
+$ ./scripts/setup-models.sh --template gemini
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+# Model configuration for Grok Bot Agent Factory
+# Run ./scripts/setup-models.sh to change these models.
+# Template: gemini
+builder: gemini-4-neon-medium
+auditor: gemini-4-neon-high
+planner: gemini-4-neon-xhigh
+epic_planner: gemini-4-neon-xhigh
+subagents: gemini-4-neon-low
+scorer: gemini-4-hydrogen-low
+briefer: gemini-4-neon-low
+
+=== 3. Targeted Unit Test Suites ===
+$ python3 -m unittest -v tests/test_models.py tests/test_lint_factory.py tests/test_score_pr.py tests/test_review_pr.py
+test_scan_for_hardcoded_slugs_excludes_docs_planning (tests.test_models.TestHardcodedSlugScan.test_scan_for_hardcoded_slugs_excludes_docs_planning) ... ok
+test_scan_for_hardcoded_slugs_still_scans_non_planning_docs (tests.test_models.TestHardcodedSlugScan.test_scan_for_hardcoded_slugs_still_scans_non_planning_docs) ... ok
+test_agent_frontmatter_generated_from_models_yml (tests.test_models.TestModelsConfig.test_agent_frontmatter_generated_from_models_yml) ... ok
+test_allowed_models_file_exists_and_valid (tests.test_models.TestModelsConfig.test_allowed_models_file_exists_and_valid) ... ok
+test_default_models_yml_valid (tests.test_models.TestModelsConfig.test_default_models_yml_valid) ... ok
+test_scan_for_hardcoded_slugs_detects_slug_with_file_and_line (tests.test_models.TestModelsConfig.test_scan_for_hardcoded_slugs_detects_slug_with_file_and_line) ... ok
+test_setup_script_cli (tests.test_models.TestModelsConfig.test_setup_script_cli) ... ✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+ok
+test_setup_script_interactive (tests.test_models.TestModelsConfig.test_setup_script_interactive) ... ✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+ok
+test_setup_script_templates_and_extra_review (tests.test_models.TestModelsConfig.test_setup_script_templates_and_extra_review) ... ok
+test_stage_agents_frontmatter_synced_and_exempt_from_hardcoded_slug_scan (tests.test_models.TestModelsConfig.test_stage_agents_frontmatter_synced_and_exempt_from_hardcoded_slug_scan) ... ok
+test_stage_agents_synced_and_cursor_retired (tests.test_models.TestModelsConfig.test_stage_agents_synced_and_cursor_retired) ... ok
+test_sync_orchestrator_models_parsing_and_fallback (tests.test_models.TestModelsConfig.test_sync_orchestrator_models_parsing_and_fallback) ... ok
+test_templates_registry_sync_manifest_and_high_risk (tests.test_models.TestModelsConfig.test_templates_registry_sync_manifest_and_high_risk) ... ok
+test_validate_templates_and_config_sync_extra_review (tests.test_models.TestModelsConfig.test_validate_templates_and_config_sync_extra_review) ... ok
+test_validation_accepts_grok_4_7_and_extra_review_but_rejects_extra_review_conflicts (tests.test_models.TestModelsConfig.test_validation_accepts_grok_4_7_and_extra_review_but_rejects_extra_review_conflicts) ... ok
+test_validation_rejects_auditor_equal_builder (tests.test_models.TestModelsConfig.test_validation_rejects_auditor_equal_builder) ... ok
+test_validation_rejects_forbidden_and_legacy_models (tests.test_models.TestModelsConfig.test_validation_rejects_forbidden_and_legacy_models) ... ok
+test_validation_rejects_missing_role (tests.test_models.TestModelsConfig.test_validation_rejects_missing_role) ... ok
+test_validation_rejects_unauthorized_model (tests.test_models.TestModelsConfig.test_validation_rejects_unauthorized_model) ... ok
+test_validation_rejects_unauthorized_models (tests.test_models.TestModelsConfig.test_validation_rejects_unauthorized_models) ... ok
+test_allowed_models_contains_only_gemini (tests.test_models.TestPotetoHardeningModelRules.test_allowed_models_contains_only_gemini) ... ok
+test_run_audit_has_no_hardcoded_machine_path (tests.test_models.TestPotetoHardeningModelRules.test_run_audit_has_no_hardcoded_machine_path) ... ok
+test_work_item_schema_max_retries_is_one (tests.test_models.TestPotetoHardeningModelRules.test_work_item_schema_max_retries_is_one) ... ok
+test_ci_workflow_wires_linter_typing_and_formal_verify (tests.test_lint_factory.TestLintFactory.test_ci_workflow_wires_linter_typing_and_formal_verify) ... ok
+test_default_pr1_ci_profile_passes_on_clean_repo (tests.test_lint_factory.TestLintFactory.test_default_pr1_ci_profile_passes_on_clean_repo) ... ok
+test_lint_factory_is_executable (tests.test_lint_factory.TestLintFactory.test_lint_factory_is_executable) ... ok
+test_list_rules_includes_subzero001_through_009 (tests.test_lint_factory.TestLintFactory.test_list_rules_includes_subzero001_through_009) ... ok
+test_skills_catalog_and_index_pass_subzero006 (tests.test_lint_factory.TestLintFactory.test_skills_catalog_and_index_pass_subzero006) ... ok
+test_subzero001_006_008_detect_historical_model_path_and_drift_bugs (tests.test_lint_factory.TestLintFactory.test_subzero001_006_008_detect_historical_model_path_and_drift_bugs) ... ok
+test_subzero001_and_008_support_grok_4_7_templates_and_catch_legacy_or_extra_review_drift (tests.test_lint_factory.TestLintFactory.test_subzero001_and_008_support_grok_4_7_templates_and_catch_legacy_or_extra_review_drift) ... ok
+test_subzero002_003_009_detect_gh_bypass_shared_state_writes_and_workflow_injection (tests.test_lint_factory.TestLintFactory.test_subzero002_003_009_detect_gh_bypass_shared_state_writes_and_workflow_injection) ... ok
+test_subzero004_005_007_detect_noise_comments_swallowed_errors_and_prose_pinning (tests.test_lint_factory.TestLintFactory.test_subzero004_005_007_detect_noise_comments_swallowed_errors_and_prose_pinning) ... ok
+test_check_scorer_availability_halts_on_unavailability (tests.test_score_pr.TestScorePR.test_check_scorer_availability_halts_on_unavailability) ... ok
+test_check_scorer_availability_success (tests.test_score_pr.TestScorePR.test_check_scorer_availability_success) ... ok
+test_default_scorer_model_is_gemini_flash_low (tests.test_score_pr.TestScorePR.test_default_scorer_model_is_gemini_flash_low) ... ok
+test_forbidden_models_rejected (tests.test_score_pr.TestScorePR.test_forbidden_models_rejected) ... ok
+test_format_pr_score_markdown (tests.test_score_pr.TestScorePR.test_format_pr_score_markdown) ... ok
+test_grok_4_7_scorer_accepted_while_unlisted_and_legacy_grok_rejected (tests.test_score_pr.TestScorePR.test_grok_4_7_scorer_accepted_while_unlisted_and_legacy_grok_rejected) ... ok
+test_score_pr_cli_base_and_head (tests.test_score_pr.TestScorePR.test_score_pr_cli_base_and_head) ... ok
+test_score_pr_cli_check_model (tests.test_score_pr.TestScorePR.test_score_pr_cli_check_model) ... ok
+test_score_pr_cli_unavailable_halt (tests.test_score_pr.TestScorePR.test_score_pr_cli_unavailable_halt) ... ok
+test_score_pr_diff_accepts_lint_factory_and_review_pr_forbidden_lines (tests.test_score_pr.TestScorePR.test_score_pr_diff_accepts_lint_factory_and_review_pr_forbidden_lines) ... ok
+test_score_pr_diff_allows_cursor_plugins_source_and_rejects_forbidden_models (tests.test_score_pr.TestScorePR.test_score_pr_diff_allows_cursor_plugins_source_and_rejects_forbidden_models) ... ok
+test_score_pr_diff_clean_slice (tests.test_score_pr.TestScorePR.test_score_pr_diff_clean_slice) ... ok
+test_score_pr_diff_large_and_missing_tests (tests.test_score_pr.TestScorePR.test_score_pr_diff_large_and_missing_tests) ... ok
+test_score_pr_diff_rejects_cursor_plugins_url_and_token_merge_bypasses (tests.test_score_pr.TestScorePR.test_score_pr_diff_rejects_cursor_plugins_url_and_token_merge_bypasses) ... ok
+test_cli_execution_dry_run_json (tests.test_review_pr.TestReviewPrEngine.test_cli_execution_dry_run_json) ... ok
+test_cli_execution_halted_exit_code_2 (tests.test_review_pr.TestReviewPrEngine.test_cli_execution_halted_exit_code_2) ... ok
+test_count_existing_reviews_default (tests.test_review_pr.TestReviewPrEngine.test_count_existing_reviews_default) ... ok
+test_count_existing_reviews_from_pr_body (tests.test_review_pr.TestReviewPrEngine.test_count_existing_reviews_from_pr_body) ... ok
+test_count_existing_reviews_from_run_log (tests.test_review_pr.TestReviewPrEngine.test_count_existing_reviews_from_run_log) ... ok
+test_evaluate_review_approval (tests.test_review_pr.TestReviewPrEngine.test_evaluate_review_approval) ... ok
+test_evaluate_review_max_rounds_escalation (tests.test_review_pr.TestReviewPrEngine.test_evaluate_review_max_rounds_escalation) ... ok
+test_evaluate_review_missing_test_evidence (tests.test_review_pr.TestReviewPrEngine.test_evaluate_review_missing_test_evidence) ... ok
+test_evaluate_review_test_failure (tests.test_review_pr.TestReviewPrEngine.test_evaluate_review_test_failure) ... ok
+test_evaluate_review_violates_dont_touch (tests.test_review_pr.TestReviewPrEngine.test_evaluate_review_violates_dont_touch) ... ok
+test_fetch_issue_body_with_repo (tests.test_review_pr.TestReviewPrEngine.test_fetch_issue_body_with_repo) ... ok
+test_fetch_pr_body_with_repo (tests.test_review_pr.TestReviewPrEngine.test_fetch_pr_body_with_repo) ... ok
+test_fetch_pr_diff_with_repo (tests.test_review_pr.TestReviewPrEngine.test_fetch_pr_diff_with_repo) ... ok
+test_no_gh_pr_review_or_tokens_in_engine_code (tests.test_review_pr.TestReviewPrEngine.test_no_gh_pr_review_or_tokens_in_engine_code) ... ok
+test_parse_diff_files (tests.test_review_pr.TestReviewPrEngine.test_parse_diff_files) ... ok
+test_parse_task_card_missing_sections (tests.test_review_pr.TestReviewPrEngine.test_parse_task_card_missing_sections) ... ok
+test_parse_task_card_valid (tests.test_review_pr.TestReviewPrEngine.test_parse_task_card_valid) ... ok
+test_record_pr_review_in_body_approve (tests.test_review_pr.TestReviewPrEngine.test_record_pr_review_in_body_approve) ... ok
+test_record_pr_review_in_body_dry_run (tests.test_review_pr.TestReviewPrEngine.test_record_pr_review_in_body_dry_run) ... ok
+test_record_pr_review_in_body_request_changes (tests.test_review_pr.TestReviewPrEngine.test_record_pr_review_in_body_request_changes) ... ok
+test_record_pr_review_in_body_with_repo (tests.test_review_pr.TestReviewPrEngine.test_record_pr_review_in_body_with_repo) ... ok
+test_resolve_and_validate_models_success (tests.test_review_pr.TestReviewPrEngine.test_resolve_and_validate_models_success) ... ok
+test_resolve_models_accepts_grok_4_7_and_extra_review_and_rejects_conflicts (tests.test_review_pr.TestReviewPrEngine.test_resolve_models_accepts_grok_4_7_and_extra_review_and_rejects_conflicts) ... ok
+test_resolve_models_fails_if_auditor_equals_builder (tests.test_review_pr.TestReviewPrEngine.test_resolve_models_fails_if_auditor_equals_builder) ... ok
+test_resolve_models_rejects_forbidden_models (tests.test_review_pr.TestReviewPrEngine.test_resolve_models_rejects_forbidden_models) ... ok
+test_update_pr_body_with_verdict_append (tests.test_review_pr.TestReviewPrEngine.test_update_pr_body_with_verdict_append) ... ok
+test_update_pr_body_with_verdict_replace (tests.test_review_pr.TestReviewPrEngine.test_update_pr_body_with_verdict_replace) ... ok
+test_auditor_model_and_invariants (tests.test_review_pr.TestReviewPrSkill.test_auditor_model_and_invariants) ... ok
+test_communication_and_branch_invariants (tests.test_review_pr.TestReviewPrSkill.test_communication_and_branch_invariants) ... ok
+test_frontmatter_metadata (tests.test_review_pr.TestReviewPrSkill.test_frontmatter_metadata) ... ok
+test_max_rounds_loop_guard (tests.test_review_pr.TestReviewPrSkill.test_max_rounds_loop_guard) ... ok
+test_pr_body_review_verdict_and_account_identity (tests.test_review_pr.TestReviewPrSkill.test_pr_body_review_verdict_and_account_identity) ... ok
+test_skill_file_exists (tests.test_review_pr.TestReviewPrSkill.test_skill_file_exists) ... ok
+test_task_card_and_diff_reading (tests.test_review_pr.TestReviewPrSkill.test_task_card_and_diff_reading) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 9.021s
+
+OK
+
+$ python3 -m unittest -v tests.test_interrogate_audit.TestInterrogateAuditRunner.test_grok_4_7_and_advisory_extra_review_non_gating
+test_grok_4_7_and_advisory_extra_review_non_gating (tests.test_interrogate_audit.TestInterrogateAuditRunner.test_grok_4_7_and_advisory_extra_review_non_gating) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.020s
+
+OK
+
+$ TMPDIR=/private/tmp python3 -m unittest tests/test_classify_pr_risk.py tests/test_validate_pr_proof.py tests/test_quickstart_and_init.py tests/test_changelog.py tests/test_brief_phase.py tests/test_merge_verdict.py tests/test_risk_gated_audit.py
+................................................................................................
+----------------------------------------------------------------------
+Ran 96 tests in 0.318s
+
+OK
+
+=== 4. Final Post-Test State Check ===
+✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Scorer model 'gemini-4-hydrogen-low' is valid and available.

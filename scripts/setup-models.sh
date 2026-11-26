@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # `setup-models.sh` — Model configuration setup script for Grok Bot Agent Factory.
-# Prompts for builder and auditor models (must differ), defaulting planner, epic_planner,
-# and subagents to builder unless explicitly changed. Writes to models.yml at repo root.
+# Supports template presets (`--list-templates`, `--template <name>`), non-interactive
+# CLI flags, and guided interactive model selection. Writes to models.yml at repo root.
 #
 # Usage:
 #   ./scripts/setup-models.sh                     # Interactive or uses defaults if non-interactive
-#   ./scripts/setup-models.sh --defaults          # Writes default models without prompting
-#   ./scripts/setup-models.sh --builder <model> --auditor <model> [--planner <m>] [--epic-planner <m>] [--subagents <m>]
+#   ./scripts/setup-models.sh --defaults          # Applies default template from models.templates.yml
+#   ./scripts/setup-models.sh --list-templates    # Lists available templates and marks active preset
+#   ./scripts/setup-models.sh --template <name>   # Applies a named preset from models.templates.yml
+#   ./scripts/setup-models.sh --builder <model> --auditor <model> [--planner <m>] [--epic-planner <m>] [--subagents <m>] [--scorer <m>] [--briefer <m>] [--extra-review <m>]
 
 set -euo pipefail
 
@@ -15,13 +17,13 @@ cd "$ROOT_DIR"
 
 ALLOWED_FILE="$ROOT_DIR/models.allowed.yml"
 MODELS_FILE="$ROOT_DIR/models.yml"
+TEMPLATES_FILE="$ROOT_DIR/models.templates.yml"
 
 if [ ! -f "$ALLOWED_FILE" ]; then
   echo "Error: Allowed models file not found at $ALLOWED_FILE" >&2
   exit 1
 fi
 
-# If --from-orchestrator was passed in args, sync before reading allowed models
 for arg in "$@"; do
   if [ "$arg" = "--from-orchestrator" ]; then
     if [ -f "$ROOT_DIR/scripts/sync_orchestrator_models.py" ]; then
@@ -31,19 +33,18 @@ for arg in "$@"; do
   fi
 done
 
-# Load allowed models into bash array using python3
 ALLOWED_MODELS=()
 while IFS='' read -r line; do
   [ -n "$line" ] && ALLOWED_MODELS+=("$line")
 done < <(python3 -c "
-import yaml
-with open('$ALLOWED_FILE') as f:
+import sys, yaml
+with open(sys.argv[1], encoding='utf-8') as f:
     data = yaml.safe_load(f)
 models = data.get('models', []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
 for m in models:
     if m:
         print(str(m).strip())
-")
+" "$ALLOWED_FILE")
 
 if [ "${#ALLOWED_MODELS[@]}" -eq 0 ]; then
   echo "Error: No allowed models defined in $ALLOWED_FILE" >&2
@@ -68,18 +69,16 @@ DEFAULT_SUBAGENTS=""
 DEFAULT_SCORER=""
 DEFAULT_BRIEFER=""
 
-# If models.yml already exists, read existing values for defaults
 if [ -f "$MODELS_FILE" ]; then
-  DEFAULT_BUILDER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('builder', ''))" 2>/dev/null || echo "")"
-  DEFAULT_AUDITOR="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('auditor', ''))" 2>/dev/null || echo "")"
-  DEFAULT_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('planner', ''))" 2>/dev/null || echo "")"
-  DEFAULT_EPIC_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('epic_planner', ''))" 2>/dev/null || echo "")"
-  DEFAULT_SUBAGENTS="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('subagents', ''))" 2>/dev/null || echo "")"
-  DEFAULT_SCORER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('scorer', ''))" 2>/dev/null || echo "")"
-  DEFAULT_BRIEFER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('briefer', ''))" 2>/dev/null || echo "")"
+  DEFAULT_BUILDER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('builder', ''))" "$MODELS_FILE" 2>/dev/null || echo "")"
+  DEFAULT_AUDITOR="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('auditor', ''))" "$MODELS_FILE" 2>/dev/null || echo "")"
+  DEFAULT_PLANNER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('planner', ''))" "$MODELS_FILE" 2>/dev/null || echo "")"
+  DEFAULT_EPIC_PLANNER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('epic_planner', ''))" "$MODELS_FILE" 2>/dev/null || echo "")"
+  DEFAULT_SUBAGENTS="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('subagents', ''))" "$MODELS_FILE" 2>/dev/null || echo "")"
+  DEFAULT_SCORER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('scorer', ''))" "$MODELS_FILE" 2>/dev/null || echo "")"
+  DEFAULT_BRIEFER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('briefer', ''))" "$MODELS_FILE" 2>/dev/null || echo "")"
 fi
 
-# Fallback defaults from allowed models list if models.yml is missing
 if [ -z "$DEFAULT_BUILDER" ]; then
   for m in "${ALLOWED_MODELS[@]}"; do
     case "$m" in
@@ -99,48 +98,100 @@ if [ -z "$DEFAULT_BUILDER" ]; then
   [ -z "$DEFAULT_BRIEFER" ] && DEFAULT_BRIEFER="${ALLOWED_MODELS[0]}"
 fi
 
-CHOSEN_BUILDER=""
-CHOSEN_AUDITOR=""
-CHOSEN_PLANNER=""
-CHOSEN_EPIC_PLANNER=""
-CHOSEN_SUBAGENTS=""
-CHOSEN_SCORER=""
-CHOSEN_BRIEFER=""
+ARG_BUILDER=""
+ARG_AUDITOR=""
+ARG_PLANNER=""
+ARG_EPIC_PLANNER=""
+ARG_SUBAGENTS=""
+ARG_SCORER=""
+ARG_BRIEFER=""
+ARG_EXTRA_REVIEW=""
+ARG_EXTRA_REVIEW_SET=0
+SELECTED_TEMPLATE=""
+LIST_TEMPLATES=0
 USE_DEFAULTS=0
 
-# Parse command-line arguments
 while [ $# -gt 0 ]; do
   case "$1" in
     --defaults)
       USE_DEFAULTS=1
       shift
       ;;
+    --list-templates)
+      LIST_TEMPLATES=1
+      shift
+      ;;
+    --template)
+      if [ $# -lt 2 ] || [ -z "${2:-}" ]; then
+        echo "Error: --template requires a non-empty template name." >&2
+        exit 1
+      fi
+      SELECTED_TEMPLATE="$2"
+      shift 2
+      ;;
     --builder)
-      CHOSEN_BUILDER="${2:-}"
+      if [ $# -lt 2 ]; then
+        echo "Error: --builder requires a model argument." >&2
+        exit 1
+      fi
+      ARG_BUILDER="$2"
       shift 2
       ;;
     --auditor)
-      CHOSEN_AUDITOR="${2:-}"
+      if [ $# -lt 2 ]; then
+        echo "Error: --auditor requires a model argument." >&2
+        exit 1
+      fi
+      ARG_AUDITOR="$2"
       shift 2
       ;;
     --planner)
-      CHOSEN_PLANNER="${2:-}"
+      if [ $# -lt 2 ]; then
+        echo "Error: --planner requires a model argument." >&2
+        exit 1
+      fi
+      ARG_PLANNER="$2"
       shift 2
       ;;
     --epic-planner|--epic_planner)
-      CHOSEN_EPIC_PLANNER="${2:-}"
+      if [ $# -lt 2 ]; then
+        echo "Error: $1 requires a model argument." >&2
+        exit 1
+      fi
+      ARG_EPIC_PLANNER="$2"
       shift 2
       ;;
     --subagents)
-      CHOSEN_SUBAGENTS="${2:-}"
+      if [ $# -lt 2 ]; then
+        echo "Error: --subagents requires a model argument." >&2
+        exit 1
+      fi
+      ARG_SUBAGENTS="$2"
       shift 2
       ;;
     --scorer)
-      CHOSEN_SCORER="${2:-}"
+      if [ $# -lt 2 ]; then
+        echo "Error: --scorer requires a model argument." >&2
+        exit 1
+      fi
+      ARG_SCORER="$2"
       shift 2
       ;;
     --briefer)
-      CHOSEN_BRIEFER="${2:-}"
+      if [ $# -lt 2 ]; then
+        echo "Error: --briefer requires a model argument." >&2
+        exit 1
+      fi
+      ARG_BRIEFER="$2"
+      shift 2
+      ;;
+    --extra-review|--extra_review)
+      if [ $# -lt 2 ]; then
+        echo "Error: $1 requires a model argument (pass \"\" to clear)." >&2
+        exit 1
+      fi
+      ARG_EXTRA_REVIEW="$2"
+      ARG_EXTRA_REVIEW_SET=1
       shift 2
       ;;
     --from-orchestrator)
@@ -153,7 +204,9 @@ while [ $# -gt 0 ]; do
       echo "Usage: ./scripts/setup-models.sh [options]"
       echo ""
       echo "Options:"
-      echo "  --defaults                   Apply template defaults from models.yml"
+      echo "  --defaults                   Apply default template from models.templates.yml"
+      echo "  --list-templates             List templates from models.templates.yml with active marker"
+      echo "  --template <name>            Apply a named template from models.templates.yml"
       echo "  --from-orchestrator          Sync allowed models from orchestrator capabilities first"
       echo "  --builder <model>            Builder model"
       echo "  --auditor <model>            Auditor model (must differ from builder)"
@@ -162,6 +215,7 @@ while [ $# -gt 0 ]; do
       echo "  --subagents <model>          Sub-agents model"
       echo "  --scorer <model>             Scorer model"
       echo "  --briefer <model>            Briefer model"
+      echo "  --extra-review <model>       Optional non-gating extra_review model (\"\" to clear)"
       echo "  -h, --help                   Show this help"
       exit 0
       ;;
@@ -172,20 +226,151 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ "$USE_DEFAULTS" -eq 1 ]; then
-  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    git checkout HEAD -- "$MODELS_FILE" 2>/dev/null || true
+if [ "$LIST_TEMPLATES" -eq 1 ]; then
+  if [ ! -f "$TEMPLATES_FILE" ]; then
+    echo "Error: Templates registry not found at $TEMPLATES_FILE" >&2
+    exit 1
   fi
-  CHOSEN_BUILDER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('builder', ''))" 2>/dev/null || echo "$DEFAULT_BUILDER")"
-  CHOSEN_AUDITOR="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('auditor', ''))" 2>/dev/null || echo "$DEFAULT_AUDITOR")"
-  CHOSEN_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('planner', ''))" 2>/dev/null || echo "$CHOSEN_BUILDER")"
-  CHOSEN_EPIC_PLANNER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('epic_planner', ''))" 2>/dev/null || echo "$CHOSEN_BUILDER")"
-  CHOSEN_SUBAGENTS="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('subagents', ''))" 2>/dev/null || echo "$DEFAULT_SUBAGENTS")"
-  CHOSEN_SCORER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('scorer', ''))" 2>/dev/null || echo "$DEFAULT_SCORER")"
-  CHOSEN_BRIEFER="$(python3 -c "import yaml; print(yaml.safe_load(open('$MODELS_FILE')).get('briefer', ''))" 2>/dev/null || echo "$DEFAULT_BRIEFER")"
+  python3 -c "
+import os, sys, yaml
+
+templates_path, models_path = sys.argv[1], sys.argv[2]
+with open(templates_path, encoding='utf-8') as f:
+    tpl_data = yaml.safe_load(f) or {}
+
+templates = tpl_data.get('templates') or {}
+default_name = str(tpl_data.get('default_template') or '').strip()
+
+current = {}
+if os.path.isfile(models_path):
+    with open(models_path, encoding='utf-8') as f:
+        loaded = yaml.safe_load(f)
+        if isinstance(loaded, dict):
+            current = loaded
+
+required_roles = ['builder', 'auditor', 'planner', 'epic_planner', 'subagents', 'scorer', 'briefer']
+role_order = ['planner', 'epic_planner', 'builder', 'auditor', 'scorer', 'subagents', 'briefer', 'extra_review']
+
+for name, spec in templates.items():
+    roles = (spec or {}).get('roles') or {}
+    desc = str((spec or {}).get('description') or '').strip()
+    is_active = bool(current) and all(
+        str(roles.get(r) or '').strip() == str(current.get(r) or '').strip()
+        for r in required_roles
+    ) and (
+        str(roles.get('extra_review') or '').strip() == str(current.get('extra_review') or '').strip()
+    )
+    markers = []
+    if name == default_name:
+        markers.append('(default)')
+    if is_active:
+        markers.append('(active)')
+    marker_suffix = (' ' + ' '.join(markers)) if markers else ''
+    print(f'{name}{marker_suffix}')
+    if desc:
+        print(f'  description: {desc}')
+    for role in role_order:
+        val = str(roles.get(role) or '').strip()
+        if val:
+            print(f'  {role}: {val}')
+" "$TEMPLATES_FILE" "$MODELS_FILE"
+  exit 0
 fi
 
-# Interactive selection helper: all output to stderr except chosen model string
+CHOSEN_BUILDER=""
+CHOSEN_AUDITOR=""
+CHOSEN_PLANNER=""
+CHOSEN_EPIC_PLANNER=""
+CHOSEN_SUBAGENTS=""
+CHOSEN_SCORER=""
+CHOSEN_BRIEFER=""
+CHOSEN_EXTRA_REVIEW=""
+APPLIED_TEMPLATE=""
+
+load_template_roles() {
+  local target_tpl="$1"
+  if [ ! -f "$TEMPLATES_FILE" ]; then
+    echo "Error: Templates registry not found at $TEMPLATES_FILE" >&2
+    exit 1
+  fi
+  local resolved_lines
+  if ! resolved_lines="$(python3 -c "
+import sys, yaml
+
+templates_path, requested = sys.argv[1], sys.argv[2]
+with open(templates_path, encoding='utf-8') as f:
+    data = yaml.safe_load(f) or {}
+
+templates = data.get('templates') or {}
+if requested == '__DEFAULT__':
+    requested = str(data.get('default_template') or '').strip()
+if not requested or requested not in templates:
+    available = ', '.join(templates.keys())
+    sys.stderr.write(f'Error: Unknown template \"{requested}\". Available: {available}\n')
+    sys.exit(1)
+
+roles = (templates[requested] or {}).get('roles') or {}
+print(requested)
+for key in ['builder', 'auditor', 'planner', 'epic_planner', 'subagents', 'scorer', 'briefer', 'extra_review']:
+    print(str(roles.get(key) or '').strip())
+" "$TEMPLATES_FILE" "$target_tpl")"; then
+    exit 1
+  fi
+
+  local parsed=()
+  while IFS='' read -r line; do
+    parsed+=("$line")
+  done <<< "$resolved_lines"
+
+  APPLIED_TEMPLATE="${parsed[0]:-}"
+  CHOSEN_BUILDER="${parsed[1]:-}"
+  CHOSEN_AUDITOR="${parsed[2]:-}"
+  CHOSEN_PLANNER="${parsed[3]:-}"
+  CHOSEN_EPIC_PLANNER="${parsed[4]:-}"
+  CHOSEN_SUBAGENTS="${parsed[5]:-}"
+  CHOSEN_SCORER="${parsed[6]:-}"
+  CHOSEN_BRIEFER="${parsed[7]:-}"
+  CHOSEN_EXTRA_REVIEW="${parsed[8]:-}"
+}
+
+apply_cli_overrides() {
+  [ -n "$ARG_BUILDER" ] && CHOSEN_BUILDER="$ARG_BUILDER"
+  [ -n "$ARG_AUDITOR" ] && CHOSEN_AUDITOR="$ARG_AUDITOR"
+  [ -n "$ARG_PLANNER" ] && CHOSEN_PLANNER="$ARG_PLANNER"
+  [ -n "$ARG_EPIC_PLANNER" ] && CHOSEN_EPIC_PLANNER="$ARG_EPIC_PLANNER"
+  [ -n "$ARG_SUBAGENTS" ] && CHOSEN_SUBAGENTS="$ARG_SUBAGENTS"
+  [ -n "$ARG_SCORER" ] && CHOSEN_SCORER="$ARG_SCORER"
+  [ -n "$ARG_BRIEFER" ] && CHOSEN_BRIEFER="$ARG_BRIEFER"
+  if [ "$ARG_EXTRA_REVIEW_SET" -eq 1 ]; then
+    CHOSEN_EXTRA_REVIEW="$ARG_EXTRA_REVIEW"
+  fi
+}
+
+if [ -n "$SELECTED_TEMPLATE" ]; then
+  load_template_roles "$SELECTED_TEMPLATE"
+  apply_cli_overrides
+elif [ "$USE_DEFAULTS" -eq 1 ]; then
+  if [ -f "$TEMPLATES_FILE" ]; then
+    load_template_roles "__DEFAULT__"
+    apply_cli_overrides
+  else
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+      git checkout HEAD -- "$MODELS_FILE" 2>/dev/null || true
+    fi
+    CHOSEN_BUILDER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('builder', ''))" "$MODELS_FILE" 2>/dev/null || echo "$DEFAULT_BUILDER")"
+    CHOSEN_AUDITOR="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('auditor', ''))" "$MODELS_FILE" 2>/dev/null || echo "$DEFAULT_AUDITOR")"
+    CHOSEN_PLANNER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('planner', ''))" "$MODELS_FILE" 2>/dev/null || echo "$CHOSEN_BUILDER")"
+    CHOSEN_EPIC_PLANNER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('epic_planner', ''))" "$MODELS_FILE" 2>/dev/null || echo "$CHOSEN_BUILDER")"
+    CHOSEN_SUBAGENTS="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('subagents', ''))" "$MODELS_FILE" 2>/dev/null || echo "$DEFAULT_SUBAGENTS")"
+    CHOSEN_SCORER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('scorer', ''))" "$MODELS_FILE" 2>/dev/null || echo "$DEFAULT_SCORER")"
+    CHOSEN_BRIEFER="$(python3 -c "import sys, yaml; print((yaml.safe_load(open(sys.argv[1], encoding='utf-8')) or {}).get('briefer', ''))" "$MODELS_FILE" 2>/dev/null || echo "$DEFAULT_BRIEFER")"
+    CHOSEN_EXTRA_REVIEW=""
+    apply_cli_overrides
+  fi
+else
+  apply_cli_overrides
+fi
+
 select_model() {
   local prompt_label="$1"
   local current_default="$2"
@@ -235,18 +420,15 @@ select_model() {
   done
 }
 
-# Interactive prompts when on TTY or stdin is available and builder/auditor not provided via flags
 if [ -z "$CHOSEN_BUILDER" ] || [ -z "$CHOSEN_AUDITOR" ]; then
   if [ -t 0 ] || [ -p /dev/stdin ] || [ ! -t 0 ]; then
-    # If stdin has input available
-    if [ "$USE_DEFAULTS" -eq 0 ] && [ -t 0 ]; then
+    if [ "$USE_DEFAULTS" -eq 0 ] && [ -z "$SELECTED_TEMPLATE" ] && [ -t 0 ]; then
       echo "============================================================" >&2
       echo "🤖 Grok Bot Agent Factory — Model Setup" >&2
       echo "============================================================" >&2
       [ -z "$CHOSEN_BUILDER" ] && CHOSEN_BUILDER="$(select_model "BUILDER" "$DEFAULT_BUILDER")"
       [ -z "$CHOSEN_AUDITOR" ] && CHOSEN_AUDITOR="$(select_model "AUDITOR" "$DEFAULT_AUDITOR" "$CHOSEN_BUILDER")"
 
-      # Prompt for secondary roles or default to builder
       printf "\nUse '%s' for planner, epic_planner, and subagents? [Y/n]: " "$CHOSEN_BUILDER" >&2
       read -r USE_BUILDER_FOR_ALL || USE_BUILDER_FOR_ALL=""
       if [[ "$USE_BUILDER_FOR_ALL" =~ ^[Nn]$ ]]; then
@@ -264,7 +446,6 @@ if [ -z "$CHOSEN_BUILDER" ] || [ -z "$CHOSEN_AUDITOR" ]; then
   fi
 fi
 
-# Validate builder and auditor
 if ! is_allowed "$CHOSEN_BUILDER"; then
   echo "Error: Builder model '$CHOSEN_BUILDER' is not in allowed models list." >&2
   exit 1
@@ -275,12 +456,11 @@ if ! is_allowed "$CHOSEN_AUDITOR"; then
   exit 1
 fi
 
-if [ "$CHOSEN_BUILDER" = "$CHOSEN_AUDITOR" ]; then
+if [ "$(printf '%s' "$CHOSEN_BUILDER" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$CHOSEN_AUDITOR" | tr '[:upper:]' '[:lower:]')" ]; then
   echo "Error: Auditor model ('$CHOSEN_AUDITOR') must differ from builder model ('$CHOSEN_BUILDER')." >&2
   exit 1
 fi
 
-# Planner, epic_planner, and subagents default to builder unless set
 if [ -z "$CHOSEN_PLANNER" ]; then
   CHOSEN_PLANNER="$CHOSEN_BUILDER"
 fi
@@ -306,29 +486,39 @@ for role_pair in "planner:$CHOSEN_PLANNER" "epic_planner:$CHOSEN_EPIC_PLANNER" "
   fi
 done
 
-# Write models.yml
-cat > "$MODELS_FILE" <<EOF
-# Model configuration for Grok Bot Agent Factory
-# Run ./scripts/setup-models.sh to change these models.
-builder: $CHOSEN_BUILDER
-auditor: $CHOSEN_AUDITOR
-planner: $CHOSEN_PLANNER
-epic_planner: $CHOSEN_EPIC_PLANNER
-subagents: $CHOSEN_SUBAGENTS
-scorer: $CHOSEN_SCORER
-briefer: $CHOSEN_BRIEFER
-EOF
+if [ -n "$CHOSEN_EXTRA_REVIEW" ]; then
+  if ! is_allowed "$CHOSEN_EXTRA_REVIEW"; then
+    echo "Error: Role 'extra_review' model '$CHOSEN_EXTRA_REVIEW' is not in allowed models list." >&2
+    exit 1
+  fi
+  if [ "$(printf '%s' "$CHOSEN_EXTRA_REVIEW" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$CHOSEN_BUILDER" | tr '[:upper:]' '[:lower:]')" ]; then
+    echo "Error: Role 'extra_review' ('$CHOSEN_EXTRA_REVIEW') must differ from builder model ('$CHOSEN_BUILDER')." >&2
+    exit 1
+  fi
+fi
 
-# Synchronize .factory/config.json and .cursor/agents/* from models.yml (#213)
+{
+  echo "# Model configuration for Grok Bot Agent Factory"
+  echo "# Run ./scripts/setup-models.sh to change these models."
+  if [ -n "$APPLIED_TEMPLATE" ]; then
+    echo "# Template: $APPLIED_TEMPLATE"
+  fi
+  echo "builder: $CHOSEN_BUILDER"
+  echo "auditor: $CHOSEN_AUDITOR"
+  echo "planner: $CHOSEN_PLANNER"
+  echo "epic_planner: $CHOSEN_EPIC_PLANNER"
+  echo "subagents: $CHOSEN_SUBAGENTS"
+  echo "scorer: $CHOSEN_SCORER"
+  echo "briefer: $CHOSEN_BRIEFER"
+  if [ -n "$CHOSEN_EXTRA_REVIEW" ]; then
+    echo "extra_review: $CHOSEN_EXTRA_REVIEW"
+  fi
+} > "$MODELS_FILE"
+
 python3 -c "
-import json, os, re
-root = '$ROOT_DIR'
-builder = '$CHOSEN_BUILDER'
-auditor = '$CHOSEN_AUDITOR'
-planner = '$CHOSEN_PLANNER'
-subagents = '$CHOSEN_SUBAGENTS'
+import json, os, sys
+root, builder, auditor, planner, extra_review = sys.argv[1:6]
 
-# 1. Update .factory/config.json
 cfg_path = os.path.join(root, '.factory', 'config.json')
 if os.path.exists(cfg_path):
     with open(cfg_path, 'r', encoding='utf-8') as f:
@@ -344,18 +534,24 @@ if os.path.exists(cfg_path):
     models.setdefault('verifier', {})['model'] = builder
     models.setdefault('interrogator', {})['model'] = auditor
     models.setdefault('planner', {})['model'] = planner
+    if extra_review:
+        models['extraReview'] = {
+            'pool': 'AGY_FAST',
+            'providerInstanceId': 'antigravity',
+            'model': extra_review,
+            'role': 'advisory-review',
+        }
+    else:
+        models.pop('extraReview', None)
     with open(cfg_path, 'w', encoding='utf-8') as f:
         json.dump(cfg, f, indent=2)
         f.write('\n')
 
-# 2. Update .agents/agents/* via validate_models.sync_agent_models
-import sys
 sys.path.insert(0, root)
 from scripts.validate_models import sync_agent_models
 sync_agent_models(root, os.path.join(root, 'models.yml'))
-"
+" "$ROOT_DIR" "$CHOSEN_BUILDER" "$CHOSEN_AUDITOR" "$CHOSEN_PLANNER" "$CHOSEN_EXTRA_REVIEW"
 
-# Validate written configuration
 python3 "$ROOT_DIR/scripts/validate_models.py"
 
 echo "✓ Successfully configured models in models.yml"

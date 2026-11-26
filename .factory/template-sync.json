@@ -16,7 +16,8 @@
     ".factory/work-item.schema.json",
     ".factory/WORK-ITEM.example.json",
     ".factory/schemas/*",
-    "models.allowed.yml"
+    "models.allowed.yml",
+    "models.templates.yml"
   ],
   "preserveLocalPaths": [
     ".factory/config.json",
