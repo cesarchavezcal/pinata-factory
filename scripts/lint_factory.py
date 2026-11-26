@@ -61,8 +61,9 @@ FORBIDDEN_PROVIDER_KEYWORDS = (
     "gpt",
     "openai",
     "anthropic",
-    "grok",
     "cursor",
+    "grok" + "-2",  # forbidden pattern
+    "grok-beta",  # forbidden pattern
 )
 FORBIDDEN_PROVIDER_PATTERN = re.compile(
     rf"(?i)\b(?:{'|'.join(FORBIDDEN_PROVIDER_KEYWORDS)})\b"
@@ -141,6 +142,7 @@ REQUIRED_ROLES = (
     "scorer",
     "briefer",
 )
+OPTIONAL_ROLES = ("extra_review",)
 STAGE_AGENT_ROLES: dict[str, str | None] = {
     "orchestrate.md": None,
     "brief.md": "briefer",
@@ -161,6 +163,7 @@ PR1_CI_HARDENED_PATHS = (
     "SKILL-INDEX.md",
     "models.allowed.yml",
     "models.yml",
+    "models.templates.yml",
     ".factory/work-item.schema.json",
     "scripts/setup-models.sh",
 )
@@ -293,7 +296,7 @@ def _extract_frontmatter(content: str) -> dict[str, Any]:
 def _check_subzero001(root: Path, targets: Sequence[Path]) -> list[Violation]:
     violations: list[Violation] = []
     fix_msg = (
-        "Read role from models.yml via load_models_config() or remove non-Gemini slug "
+        "Read role from models.yml via load_models_config() or remove forbidden slug "
         "from models.allowed.yml (run ./scripts/setup-models.sh --defaults)"
     )
     for path in _iter_files(root, targets, MODEL_SCAN_EXTENSIONS):
@@ -302,7 +305,7 @@ def _check_subzero001(root: Path, targets: Sequence[Path]) -> list[Violation]:
             continue
         if not targets and _is_archived_or_planning(rel):
             continue
-        is_registry = rel in {"models.yml", "models.allowed.yml"}
+        is_registry = rel in {"models.yml", "models.allowed.yml", "models.templates.yml"}
         is_stage_agent = rel.startswith(".agents/agents/") and rel.endswith(".md")
         lines = _read_lines(path)
         for idx, line in enumerate(lines, start=1):
@@ -316,7 +319,7 @@ def _check_subzero001(root: Path, targets: Sequence[Path]) -> list[Violation]:
                             "SUBZERO001",
                             rel,
                             idx,
-                            f"Forbidden non-Gemini model slug '{match.group(0)}'",
+                            f"Forbidden model slug '{match.group(0)}'",
                             fix_msg,
                         )
                     )
@@ -379,6 +382,155 @@ def _check_subzero006(root: Path, targets: Sequence[Path]) -> list[Violation]:
     return violations
 
 
+def _check_templates_drift(
+    templates_path: Path, allowed_models: list[str], fix_cmd: str
+) -> list[Violation]:
+    violations: list[Violation] = []
+    tpl_data = _load_yaml_dict(templates_path)
+    default_tpl = tpl_data.get("default_template")
+    templates_obj = tpl_data.get("templates")
+    if not isinstance(default_tpl, str) or not default_tpl.strip():
+        violations.append(
+            Violation(
+                "SUBZERO008",
+                "models.templates.yml",
+                1,
+                "Config/schema drift (missing default_template)",
+                fix_cmd,
+            )
+        )
+    if not isinstance(templates_obj, dict):
+        violations.append(
+            Violation(
+                "SUBZERO008",
+                "models.templates.yml",
+                1,
+                "Config/schema drift (missing templates mapping)",
+                fix_cmd,
+            )
+        )
+        return violations
+
+    if isinstance(default_tpl, str) and default_tpl.strip() and default_tpl.strip() not in templates_obj:
+        violations.append(
+            Violation(
+                "SUBZERO008",
+                "models.templates.yml",
+                1,
+                f"Config/schema drift (default_template '{default_tpl.strip()}' not in templates)",
+                fix_cmd,
+            )
+        )
+
+    valid_role_keys = set(REQUIRED_ROLES) | set(OPTIONAL_ROLES)
+    for tpl_name, tpl_spec in templates_obj.items():
+        if not isinstance(tpl_spec, dict):
+            violations.append(
+                Violation(
+                    "SUBZERO008",
+                    "models.templates.yml",
+                    1,
+                    f"Config/schema drift (template '{tpl_name}' missing roles mapping)",
+                    fix_cmd,
+                )
+            )
+            continue
+        raw_roles = tpl_spec.get("roles")
+        if not isinstance(raw_roles, dict):
+            violations.append(
+                Violation(
+                    "SUBZERO008",
+                    "models.templates.yml",
+                    1,
+                    f"Config/schema drift (template '{tpl_name}' missing roles mapping)",
+                    fix_cmd,
+                )
+            )
+            continue
+        roles_map: dict[Any, Any] = raw_roles
+        for unknown_key in sorted(str(k) for k in roles_map if str(k) not in valid_role_keys):
+            violations.append(
+                Violation(
+                    "SUBZERO008",
+                    "models.templates.yml",
+                    1,
+                    f"Config/schema drift (template '{tpl_name}' has unknown role '{unknown_key}')",
+                    fix_cmd,
+                )
+            )
+        for req_role in REQUIRED_ROLES:
+            r_val = str(roles_map.get(req_role) or "").strip()
+            if not r_val:
+                violations.append(
+                    Violation(
+                        "SUBZERO008",
+                        "models.templates.yml",
+                        1,
+                        f"Config/schema drift (template '{tpl_name}' missing role '{req_role}')",
+                        fix_cmd,
+                    )
+                )
+            elif allowed_models and r_val not in allowed_models:
+                violations.append(
+                    Violation(
+                        "SUBZERO008",
+                        "models.templates.yml",
+                        1,
+                        f"Config/schema drift (template '{tpl_name}' role '{req_role}' uses unlisted '{r_val}')",
+                        fix_cmd,
+                    )
+                )
+        for opt_role in OPTIONAL_ROLES:
+            opt_raw = roles_map.get(opt_role)
+            opt_val = "" if opt_raw is None else str(opt_raw).strip()
+            if opt_val and allowed_models and opt_val not in allowed_models:
+                violations.append(
+                    Violation(
+                        "SUBZERO008",
+                        "models.templates.yml",
+                        1,
+                        f"Config/schema drift (template '{tpl_name}' role '{opt_role}' uses unlisted '{opt_val}')",
+                        fix_cmd,
+                    )
+                )
+        t_builder = str(roles_map.get("builder") or "").strip()
+        t_auditor = str(roles_map.get("auditor") or "").strip()
+        t_extra = str(roles_map.get("extra_review") or "").strip()
+        t_planner = str(roles_map.get("planner") or "").strip()
+        t_epic = str(roles_map.get("epic_planner") or "").strip()
+        if t_builder and t_auditor and t_builder.lower() == t_auditor.lower():
+            violations.append(
+                Violation(
+                    "SUBZERO008",
+                    "models.templates.yml",
+                    1,
+                    f"Config/schema drift (template '{tpl_name}' auditor matches builder)",
+                    fix_cmd,
+                )
+            )
+        if t_builder and t_extra and t_builder.lower() == t_extra.lower():
+            violations.append(
+                Violation(
+                    "SUBZERO008",
+                    "models.templates.yml",
+                    1,
+                    f"Config/schema drift (template '{tpl_name}' extra_review matches builder)",
+                    fix_cmd,
+                )
+            )
+        if t_planner and t_epic and t_planner.lower() != t_epic.lower():
+            violations.append(
+                Violation(
+                    "SUBZERO008",
+                    "models.templates.yml",
+                    1,
+                    f"Config/schema drift (template '{tpl_name}' epic_planner differs from planner)",
+                    fix_cmd,
+                )
+            )
+    return violations
+
+
 def _check_subzero008(root: Path, targets: Sequence[Path]) -> list[Violation]:
     violations: list[Violation] = []
     fix_cmd = "Run ./scripts/setup-models.sh --sync and align maxRetries=1"
@@ -434,6 +586,35 @@ def _check_subzero008(root: Path, targets: Sequence[Path]) -> list[Violation]:
                         fix_cmd,
                     )
                 )
+            for opt_role in OPTIONAL_ROLES:
+                opt_raw = models_data.get(opt_role)
+                opt_val = "" if opt_raw is None else str(opt_raw).strip()
+                if not opt_val:
+                    continue
+                if allowed_models and opt_val not in allowed_models:
+                    violations.append(
+                        Violation(
+                            "SUBZERO008",
+                            "models.yml",
+                            1,
+                            f"Config/schema drift (role '{opt_role}' uses unlisted '{opt_val}')",
+                            fix_cmd,
+                        )
+                    )
+                if builder_val and opt_val.lower() == builder_val.lower():
+                    violations.append(
+                        Violation(
+                            "SUBZERO008",
+                            "models.yml",
+                            1,
+                            f"Config/schema drift ({opt_role} matches builder)",
+                            fix_cmd,
+                        )
+                    )
+
+    templates_path = root / "models.templates.yml"
+    if templates_path.is_file() and want("models.templates.yml"):
+        violations.extend(_check_templates_drift(templates_path, allowed_models, fix_cmd))
 
     config_path = root / ".factory" / "config.json"
     if config_path.is_file() and want(".factory/config.json"):
@@ -474,6 +655,30 @@ def _check_subzero008(root: Path, targets: Sequence[Path]) -> list[Violation]:
                         fix_cmd,
                     )
                 )
+        expected_extra = str(models_data.get("extra_review") or "").strip()
+        extra_cfg = cfg_models.get("extraReview")
+        if expected_extra:
+            cfg_extra = str(extra_cfg.get("model", "")).strip() if isinstance(extra_cfg, dict) else ""
+            if not cfg_extra or cfg_extra.lower() != expected_extra.lower():
+                violations.append(
+                    Violation(
+                        "SUBZERO008",
+                        ".factory/config.json",
+                        1,
+                        f"Config/schema drift (extraReview='{cfg_extra}' != models.yml extra_review='{expected_extra}')",
+                        fix_cmd,
+                    )
+                )
+        elif "extraReview" in cfg_models:
+            violations.append(
+                Violation(
+                    "SUBZERO008",
+                    ".factory/config.json",
+                    1,
+                    "Config/schema drift (stale models.extraReview present while extra_review is unset)",
+                    fix_cmd,
+                )
+            )
 
     schema_path = root / ".factory" / "work-item.schema.json"
     if schema_path.is_file() and want(".factory/work-item.schema.json"):

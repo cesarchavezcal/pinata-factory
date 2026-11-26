@@ -27,7 +27,10 @@ The strict architectural boundary where `$planner` is permitted to create or mod
 The canonical issue representation in the factory, structured strictly with: `## Goal`, `## Why`, `## Plan`, `## Done when`, `## Don't touch`, `## Open questions`, and a Mexico City timestamp signature. Prevents producer/consumer schema drift across `create_issue`, `brief`, `planner`, and `review`.
 
 #### Model Role
-A capability slot (`briefer`, `planner`, `epic_planner`, `builder`, `auditor`, `scorer`, `subagents`) mapped to a concrete model configuration to separate execution authority from model choice.
+A capability slot (`briefer`, `planner`, `epic_planner`, `builder`, `auditor`, `scorer`, `subagents`, plus optional non-gating advisory `extra_review`) mapped to a concrete model configuration to separate execution authority from model choice.
+
+#### Model Template
+A named preset (`gemini`, `grok`, or `gemini-grok` in `models.templates.yml`) that maps **Model Roles** to allowlisted models for on-demand switching.
 
 #### Self-Improvement Outer Loop
 The asynchronous evaluative cycle operating outside the inner factory loop that reviews completed work-items, scores session transcripts against quality rubrics, accumulates lessons, and synthesizes improvements to the factory's skill library.

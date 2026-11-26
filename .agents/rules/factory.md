@@ -69,13 +69,16 @@ Under high context windows, agents (specifically Gemini models) must strictly re
   - **Strict Rule**: NEVER pass `--delete-branch`. Never delete branches.
 
 ## 5. Model Configuration (`models.yml`) & Invariants (Zero API Keys, Zero Claude, Zero Argon)
-- **Dynamic Model Configuration**: All models are configured in `models.yml` at the repo root and managed via `./scripts/setup-models.sh`:
+- **Dynamic Model Configuration & Templates**: All models are configured in `models.yml` at the repo root and managed via `./scripts/setup-models.sh` (supporting `--list-templates` and `--template <gemini|grok|gemini-grok>` from `models.templates.yml`, with `gemini` as default):
   - `builder`: Implementation, bug fixing, and verification.
   - `auditor`: Adversarial code review and interrogation. **Must differ from builder**.
   - `planner`: Architecture discovery, specification, and ticket planning.
   - `epic_planner`: Decomposition of initiative epics into vertical sub-issues.
   - `subagents`: Background subagents and auxiliary workers.
-- **Allowed Models (`models.allowed.yml`)**: Allowed options are declared strictly in `models.allowed.yml`.
+  - `scorer`: PR diff quality scoring.
+  - `briefer`: Pre-prompt task card normalization.
+  - `extra_review` *(optional)*: Non-gating advisory second-opinion review pass (**must differ from builder** when set; never blocks `PASS` verdicts).
+- **Allowed Models (`models.allowed.yml`)**: Allowlisted Gemini and Grok 4.7 options are declared strictly in `models.allowed.yml`.
 - **Model Not Available Rule**: If a configured model is unavailable, **stop and tell the user immediately**. No fallback model, no retries.
 - **Rework Escalation**: On verification or audit failure, escalate rework using the configured `planner` or `builder` model — strictly distinct from the `auditor` — for a maximum of **1 attempt** (`maxRetries: 1`). Stop and block if still failing after 1 attempt.
-- **Invariants**: Never use Claude or GPT models (`disallowClaude: true`), never use Argon models (retired), and never require paid API keys (`strictZeroCost: true`).
+- **Invariants**: Never use Claude, GPT, OpenAI, Anthropic, Cursor, Argon, or legacy Grok models (`disallowClaude: true`), and never require paid API keys (`strictZeroCost: true`).
