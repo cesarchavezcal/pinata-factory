@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Added
+- Add switchable gemini, grok, and gemini-grok model templates with optional advisory extra_review ([#296](https://github.com/cesarchavezcal/pinata-factory/issues/296)).
 - Adopt 9 curated pstack engineering skills and gated /reframe across Stage Agents ([#280](https://github.com/cesarchavezcal/subzero-agent-factory/issues/280)).
 - Formal-Verify and no-comments generic hub skills, Subzero factory linter (SUBZERO001-SUBZERO009), and TLA+ smoke verification in CI ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).
 - Hardened all 7 Stage Agent definitions in `.agents/agents/` with verbose working rules, negative constraints, and strict tool boundaries ([#275](https://github.com/cesarchavezcal/subzero-agent-factory/pull/275)).

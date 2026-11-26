@@ -1,0 +1,38 @@
+# Declarative model configuration templates for Pinata Factory
+# Switch anytime via ./scripts/setup-models.sh --template <name> or $setup-models
+default_template: gemini
+
+templates:
+  gemini:
+    description: Default Gemini-only template balancing neon planning/coding with hydrogen scoring
+    roles:
+      planner: gemini-4-neon-xhigh       # plan: deep architecture and spec synthesis
+      epic_planner: gemini-4-neon-xhigh  # plan: epic decomposition aligned with planner
+      builder: gemini-4-neon-medium      # build: balanced TDD implementation speed and accuracy
+      auditor: gemini-4-neon-high        # review: independent higher-tier adversarial review
+      scorer: gemini-4-hydrogen-low      # ship: fast, low-cost PR scoring
+      subagents: gemini-4-neon-low       # subagents: fast worker lookups
+      briefer: gemini-4-neon-low         # brief: fast task-card normalization
+
+  grok:
+    description: Pure Grok 4.7 template pairing low-tier execution with high-tier planning and review
+    roles:
+      planner: grok-4.7-high             # plan: high-reasoning architecture and spec synthesis
+      epic_planner: grok-4.7-high        # plan: epic decomposition aligned with planner
+      builder: grok-4.7-low              # build: fast low-tier TDD construction
+      auditor: grok-4.7-high             # review: independent high-tier adversarial review
+      scorer: grok-4.7-low               # ship: fast PR scoring
+      subagents: grok-4.7-low            # subagents: fast worker lookups
+      briefer: grok-4.7-low              # brief: fast task-card normalization
+
+  gemini-grok:
+    description: Hybrid Gemini + Grok 4.7 template with optional non-gating Grok advisory review
+    roles:
+      planner: gemini-4-neon-xhigh       # plan: deep Gemini architecture synthesis
+      epic_planner: gemini-4-neon-xhigh  # plan: epic decomposition aligned with planner
+      builder: gemini-4-neon-medium      # build: Gemini TDD construction
+      auditor: gemini-4-neon-high        # review: independent Gemini adversarial review
+      scorer: grok-4.7-low               # ship: fast Grok 4.7 low-tier PR scoring
+      subagents: grok-4.7-low            # subagents: fast Grok 4.7 low-tier worker lookups
+      briefer: grok-4.7-low              # brief: fast Grok 4.7 low-tier task-card normalization
+      extra_review: grok-4.7-high        # extra review pass: optional advisory, non-gating

@@ -25,8 +25,12 @@ class TestModelsConfig(unittest.TestCase):
         cls.saved_models_text = Path(MODELS_FILE).read_text(encoding="utf-8") if os.path.exists(MODELS_FILE) else None
         cls.config_path = os.path.join(ROOT_DIR, ".factory", "config.json")
         cls.saved_config_text = Path(cls.config_path).read_text(encoding="utf-8") if os.path.exists(cls.config_path) else None
-        cls.review_agent_path = os.path.join(ROOT_DIR, ".agents", "agents", "review.md")
-        cls.saved_review_text = Path(cls.review_agent_path).read_text(encoding="utf-8") if os.path.exists(cls.review_agent_path) else None
+        agents_dir = Path(ROOT_DIR) / ".agents" / "agents"
+        cls.saved_agent_texts = (
+            {p: p.read_text(encoding="utf-8") for p in agents_dir.glob("*.md")}
+            if agents_dir.is_dir()
+            else {}
+        )
 
     @classmethod
     def tearDownClass(cls):
@@ -34,8 +38,8 @@ class TestModelsConfig(unittest.TestCase):
             Path(MODELS_FILE).write_text(cls.saved_models_text, encoding="utf-8")
         if cls.saved_config_text is not None:
             Path(cls.config_path).write_text(cls.saved_config_text, encoding="utf-8")
-        if cls.saved_review_text is not None:
-            Path(cls.review_agent_path).write_text(cls.saved_review_text, encoding="utf-8")
+        for p, text in cls.saved_agent_texts.items():
+            p.write_text(text, encoding="utf-8")
 
     def test_allowed_models_file_exists_and_valid(self):
         self.assertTrue(os.path.exists(ALLOWED_FILE), "models.allowed.yml must exist")
@@ -49,6 +53,8 @@ class TestModelsConfig(unittest.TestCase):
         self.assertIn("gemini-4-neon-high", allowed)
         self.assertIn("gemini-4-neon-medium", allowed)
         self.assertIn("gemini-4-neon-low", allowed)
+        self.assertIn("grok-4.7-low", allowed)
+        self.assertIn("grok-4.7-high", allowed)
         for non_gemini in [
             "grok-2",
             "grok-beta",
@@ -60,6 +66,31 @@ class TestModelsConfig(unittest.TestCase):
             "unauthorized-custom-model",
         ]:
             self.assertNotIn(non_gemini, allowed)
+
+    def test_templates_registry_sync_manifest_and_high_risk(self):
+        from scripts.classify_pr_risk import classify_file_stats
+
+        templates_path = Path(ROOT_DIR) / "models.templates.yml"
+        self.assertTrue(templates_path.is_file(), "models.templates.yml must exist")
+        tpl_data = yaml.safe_load(templates_path.read_text(encoding="utf-8"))
+        self.assertEqual(tpl_data.get("default_template"), "gemini")
+        templates = tpl_data.get("templates", {})
+        self.assertEqual(set(templates.keys()), {"gemini", "grok", "gemini-grok"})
+        self.assertEqual(templates["gemini"]["roles"]["builder"], "gemini-4-neon-medium")
+        self.assertNotIn("extra_review", templates["gemini"]["roles"])
+        self.assertEqual(templates["grok"]["roles"]["builder"], "grok-4.7-low")
+        self.assertEqual(templates["grok"]["roles"]["briefer"], "grok-4.7-low")
+        self.assertNotIn("extra_review", templates["grok"]["roles"])
+        self.assertEqual(templates["gemini-grok"]["roles"]["scorer"], "grok-4.7-low")
+        self.assertEqual(templates["gemini-grok"]["roles"]["briefer"], "grok-4.7-low")
+        self.assertEqual(templates["gemini-grok"]["roles"]["extra_review"], "grok-4.7-high")
+
+        sync_manifest = json.loads((Path(ROOT_DIR) / ".factory" / "template-sync.json").read_text(encoding="utf-8"))
+        self.assertIn("models.templates.yml", sync_manifest["managedPaths"])
+        self.assertIn("models.yml", sync_manifest["preserveLocalPaths"])
+
+        risk = classify_file_stats([{"path": "models.templates.yml", "additions": 10, "deletions": 0}])
+        self.assertEqual(risk["risk_tier"], "high-risk")
 
     def test_default_models_yml_valid(self):
         self.assertTrue(os.path.exists(MODELS_FILE), "models.yml must exist")
@@ -138,14 +169,15 @@ class TestModelsConfig(unittest.TestCase):
             finally:
                 os.remove(temp_path)
 
-    def test_validation_rejects_non_gemini_models(self):
-        non_gemini_samples = [
+    def test_validation_rejects_forbidden_and_legacy_models(self):
+        forbidden_samples = [
             {"builder": "gpt-4o", "auditor": "gemini-4-neon-high"},
             {"builder": "gemini-4-neon-medium", "auditor": "claude-3-5-sonnet"},
             {"builder": "grok-2", "auditor": "gemini-4-neon-high"},
+            {"builder": "grok-beta", "auditor": "gemini-4-neon-high"},
             {"builder": "cursor-small", "auditor": "gemini-4-neon-high"},
         ]
-        for sample in non_gemini_samples:
+        for sample in forbidden_samples:
             full_config = {
                 "builder": sample["builder"],
                 "auditor": sample["auditor"],
@@ -163,11 +195,188 @@ class TestModelsConfig(unittest.TestCase):
                     validate_models(temp_path, ALLOWED_FILE)
                 err_msg = str(ctx.exception).lower()
                 self.assertTrue(
-                    "unauthorized model" in err_msg or "forbidden pattern" in err_msg,
-                    f"Expected rejection of non-Gemini model in {sample}, got: {err_msg}",
+                    "unauthorized model" in err_msg or "forbidden" in err_msg,
+                    f"Expected rejection of forbidden/legacy model in {sample}, got: {err_msg}",
                 )
             finally:
                 os.remove(temp_path)
+
+    def test_validation_accepts_grok_4_7_and_extra_review_but_rejects_extra_review_conflicts(self):
+        from scripts.validate_models import OPTIONAL_ROLES
+
+        self.assertEqual(OPTIONAL_ROLES, ["extra_review"])
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            valid_path = tmp / "models_valid.yml"
+            valid_path.write_text(
+                "builder: grok-4.7-low\n"
+                "auditor: grok-4.7-high\n"
+                "planner: grok-4.7-high\n"
+                "epic_planner: grok-4.7-high\n"
+                "subagents: grok-4.7-low\n"
+                "scorer: grok-4.7-low\n"
+                "briefer: grok-4.7-low\n"
+                "extra_review: gemini-4-neon-high\n",
+                encoding="utf-8",
+            )
+            parsed = validate_models(str(valid_path), ALLOWED_FILE)
+            self.assertEqual(parsed["extra_review"], "gemini-4-neon-high")
+
+            blank_extra = tmp / "models_blank_extra.yml"
+            blank_extra.write_text(
+                "builder: gemini-4-neon-medium\n"
+                "auditor: gemini-4-neon-high\n"
+                "planner: gemini-4-neon-xhigh\n"
+                "epic_planner: gemini-4-neon-xhigh\n"
+                "subagents: gemini-4-neon-low\n"
+                "scorer: gemini-4-hydrogen-low\n"
+                "briefer: gemini-4-neon-low\n"
+                "extra_review:\n",
+                encoding="utf-8",
+            )
+            validate_models(str(blank_extra), ALLOWED_FILE)
+
+            same_extra = tmp / "models_same_extra.yml"
+            same_extra.write_text(
+                "builder: gemini-4-neon-medium\n"
+                "auditor: gemini-4-neon-high\n"
+                "planner: gemini-4-neon-xhigh\n"
+                "epic_planner: gemini-4-neon-xhigh\n"
+                "subagents: gemini-4-neon-low\n"
+                "scorer: gemini-4-hydrogen-low\n"
+                "briefer: gemini-4-neon-low\n"
+                "extra_review: GEMINI-4-NEON-MEDIUM\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                validate_models(str(same_extra), ALLOWED_FILE)
+
+            unlisted_extra = tmp / "models_unlisted_extra.yml"
+            unlisted_extra.write_text(
+                "builder: gemini-4-neon-medium\n"
+                "auditor: gemini-4-neon-high\n"
+                "planner: gemini-4-neon-xhigh\n"
+                "epic_planner: gemini-4-neon-xhigh\n"
+                "subagents: gemini-4-neon-low\n"
+                "scorer: gemini-4-hydrogen-low\n"
+                "briefer: gemini-4-neon-low\n"
+                "extra_review: grok-4.6\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                validate_models(str(unlisted_extra), ALLOWED_FILE)
+
+    def test_validate_templates_and_config_sync_extra_review(self):
+        from scripts.validate_models import validate_config_sync, validate_templates, scan_for_hardcoded_slugs
+
+        templates_file = os.path.join(ROOT_DIR, "models.templates.yml")
+        validate_templates(templates_file, ALLOWED_FILE)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            base_tpl = yaml.safe_load(Path(templates_file).read_text(encoding="utf-8"))
+
+            bad_unknown_role = json.loads(json.dumps(base_tpl))
+            bad_unknown_role["templates"]["grok"]["roles"]["mystery_role"] = "grok-4.7-low"
+            p1 = tmp / "unknown_role.yml"
+            p1.write_text(yaml.dump(bad_unknown_role), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                validate_templates(str(p1), ALLOWED_FILE)
+
+            bad_unlisted = json.loads(json.dumps(base_tpl))
+            bad_unlisted["templates"]["grok"]["roles"]["scorer"] = "grok-4.6"
+            p2 = tmp / "unlisted.yml"
+            p2.write_text(yaml.dump(bad_unlisted), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                validate_templates(str(p2), ALLOWED_FILE)
+
+            bad_auditor = json.loads(json.dumps(base_tpl))
+            bad_auditor["templates"]["grok"]["roles"]["auditor"] = "grok-4.7-low"
+            p3 = tmp / "auditor_eq.yml"
+            p3.write_text(yaml.dump(bad_auditor), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                validate_templates(str(p3), ALLOWED_FILE)
+
+            bad_extra = json.loads(json.dumps(base_tpl))
+            bad_extra["templates"]["gemini-grok"]["roles"]["extra_review"] = "gemini-4-neon-medium"
+            p4 = tmp / "extra_eq.yml"
+            p4.write_text(yaml.dump(bad_extra), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                validate_templates(str(p4), ALLOWED_FILE)
+
+            bad_epic = json.loads(json.dumps(base_tpl))
+            bad_epic["templates"]["grok"]["roles"]["epic_planner"] = "grok-4.7-low"
+            p5 = tmp / "epic_mismatch.yml"
+            p5.write_text(yaml.dump(bad_epic), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                validate_templates(str(p5), ALLOWED_FILE)
+
+            m_with_extra = tmp / "models_extra.yml"
+            m_with_extra.write_text(
+                "builder: gemini-4-neon-medium\n"
+                "auditor: gemini-4-neon-high\n"
+                "planner: gemini-4-neon-xhigh\n"
+                "epic_planner: gemini-4-neon-xhigh\n"
+                "subagents: grok-4.7-low\n"
+                "scorer: grok-4.7-low\n"
+                "briefer: grok-4.7-low\n"
+                "extra_review: grok-4.7-high\n",
+                encoding="utf-8",
+            )
+            cfg_good = tmp / "config_good.json"
+            cfg_good.write_text(
+                json.dumps(
+                    {
+                        "models": {
+                            "builderStandard": {"model": "gemini-4-neon-medium"},
+                            "interrogator": {"model": "gemini-4-neon-high"},
+                            "planner": {"model": "gemini-4-neon-xhigh"},
+                            "extraReview": {"model": "grok-4.7-high"},
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            validate_config_sync(str(m_with_extra), str(cfg_good))
+
+            m_no_extra = tmp / "models_no_extra.yml"
+            m_no_extra.write_text(
+                "builder: gemini-4-neon-medium\n"
+                "auditor: gemini-4-neon-high\n"
+                "planner: gemini-4-neon-xhigh\n"
+                "epic_planner: gemini-4-neon-xhigh\n"
+                "subagents: gemini-4-neon-low\n"
+                "scorer: gemini-4-hydrogen-low\n"
+                "briefer: gemini-4-neon-low\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                validate_config_sync(str(m_no_extra), str(cfg_good))
+
+            cfg_missing_extra = tmp / "config_missing_extra.json"
+            cfg_missing_extra.write_text(
+                json.dumps(
+                    {
+                        "models": {
+                            "builderStandard": {"model": "gemini-4-neon-medium"},
+                            "interrogator": {"model": "gemini-4-neon-high"},
+                            "planner": {"model": "gemini-4-neon-xhigh"},
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                validate_config_sync(str(m_with_extra), str(cfg_missing_extra))
+
+            scan_root = tmp / "scan_repo"
+            (scan_root / "models.templates.yml").parent.mkdir(parents=True, exist_ok=True)
+            (scan_root / "models.templates.yml").write_text("templates:\n  grok:\n    roles:\n      builder: grok-4.7-low\n", encoding="utf-8")
+            scan_for_hardcoded_slugs(root_dir=scan_root)
+            (scan_root / "scripts").mkdir()
+            (scan_root / "scripts" / "hardcoded.py").write_text("MODEL = 'grok-4.7-low'\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                scan_for_hardcoded_slugs(root_dir=scan_root)
 
     def test_validation_rejects_missing_role(self):
         with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as f:
@@ -275,6 +484,105 @@ class TestModelsConfig(unittest.TestCase):
 
         # Reset back to template defaults
         subprocess.run([SETUP_SCRIPT, "--defaults"], check=True)
+
+    def test_setup_script_templates_and_extra_review(self):
+        cfg_file = Path(ROOT_DIR) / ".factory" / "config.json"
+        work_md = Path(ROOT_DIR) / ".agents" / "agents" / "work.md"
+        review_md = Path(ROOT_DIR) / ".agents" / "agents" / "review.md"
+
+        try:
+            help_res = subprocess.run([SETUP_SCRIPT, "--help"], capture_output=True, text=True)
+            self.assertEqual(help_res.returncode, 0)
+            self.assertIn("--list-templates", help_res.stdout)
+            self.assertIn("--template", help_res.stdout)
+            self.assertIn("--extra-review", help_res.stdout)
+
+            res_def = subprocess.run([SETUP_SCRIPT, "--defaults"], capture_output=True, text=True)
+            self.assertEqual(res_def.returncode, 0, res_def.stderr)
+
+            list_gem = subprocess.run([SETUP_SCRIPT, "--list-templates"], capture_output=True, text=True)
+            self.assertEqual(list_gem.returncode, 0, list_gem.stderr)
+            self.assertIn("gemini", list_gem.stdout)
+            self.assertIn("(default)", list_gem.stdout)
+            self.assertIn("(active)", list_gem.stdout)
+            self.assertIn("grok", list_gem.stdout)
+            self.assertIn("gemini-grok", list_gem.stdout)
+
+            res_grok = subprocess.run([SETUP_SCRIPT, "--template", "grok"], capture_output=True, text=True)
+            self.assertEqual(res_grok.returncode, 0, res_grok.stderr)
+            list_grok = subprocess.run([SETUP_SCRIPT, "--list-templates"], capture_output=True, text=True)
+            self.assertEqual(list_grok.returncode, 0)
+            self.assertIn("grok (active)", list_grok.stdout)
+            self.assertNotIn("gemini (default) (active)", list_grok.stdout)
+            grok_text = Path(MODELS_FILE).read_text(encoding="utf-8")
+            self.assertIn("# Template: grok", grok_text)
+            grok_data = validate_models(MODELS_FILE, ALLOWED_FILE)
+            self.assertEqual(grok_data["builder"], "grok-4.7-low")
+            self.assertEqual(grok_data["auditor"], "grok-4.7-high")
+            self.assertEqual(grok_data["briefer"], "grok-4.7-low")
+            self.assertNotIn("extra_review", grok_data)
+            self.assertIn("model: flash", work_md.read_text(encoding="utf-8"))
+            self.assertIn("model: pro", review_md.read_text(encoding="utf-8"))
+
+            res_hybrid = subprocess.run([SETUP_SCRIPT, "--template", "gemini-grok"], capture_output=True, text=True)
+            self.assertEqual(res_hybrid.returncode, 0, res_hybrid.stderr)
+            list_hybrid = subprocess.run([SETUP_SCRIPT, "--list-templates"], capture_output=True, text=True)
+            self.assertEqual(list_hybrid.returncode, 0)
+            self.assertIn("gemini-grok (active)", list_hybrid.stdout)
+            hybrid_text = Path(MODELS_FILE).read_text(encoding="utf-8")
+            self.assertIn("# Template: gemini-grok", hybrid_text)
+            hybrid_data = validate_models(MODELS_FILE, ALLOWED_FILE)
+            self.assertEqual(hybrid_data["extra_review"], "grok-4.7-high")
+            hybrid_cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
+            self.assertEqual(hybrid_cfg["models"]["extraReview"]["model"], "grok-4.7-high")
+
+            res_override = subprocess.run(
+                [SETUP_SCRIPT, "--template", "grok", "--extra-review", "gemini-4-neon-high"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_override.returncode, 0, res_override.stderr)
+            override_data = validate_models(MODELS_FILE, ALLOWED_FILE)
+            self.assertEqual(override_data["extra_review"], "gemini-4-neon-high")
+            override_cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
+            self.assertEqual(override_cfg["models"]["extraReview"]["model"], "gemini-4-neon-high")
+
+            before_bad_models = Path(MODELS_FILE).read_text(encoding="utf-8")
+            before_bad_cfg = cfg_file.read_text(encoding="utf-8")
+            res_bad_tpl = subprocess.run([SETUP_SCRIPT, "--template", "nope"], capture_output=True, text=True)
+            self.assertNotEqual(res_bad_tpl.returncode, 0)
+            self.assertEqual(Path(MODELS_FILE).read_text(encoding="utf-8"), before_bad_models)
+            self.assertEqual(cfg_file.read_text(encoding="utf-8"), before_bad_cfg)
+
+            res_bad_extra = subprocess.run(
+                [SETUP_SCRIPT, "--template", "gemini-grok", "--extra-review", "gemini-4-neon-medium"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(res_bad_extra.returncode, 0)
+
+            res_clear = subprocess.run(
+                [SETUP_SCRIPT, "--template", "gemini-grok", "--extra-review", ""],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_clear.returncode, 0, res_clear.stderr)
+            clear_data = validate_models(MODELS_FILE, ALLOWED_FILE)
+            self.assertNotIn("extra_review", clear_data)
+            clear_cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
+            self.assertNotIn("extraReview", clear_cfg["models"])
+
+            subprocess.run([SETUP_SCRIPT, "--template", "gemini-grok"], check=True, capture_output=True, text=True)
+            res_restore = subprocess.run([SETUP_SCRIPT, "--template", "gemini"], capture_output=True, text=True)
+            self.assertEqual(res_restore.returncode, 0, res_restore.stderr)
+            restored_text = Path(MODELS_FILE).read_text(encoding="utf-8")
+            self.assertIn("# Template: gemini", restored_text)
+            restored_data = validate_models(MODELS_FILE, ALLOWED_FILE)
+            self.assertNotIn("extra_review", restored_data)
+            restored_cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
+            self.assertNotIn("extraReview", restored_cfg["models"])
+        finally:
+            subprocess.run([SETUP_SCRIPT, "--template", "gemini"], check=False, capture_output=True, text=True)
 
     def test_scan_for_hardcoded_slugs_detects_slug_with_file_and_line(self):
         from scripts.validate_models import scan_for_hardcoded_slugs
@@ -464,7 +772,10 @@ class TestPotetoHardeningModelRules(unittest.TestCase):
         allowed = get_allowed_models(ALLOWED_FILE)
         self.assertTrue(len(allowed) > 0)
         for m in allowed:
-            self.assertTrue(m.startswith("gemini-"), f"Non-Gemini model in allowlist: {m}")
+            self.assertTrue(
+                m.startswith("gemini-") or m.startswith("grok-4.7-"),
+                f"Unauthorized provider model in allowlist: {m}",
+            )
 
     def test_work_item_schema_max_retries_is_one(self):
         schema_path = Path(ROOT_DIR) / ".factory" / "work-item.schema.json"

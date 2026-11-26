@@ -18,7 +18,8 @@ import sys
 import yaml
 
 REQUIRED_ROLES = ["builder", "auditor", "planner", "epic_planner", "subagents", "scorer", "briefer"]
-FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "grok", "cursor"]
+OPTIONAL_ROLES = ["extra_review"]
+FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "cursor", "grok" + "-2", "grok-beta"]
 
 
 def load_yaml(filepath):
@@ -42,44 +43,123 @@ def get_allowed_models(allowed_path):
     raise ValueError(f"Could not parse allowed models list from {allowed_path}")
 
 
-def validate_models(models_path, allowed_path):
+def _load_validated_allowed_models(allowed_path):
     allowed_models = get_allowed_models(allowed_path)
     if not allowed_models:
         raise ValueError(f"No allowed models defined in {allowed_path}")
-
-    # Check for forbidden models in allowed list itself
     for model in allowed_models:
         for forbidden in FORBIDDEN_PATTERNS:
             if forbidden in model.lower():
                 raise ValueError(f"Forbidden model '{model}' found in allowed list {allowed_path}")
+    return allowed_models
 
+
+def _validate_role_mapping(data, allowed_models, prefix="", require_epic_matches_planner=False):
+    errors = []
+    label = f"{prefix}: " if prefix else ""
+
+    for role in REQUIRED_ROLES:
+        if role not in data or not str(data[role] or "").strip():
+            errors.append(f"{label}Missing required role: '{role}'")
+
+    for role in REQUIRED_ROLES + OPTIONAL_ROLES:
+        raw_val = data.get(role)
+        if role in OPTIONAL_ROLES and (raw_val is None or str(raw_val).strip() == ""):
+            continue
+        if role not in data or raw_val is None or str(raw_val).strip() == "":
+            continue
+        model_str = str(raw_val).strip()
+        if model_str not in allowed_models:
+            errors.append(
+                f"{label}Role '{role}' uses unauthorized model '{model_str}'. Allowed: {', '.join(allowed_models)}"
+            )
+        for forbidden in FORBIDDEN_PATTERNS:
+            if forbidden in model_str.lower():
+                errors.append(f"{label}Role '{role}' uses forbidden model '{model_str}'")
+
+    builder_model = str(data.get("builder") or "").strip()
+    auditor_model = str(data.get("auditor") or "").strip()
+    if builder_model and auditor_model and builder_model.lower() == auditor_model.lower():
+        errors.append(f"{label}Auditor model ('{auditor_model}') must differ from builder model ('{builder_model}')")
+
+    extra_review_model = str(data.get("extra_review") or "").strip()
+    if builder_model and extra_review_model and builder_model.lower() == extra_review_model.lower():
+        errors.append(
+            f"{label}Optional role 'extra_review' ('{extra_review_model}') must differ from builder model ('{builder_model}')"
+        )
+
+    if require_epic_matches_planner:
+        planner_model = str(data.get("planner") or "").strip()
+        epic_planner_model = str(data.get("epic_planner") or "").strip()
+        if planner_model and epic_planner_model and planner_model.lower() != epic_planner_model.lower():
+            errors.append(
+                f"{label}Role 'epic_planner' ('{epic_planner_model}') must match 'planner' ('{planner_model}')"
+            )
+
+    return errors
+
+
+def validate_models(models_path, allowed_path):
+    allowed_models = _load_validated_allowed_models(allowed_path)
     data = load_yaml(models_path)
     if not isinstance(data, dict):
         raise ValueError(f"{models_path} must be a YAML dictionary of role to model mappings")
 
+    errors = _validate_role_mapping(data, allowed_models)
+    if errors:
+        raise ValueError("\n".join(errors))
+
+    return data
+
+
+def validate_templates(templates_path, allowed_path):
+    allowed_models = _load_validated_allowed_models(allowed_path)
+    data = load_yaml(templates_path)
+    if not isinstance(data, dict):
+        raise ValueError(f"{templates_path} must be a YAML dictionary")
+
     errors = []
+    default_template = data.get("default_template")
+    if not isinstance(default_template, str) or not default_template.strip():
+        errors.append(f"{templates_path} must define a non-empty string 'default_template'")
+        default_name = ""
+    else:
+        default_name = default_template.strip()
 
-    # 1. Check all required roles are present
-    for role in REQUIRED_ROLES:
-        if role not in data or not data[role]:
-            errors.append(f"Missing required role: '{role}'")
+    templates = data.get("templates")
+    if not isinstance(templates, dict):
+        errors.append(f"{templates_path} must define a dictionary 'templates'")
+    else:
+        required_templates = {"gemini", "grok", "gemini-grok"}
+        missing_templates = sorted(required_templates - set(templates.keys()))
+        if missing_templates:
+            errors.append(f"{templates_path} missing required template(s): {', '.join(missing_templates)}")
+        if default_name and default_name not in templates:
+            errors.append(f"{templates_path} default_template '{default_name}' not found in templates")
 
-    # 2. Check each role against allowed list & forbidden patterns
-    for role, model in data.items():
-        if role not in REQUIRED_ROLES:
-            continue
-        model_str = str(model).strip()
-        if model_str not in allowed_models:
-            errors.append(f"Role '{role}' uses unauthorized model '{model_str}'. Allowed: {', '.join(allowed_models)}")
-        for forbidden in FORBIDDEN_PATTERNS:
-            if forbidden in model_str.lower():
-                errors.append(f"Role '{role}' uses forbidden model '{model_str}'")
-
-    # 3. Check builder != auditor
-    builder_model = str(data.get("builder", "")).strip()
-    auditor_model = str(data.get("auditor", "")).strip()
-    if builder_model and auditor_model and builder_model == auditor_model:
-        errors.append(f"Auditor model ('{auditor_model}') must differ from builder model ('{builder_model}')")
+        valid_roles = set(REQUIRED_ROLES) | set(OPTIONAL_ROLES)
+        for tpl_name, tpl_spec in templates.items():
+            if not isinstance(tpl_spec, dict):
+                errors.append(f"Template '{tpl_name}' must be a dictionary")
+                continue
+            desc = tpl_spec.get("description")
+            if not isinstance(desc, str) or not desc.strip():
+                errors.append(f"Template '{tpl_name}' must define a non-empty string 'description'")
+            roles = tpl_spec.get("roles")
+            if not isinstance(roles, dict):
+                errors.append(f"Template '{tpl_name}' must define a dictionary 'roles'")
+                continue
+            unknown_roles = sorted(set(roles.keys()) - valid_roles)
+            if unknown_roles:
+                errors.append(f"Template '{tpl_name}' defines unknown role(s): {', '.join(unknown_roles)}")
+            errors.extend(
+                _validate_role_mapping(
+                    roles,
+                    allowed_models,
+                    prefix=f"Template '{tpl_name}'",
+                    require_epic_matches_planner=True,
+                )
+            )
 
     if errors:
         raise ValueError("\n".join(errors))
@@ -130,6 +210,19 @@ def validate_config_sync(models_path, config_path):
     cfg_planner = str(cfg_models.get("planner", {}).get("model", "")).strip()
     if cfg_planner and planner_model and cfg_planner.lower() != planner_model.lower():
         errors.append(f"Config drift: models.planner.model ('{cfg_planner}') does not match models.yml planner ('{planner_model}')")
+
+    extra_review = str(models_data.get("extra_review") or "").strip()
+    extra_cfg = cfg_models.get("extraReview")
+    if extra_review:
+        cfg_extra = str(extra_cfg.get("model", "")).strip() if isinstance(extra_cfg, dict) else ""
+        if not cfg_extra or cfg_extra.lower() != extra_review.lower():
+            errors.append(
+                f"Config drift: models.extraReview.model ('{cfg_extra}') does not match models.yml extra_review ('{extra_review}')"
+            )
+    elif "extraReview" in cfg_models:
+        errors.append(
+            "Config drift: stale models.extraReview present in .factory/config.json while extra_review is unset in models.yml"
+        )
 
     if errors:
         raise ValueError("\n".join(errors))
@@ -303,6 +396,7 @@ def scan_for_hardcoded_slugs(root_dir=None):
     excluded_files = {
         "models.yml",
         "models.allowed.yml",
+        "models.templates.yml",
         "CHANGELOG.md",
         "package-lock.json",
         "bun.lock",
@@ -390,6 +484,7 @@ def main():
     root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     models_path = os.environ.get("MODELS_YML", os.path.join(root_dir, "models.yml"))
     allowed_path = os.environ.get("MODELS_ALLOWED_YML", os.path.join(root_dir, "models.allowed.yml"))
+    templates_path = os.environ.get("MODELS_TEMPLATES_YML", os.path.join(root_dir, "models.templates.yml"))
     config_path = os.path.join(root_dir, ".factory", "config.json")
     stage_agents_dir = os.path.join(root_dir, ".agents", "agents")
     poteto_path = os.path.join(root_dir, ".agents", "skills", "poteto-mode", "SKILL.md")
@@ -399,6 +494,8 @@ def main():
 
     try:
         data = validate_models(models_path, allowed_path)
+        if os.path.exists(templates_path):
+            validate_templates(templates_path, allowed_path)
         validate_config_sync(models_path, config_path)
         validate_agents_sync(models_path, stage_agents_dir, allowed_path)
         validate_poteto_mode_defaults(poteto_path)
@@ -407,6 +504,8 @@ def main():
         print("✓ models.yml is valid and synchronized:")
         for role in REQUIRED_ROLES:
             print(f"  - {role}: {data.get(role)}")
+        if data.get("extra_review"):
+            print(f"  - extra_review: {data.get('extra_review')}")
         sys.exit(0)
     except Exception as exc:
         print(f"✗ Validation failed for models.yml:\n{exc}", file=sys.stderr)
