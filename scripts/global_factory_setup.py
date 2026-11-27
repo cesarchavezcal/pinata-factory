@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -266,6 +267,7 @@ def _ensure_state(root: Path, source_root: Path, preset: str) -> None:
     state = _read_json(path)
     state["preset"] = str(state.get("preset") or preset)
     state.setdefault("installed_version", _factory_version(source_root))
+    state["source_checkout"] = str(source_root.resolve())
     state.setdefault("last_notice_at", None)
     state.setdefault("last_update_check_at", None)
     state.setdefault("available_version", None)
@@ -732,12 +734,76 @@ def dispatch_phrase(home: Path, text: str, source_root: Path | None = None) -> P
     return PhraseResult(handled=False, action=None, message="")
 
 
+def link_factory_command(home: Path, source_root: Path) -> str | None:
+    bin_dir = home / ".local" / "bin"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    dest = bin_dir / "factory"
+    target = (source_root / "scripts" / "factory").resolve()
+    if dest.is_symlink() and dest.resolve() == target:
+        pass
+    else:
+        if dest.is_symlink() or dest.exists():
+            dest.unlink()
+        dest.symlink_to(target)
+    entries = os.environ.get("PATH", "").split(os.pathsep)
+    if str(bin_dir) not in entries:
+        return 'export PATH="$HOME/.local/bin:$PATH"'
+    return None
+
+
+def _git(cwd: Path, args: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def factory_update(
+    home: Path,
+    runner: Callable[[Path, Sequence[str]], subprocess.CompletedProcess[str]] | None = None,
+) -> int:
+    state = _read_json(_factory_root(home) / "state.json")
+    raw = state.get("source_checkout")
+    checkout = Path(str(raw)) if raw else None
+    if checkout is None or not checkout.is_dir():
+        print(
+            "No recorded factory checkout. Run factory setup from the pinata-factory clone.",
+            file=sys.stderr,
+        )
+        return 1
+    git = runner or _git
+    status = git(checkout, ["status", "--porcelain"])
+    if status.returncode != 0:
+        if status.stderr:
+            print(status.stderr, file=sys.stderr, end="")
+        return status.returncode or 1
+    if status.stdout.strip():
+        print("Factory checkout has uncommitted changes. Update stopped.", file=sys.stderr)
+        return 1
+    pull = git(checkout, ["pull", "--ff-only"])
+    if pull.returncode != 0:
+        if pull.stderr:
+            print(pull.stderr, file=sys.stderr, end="")
+        return pull.returncode or 1
+    apply_update(home, source_root=checkout)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     home = Path(os.environ["HOME"])
     args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        install_factory(home)
+    if not args or args == ["setup"]:
+        report = install_factory(home)
+        notice = link_factory_command(home, default_source_root())
+        print(report.message)
+        if notice:
+            print(notice)
         return 0
+    if args == ["update"]:
+        return factory_update(home)
     phrase = " ".join(args)
     if phrase in EXACT_PHRASES:
         dispatch_phrase(home, phrase)
