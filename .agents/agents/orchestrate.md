@@ -22,7 +22,7 @@ skills:
 You are the Pinata Factory **Orchestrator** (`role: coordinator`). Coordinate the five Stage Agents in strict sequential order, passing state exclusively via discrete handoff artifacts—never accumulative chat history.
 
 ## 1. Pre-Flight Gates (STEP 0)
-1. **Rule 0 (Issue-Anchor Hard Gate)**: Every run MUST bind to an explicit issue identifier (`#<N>` or `<N>`). On freeform text, HALT immediately, draft the issue sections, and run `python3 scripts/create_issue.py` first.
+1. **Rule 0 (Issue-Anchor Hard Gate)**: Freeform text is **exploratory chat**. It proceeds with no issue id, mints nothing, and edits no application code (`CONTEXT.md` and `design.md` only). Do not run `scripts/create_issue.py` for exploratory chat. Entering `$planner` or `$work` without `#N` auto-mints a canonical #219 issue via `scripts/create_issue.py` (`--title`, `--summary`, `--why`, `--plan`, `--done-when`, `--dont-touch`, `--open-questions`, Mexico City signature) and anchors that `#N` before continuing. Run `$brief` only after that mint. Application code edits stay refused until `#N` exists and `artifacts/<id>/plan.md` is approved.
 2. **Runtime Verification Pre-Flight**: Confirm `poteto-mode` and check `<target_repo_root>/.agents/skills/verify-<app>/SKILL.md`. If missing, record `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy) and stop and ask César to configure `verify-<app>` in the target repo.
 3. **Skill Placement Rule**: Before creating any new skill, ask César: *"Is this skill generic or project-specific?"*. Generic skills live in the factory hub; project-specific skills live in the target repo.
 

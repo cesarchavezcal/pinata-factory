@@ -6,11 +6,11 @@ Pinata Factory is transitioning from a hybrid template and nested-hub repository
 
 | Artifact | Path | What it holds |
 | :--- | :--- | :--- |
-| Strategic Design Brief | [../brief-pinata-factory-ux.md](../brief-pinata-factory-ux.md) | Context, gap, opportunity, goals, constraints, guiding principles, testable bets, and Phase 1 scope |
-| End-to-End User Journeys | [../journey-pinata-factory-ux.md](../journey-pinata-factory-ux.md) | Seven zero-terminal contributor stages, role/harness variations, interaction timing/reversibility rules, and multi-channel handoffs |
-| Service & System Blueprint | [../blueprint-pinata-factory-system.md](../blueprint-pinata-factory-system.md) | Frontstage/backstage/support choreography, ecosystem dependencies, operational process rules, nine failure modes with recovery paths, and migration/scaling thresholds |
-| 90-Skill Audit & Phased Roadmap | [../global-factory-ux-and-skill-tiering.md](../global-factory-ux-and-skill-tiering.md) | Exact 90-skill inventory (`41` global / `7` project-opt-in & legacy / `42` prune), `ship` lockfile bug, and 4-phase implementation sequence |
-| Decision Log | [../decision-log-pinata-factory-ux.md](../decision-log-pinata-factory-ux.md) | Settled architectural, skill-tiering, model-preset, and ethical/safeguard decisions with rejected alternatives |
+| Strategic Design Brief | [../✅_brief-pinata-factory-ux.md](../✅_brief-pinata-factory-ux.md) | Context, gap, opportunity, goals, constraints, guiding principles, testable bets, and Phase 1 scope |
+| End-to-End User Journeys | [../✅_journey-pinata-factory-ux.md](../✅_journey-pinata-factory-ux.md) | Seven zero-terminal contributor stages, role/harness variations, interaction timing/reversibility rules, and multi-channel handoffs |
+| Service & System Blueprint | [../✅_blueprint-pinata-factory-system.md](../✅_blueprint-pinata-factory-system.md) | Frontstage/backstage/support choreography, ecosystem dependencies, operational process rules, nine failure modes with recovery paths, and migration/scaling thresholds |
+| 90-Skill Audit & Phased Roadmap | [../✅_global-factory-ux-and-skill-tiering.md](../✅_global-factory-ux-and-skill-tiering.md) | Exact 90-skill inventory (`41` global / `7` project-opt-in & legacy / `42` prune), `ship` lockfile bug, and 4-phase implementation sequence |
+| Decision Log | [../✅_decision-log-pinata-factory-ux.md](../✅_decision-log-pinata-factory-ux.md) | Settled architectural, skill-tiering, model-preset, and ethical/safeguard decisions with rejected alternatives |
 
 ## How the pieces fit
 
@@ -31,8 +31,8 @@ Phase 1 has no custom GUI screens (custom web/desktop UI is deferred); every tou
 - Implementation language, packaging format, and CLI internal structure behind `~/.pinata-factory/` (the CLI is an internal engine invoked by the agent/plugin, not a user-facing Phase 1 surface).
 - Exact bootstrap prompt phrasing and error microcopy (may be refined with `/articulate` or `/fortify` during implementation).
 - Exact file structure of native plugin manifests for Antigravity and Claude and symlink/fallback linking logic for Codex.
-- Concrete GitHub epic decomposition and vertical sub-issue slicing (`plan-epic` / `to-tickets`) derived from the 4-phase roadmap in [../global-factory-ux-and-skill-tiering.md](../global-factory-ux-and-skill-tiering.md).
+- Concrete GitHub epic decomposition and vertical sub-issue slicing (`plan-epic` / `to-tickets`) derived from the 4-phase roadmap in [../✅_global-factory-ux-and-skill-tiering.md](../✅_global-factory-ux-and-skill-tiering.md).
 
 ## Open questions
 
-- Does `Codex` (and visual wrappers `T3 Code`, `Conductor`, `Paseo`) reliably discover symlinked directories inside `~/.codex/skills` and `~/.agents/skills`, or does it require copied/manifest-bundled skills? ([../blueprint-pinata-factory-system.md](../blueprint-pinata-factory-system.md))
+- Does `Codex` (and visual wrappers `T3 Code`, `Conductor`, `Paseo`) reliably discover symlinked directories inside `~/.codex/skills` and `~/.agents/skills`, or does it require copied/manifest-bundled skills? ([../✅_blueprint-pinata-factory-system.md](../✅_blueprint-pinata-factory-system.md))

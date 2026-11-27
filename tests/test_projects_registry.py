@@ -169,7 +169,8 @@ class TestProjectsRegistry(unittest.TestCase):
         self.assertEqual(hub_entry["repo_slug"], "cesarchavezcal/pinata-factory")
 
         config_data = json.loads((factory_dir / "config.json").read_text(encoding="utf-8"))
-        self.assertEqual(config_data["repository"]["templateRepo"], "cesarchavezcal/pinata-factory")
+        self.assertNotIn("templateRepo", config_data["repository"])
+        self.assertEqual(config_data["repository"]["workingRepoVisibility"], "public")
 
         sync_data = json.loads((factory_dir / "template-sync.json").read_text(encoding="utf-8"))
         self.assertEqual(sync_data["templateRepo"], "cesarchavezcal/pinata-factory")

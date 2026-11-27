@@ -2,7 +2,7 @@
 
 ## Problem Statement
 
-Design the end-to-end, zero-terminal user experience for installing Pinata Factory once, creating or opening clean product repositories, delivering work across any role (PM, Designer, Developer), and keeping the Factory updated across six AI harnesses—starting at a contributor's first interaction with an AI app and ending at a verified, risk-gated merge (and ongoing updates). Why this matters and the strategic constraints it serves are established in [brief-pinata-factory-ux.md](brief-pinata-factory-ux.md).
+Design the end-to-end, zero-terminal user experience for installing Pinata Factory once, creating or opening clean product repositories, delivering work across any role (PM, Designer, Developer), and keeping the Factory updated across six AI harnesses—starting at a contributor's first interaction with an AI app and ending at a verified, risk-gated merge (and ongoing updates). Why this matters and the strategic constraints it serves are established in [✅_brief-pinata-factory-ux.md](✅_brief-pinata-factory-ux.md).
 
 ## User Context & Variations
 

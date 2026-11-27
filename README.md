@@ -1,96 +1,117 @@
 # Pinata Factory (`pinata-factory`)
 
-Autonomous, zero-paid-API-key, Claude-free software factory template orchestrated with **T3 Code**, official **`mattpocock/skills`**, and official **`pstack` (`poteto-mode`)**, designed to work with an external issue dispatcher (**Grok Bot**).
+One **Global Factory** install on the machine, shared by every product repo. Each app is a **Clean Product Repo**: a standalone git checkout whose factory contract is `.factory.yml` plus a 5-line `AGENTS.md`. The front door is **zero-terminal**. Harness chat is how you install, frame, and ship. The CLI is hub maintenance, not the product install.
 
-> **Pinata Factory (`pinata-factory`)**
->
-> * **Zero-Cost Invariant**: Strict zero-cost invariant (`"strictZeroCost": true`). Operates exclusively through signed-in model sessions (Gemini / Antigravity quota + Grok / Cursor free tiers) with zero paid API keys (`GEMINI_API_KEY`, `XAI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` are forbidden).
-> * **Autonomous Precision**: Worktree-isolated execution, test-driven development (TDD), runtime verification, independent adversarial audits, and automated merge gates without human intervention.
+**Three engines and three wrappers.** Engines: Antigravity, Claude, and Codex. Wrappers: T3 Code, Conductor, and Paseo. Wrappers inherit the engines. Naming Claude as an install engine does not allowlist Claude models.
 
----
+Zero paid API keys (`strictZeroCost: true`). Work runs on signed-in sessions only. `GEMINI_API_KEY`, `XAI_API_KEY`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY` stay forbidden.
+
+A scaffold lands at `~/Projects/<app>`, writes `.factory.yml` and the 5-line `AGENTS.md`, copies no `.github/` templates, and installs no skill pack. It registers the repo in `~/.pinata-factory/projects.json`. A repo that has no `.factory.yml` still degrades to zero-config detection in `scripts/project_adapter.py`. The Phase 2 plugin installer and the Phase 3 move of task worktrees to `~/.pinata-factory/worktrees` are specified in the planning docs and are not part of this change.
+
+## Contributor journey
+
+Seven screens, one paragraph each. Branches, recovery, and failure modes live in [`docs/planning/✅_journey-pinata-factory-ux.md`](docs/planning/✅_journey-pinata-factory-ux.md).
+
+```mermaid
+flowchart LR
+    S1["1. Install Once"] --> S2["2. Open or Create Project"]
+    S2 --> S3["3. Frame Idea in Chat"]
+    S3 -->|"Just exploring"| Done1["Stop (Notes Saved)"]
+    S3 -->|"Ready to build"| S4["4. Anchor & Plan (Read-Only)"]
+    S4 --> S5["5. Isolated Build & Verify"]
+    S5 --> S6["6. Independent Review & Ship"]
+    S6 -->|"Low/Normal Risk + Green CI"| Done2["Auto-Merged"]
+    S6 -->|"High Risk"| Gate["Pause for Human Approval"]
+    Done2 --> S7["7. Resume / Update (Day N)"]
+```
+
+1. **Install once.** In Antigravity or Claude the contributor installs the Pinata Factory plugin; in Codex, T3 Code, Conductor, or Paseo they paste one setup prompt. That plugin installer is the journey in the planning doc and is not shipped here. Until it is, hub maintainers bootstrap this checkout with `./scripts/init.sh` under Hub maintenance.
+2. **Choose or create a project.** Opening an existing folder starts the session. Starting from scratch asks at most two questions (name and app type) and creates `~/Projects/<app>` with `.factory.yml` and a 5-line `AGENTS.md`. A repo with no `.factory.yml` uses zero-config stack detection and keeps going.
+3. **Frame the idea.** PM framing, designer ideation, and `CONTEXT.md` or `design.md` updates are exploratory chat. They mint no issue and edit no application code. A developer who already has `#N` skips ahead to planning.
+4. **Anchor and plan.** "Ready to build" mints a canonical #219 issue, then `planner` stays read-only until the plan is approved. Rejecting the plan revises the plan. It does not open a code branch.
+5. **Build and verify.** Approved work runs test-first in an isolated worktree and checks `.factory.yml` `verify_command`, or a project-local `verify-<app>` skill when one exists. One automatic rework is allowed. The sibling path `~/.pinata-factory/worktrees/<repo>/<issue>` is Phase 3 and is not this change.
+6. **Review and ship.** A different auditor model reviews the diff. Low- and normal-risk changes with green CI squash-merge and keep the branch. High-risk changes wait for a person. The pull request link is the handoff.
+7. **Resume or update.** Reopening a project with unfinished work offers resume or start fresh. A newer Global Factory release is a one-line notice, not a per-repo template sync. Mid-task notices wait until the task ends.
+
+## Service blueprint
+
+What the contributor sees, what the agent does, and what the machine depends on. The lane matrix and nine failure modes live in [`docs/planning/✅_blueprint-pinata-factory-system.md`](docs/planning/✅_blueprint-pinata-factory-system.md).
+
+```mermaid
+flowchart TB
+    subgraph Frontstage["Frontstage — Contributor in AI App (PM / Designer / Developer)"]
+        F1["1. Install Plugin or Paste Prompt"]
+        F2["2. Open or Request New Project"]
+        F3["3. Frame Idea in Plain English"]
+        F4["4. Approve Concise Plan"]
+        F5["5. Review Milestones / PR Link"]
+        F6["6. Resume or Confirm Update"]
+        F1 --> F2 --> F3 --> F4 --> F5 --> F6
+    end
+
+    subgraph Backstage["Backstage — Hidden Behind Line of Visibility (Agent + ~/.pinata-factory/)"]
+        B1["Setup Engine: sync ~/.pinata-factory/, link 3 engines, pick model preset"]
+        B2["Project Adapter & Scaffolder: detect stack or write .factory.yml + AGENTS.md"]
+        B3["Stage Orchestrator: brief -> planner (read-only) -> mint #N on commit"]
+        B4["Worktree Manager: create sibling ~/.pinata-factory/worktrees/<repo>/<issue>"]
+        B5["Stage Runner: work (TDD + verify) -> review (auditor != builder) -> ship (risk + CI)"]
+        B6["Lifecycle Guard: 24h version check, resume detection, safe worktree cleanup"]
+        B1 --> B2 --> B3 --> B4 --> B5 --> B6
+    end
+
+    subgraph Support["Support Infrastructure — Machine & External Services"]
+        S1["3 Core Engines: ~/.gemini/skills, ~/.claude/skills, ~/.codex/skills (+ ~/.agents/skills)"]
+        S2["3 Visual Wrappers: T3 Code, Conductor, Paseo (inherit Claude/Codex)"]
+        S3["Local Git + Standalone Repos (~/Projects/<app>) + gh CLI OAuth Session"]
+        S4["GitHub API (Issues, PRs, CI Checks, Releases) + Authenticated Model Providers"]
+    end
+
+    F1 -.->|"Line of interaction"| B1
+    F2 -.-> B2
+    F3 -.-> B3
+    F4 -.-> B4
+    F5 -.-> B5
+    F6 -.-> B6
+
+    B1 -.->|"Line of support"| S1
+    B2 -.-> S3
+    B3 -.-> S4
+    B4 -.-> S3
+    B5 -.-> S4
+    B6 -.-> S1
+```
+
+Backstage boxes for the plugin install and for `~/.pinata-factory/worktrees` describe the blueprint. They are not claims that Phase 2 or Phase 3 already shipped.
 
 ## Quick Start
 
-Pinata Factory operates primarily as an **External Core Factory (Hub-and-Spoke)** ([ADR 0002](docs/adr/0002-external-core-factory-architecture.md)): the Factory Hub orchestrates clean external **Target Projects (Spokes)** from the outside without duplicating scripts or factory boilerplate into client codebases.
+### Create a Clean Product Repo
 
-### 1. Scaffolding & Initializing Target Projects (Recommended)
-
-To create a new, clean target project configured for Pinata Factory:
-
-**Via Agent Chat:**
-```text
-$orchestrate new <project-name>
-```
-The agent interactively discovers project purpose, recommends a framework (Next.js, Expo, Vite, Python, Rust, Go), generates a validated [`.factory.yml`](.factory.yml) adapter, installs project-source skills via `npx skills add`, provisions issue/PR templates, and bootstraps a public GitHub remote.
-
-**Via CLI Tool:**
-```bash
-python3 scripts/scaffold_project.py   --name my-app   --framework nextjs   --github   --public
-```
-
-**Project Selection & Switching:**
-```bash
-# In agent chat:
-$orchestrate select my-app
-
-# Or via CLI:
-python3 scripts/select_project.py --select my-app
-```
-
-Target projects remain clean and minimal, using [`.factory.yml`](.factory.yml) to define build/verify commands. The factory runs tasks in worktree isolation without repository bloat.
-
----
-
-### 2. Factory Hub Bootstrapping & Legacy Template Init (`init.sh`)
-
-When bootstrapping the Factory Hub checkout itself (or initializing an embedded working repo from this template):
-
-> **Note on Visibility (GitHub Free):** The core template repository (`cesarchavezcal/pinata-factory`) is **PRIVATE**, but **all working repositories created from it MUST be PUBLIC** (`--public`) so GitHub Free enables branch protection (`ci` required status check) and `allow_auto_merge`.
+In chat: `$select-project new <project-name>`. At most two questions: name and app type.
 
 ```bash
-# 1. Inside the factory checkout (or newly cloned template repository):
-cd pinata-factory
+python3 scripts/scaffold_project.py --name my-app --framework nextjs
+```
 
-# 2. Run the idempotent initialization script
+The repo is `~/Projects/my-app` with `.factory.yml` and a 5-line `AGENTS.md`, registered in `~/.pinata-factory/projects.json`.
+
+Switch projects with `$select-project` or `python3 scripts/select_project.py --select my-app`.
+
+### Exploratory chat, then mint
+
+Exploratory chat needs no issue. It may update `CONTEXT.md` or `design.md` and it mints nothing. Entering `$planner` or `$work` without `#N` mints a canonical issue with `scripts/create_issue.py` and anchors that `#N` before planning. `$brief` runs only after the mint and writes `.factory/briefs/<N>.md`. Application edits wait until that `#N` exists and `artifacts/<id>/plan.md` is approved. `scripts/brief.py` and `scripts/factory_runner.py` still require `#N`.
+
+### Hub maintenance
+
+`./scripts/init.sh` bootstraps this hub checkout (tools, locked skills, labels, public-repo merge settings, branch protection on `main`). `./scripts/sync-template.sh` syncs managed hub files from `.factory/template-sync.json`. Neither script is how you create a product repo.
+
+```bash
 ./scripts/init.sh
+./scripts/sync-template.sh
+./scripts/sync-template.sh --dry-run
 ```
 
-*(Alternatively, inside an existing local checkout without a remote yet, run `./scripts/init.sh --create-repo <name>` to create the public GitHub repository and bootstrap it in one step.)*
-
-[`./scripts/init.sh`](scripts/init.sh) is 100% idempotent and safe to re-run at any time without duplicate side effects. It executes 7 distinct steps:
-1. Verifies required CLI tools (`git`, `gh` authenticated, `node`, `npx`).
-2. Installs/restores all official skills pinned by commit SHA and hash in [`skills-lock.json`](skills-lock.json) into `.agents/skills/`.
-3. Creates/updates GitHub repository labels (`agent`, `epic`, `deploy`, `bug`, etc.) via [`./scripts/setup-labels.sh`](scripts/setup-labels.sh).
-4. Configures GitHub merge policy via `gh api PATCH` (`allow_auto_merge=true`, `allow_squash_merge=true`, `delete_branch_on_merge=false`) and **Branch protection on `main`** via `gh api PUT` with the required status check **`ci`**. If a repository is private on GitHub Free (`403 / upgrade`), it emits a clear, explicit warning instead of failing silently.
-5. Checks optional Grok Bot webhook secrets (`GROK_WEBHOOK_URL`, `GROK_WEBHOOK_AUTH`) via interactive opt-in prompt `[y/N]`. Defaults to local factory mode (`$orchestrate`) with zero mandatory secrets.
-6. Verifies or configures model choices: validates existing [`models.yml`](models.yml) using [`validate-models.py`](scripts/validate-models.py) against [`models.allowed.yml`](models.allowed.yml), or runs [`setup-models.sh`](scripts/setup-models.sh) if `models.yml` is missing.
-7. Updates the project slug in [`.factory/config.json`](.factory/config.json) and prints the optional T3 Code project registration command.
-
-See [`docs/setup.md`](docs/setup.md) for manual GitHub/Linear setup details and [`AGENTS.md`](AGENTS.md) for the complete agent operating contract.
-
-### Legacy Template Sync (`sync-template.sh`)
-
-For legacy self-contained repositories derived directly from the template before the Hub-and-Spoke architecture:
-
-```bash
-./scripts/sync-template.sh                          # Sync from `main` (default)
-./scripts/sync-template.sh --ref <ref>              # Sync from a specific branch, tag, or SHA
-./scripts/sync-template.sh --target /path/to/repo   # Sync another repo from a template checkout
-./scripts/sync-template.sh --dry-run                # Print diff summary without creating a branch/PR
-```
-
-```bash
-./scripts/sync-template.sh                          # Sync from `main` (default)
-./scripts/sync-template.sh --ref <ref>              # Sync from a specific branch, tag, or SHA
-./scripts/sync-template.sh --target /path/to/repo   # Sync another repo from a template checkout
-./scripts/sync-template.sh --dry-run                # Print diff summary without creating a branch/PR
-```
-
-- **First-Time Sync Ready**: If the target repo does not yet have `.factory/template-sync.json`, the script fetches the manifest from the template ref via `gh` auth, uses it to drive the sync, and includes `.factory/template-sync.json` in the synced files.
-- **Remote Target (`--target <path>`)**: Can be run from a template checkout against another local repo; both the dirty-tree guard and the template self-guard apply to the target repo rather than the script location.
-- **Explicit Manifest ([`.factory/template-sync.json`](.factory/template-sync.json))**: Syncs only managed factory paths (`.factory/template-sync.json`, `.github/workflows/*`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `scripts/*`, `.agents/agents/*`, `.agents/rules/*`, `.agents/skills/*`, `AGENTS.md`, `skills-lock.json`, `.factory/work-item.schema.json`, `.factory/WORK-ITEM.example.json`) and never touches application code or `.factory/config.json`.
-- **Idempotent**: Prints a diff summary and creates no branch or PR when nothing changed.
-- **Version Tracking ([`.factory/template-version`](.factory/template-version))**: Records the synced 40-character template commit SHA.
+See [`docs/setup.md`](docs/setup.md) and [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -114,7 +135,7 @@ $brief ──▶ $planner ──▶ $work ──▶ $review ──▶ $ship
 
 1. **Intake & Dispatch Routing (`agent`, `bug`, `epic` labels)**:
    - **Local / Manual Execution**: You can run any issue or initiative directly inside T3 Code / Cursor via **`$orchestrate <#N>`** (full pipeline) or run any runner standalone (`$brief`, `$planner`, `$work`, `$review`, `$ship`) without needing external webhooks or bots.
-   - **Rule 0 (Issue-Anchor Hard Gate)**: Every `$orchestrate` and `$brief` invocation **must be bound to an explicit GitHub issue identifier** (`#<N>` or `<N>`). Invoking with freeform text or an unanchored idea halts immediately. Run `python3 scripts/create_issue.py` (which enforces 100% #219 canonical Task Card structure) to provision the issue on GitHub before running runners.
+   - **Rule 0 (exploratory chat, then mint)**: Exploratory chat needs no issue and mints nothing. Entering `$planner` or `$work` without `#N` mints a canonical #219 issue via `python3 scripts/create_issue.py` and anchors it before planning. `$brief` runs only after that mint. Application edits wait for `#N` and an approved `artifacts/<id>/plan.md`. `scripts/brief.py` and `scripts/factory_runner.py` stay `#N`-only.
    - **Target Remote Synchronization**: On project intake (`$orchestrate select <project>` or `python3 scripts/select_project.py --select <project>`), the factory automatically fetches and fast-forwards the target repository's default branch (`--pull`, default: `true`; opt-out via `--no-pull`), preventing branch drift.
    - **Interface Engineering with UI-SDK**: The `interface-engineering` suite integrates `@ui-sdk/react` primitives and the `ui-sdk` skill for accessible, headless component composition.
    - **Optional Grok Bot Dispatch**: When using an external Grok Bot queue listener, label an issue with **`agent`**. [`.github/workflows/notify-grok.yml`](.github/workflows/notify-grok.yml) triggers on `issues` (`types: [labeled]`) when `github.event.label.name == 'agent'` and passes the full event payload to `GROK_WEBHOOK_URL`. If secrets are absent or the webhook returns a 4xx/5xx error, it emits a non-fatal warning so CI remains green.
@@ -125,7 +146,7 @@ $brief ──▶ $planner ──▶ $work ──▶ $review ──▶ $ship
      - **`$orchestrate bug <#N | query>`**: Defect repair workflow with TDD reproduction gate.
      - **`$orchestrate code <#N | query>`**: Single feature ticket delivery.
      - **`$orchestrate select [<name>]`**: Interactive project intake and switcher via `ask_question`, persisting session state in `.factory/active_project.json` and enforcing workspace boundary routing.
-     - **`$orchestrate new [<name>]`**: Interactive project scaffolding wizard that discovers purpose, recommends framework, installs `find-skills` into project source via `npx skills add`, generates valid `.factory.yml`, provisions `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md` to guarantee Task Card schema adherence, and bootstraps a public GitHub remote.
+     - **`$select-project new [<name>]`**: Creates a Clean Product Repo under `~/Projects/<app>` with `.factory.yml` and a 5-line `AGENTS.md`, then registers it in `~/.pinata-factory/projects.json`. No bulk skill install and no copied `.github/` templates.
      - *(The five runner commands `$brief`, `$planner`, `$work`, `$review`, `$ship` can also be executed standalone).*
 2. **Workflow & Agent-Run Rules (Plan-Then-Build & GitHub Account)**:
    - **Plan-Then-Build**: Every issue thread starts with a short plan in the thread (files, tests, verification). If there is ANY open question, ask it in the thread and stop without editing files. Wait for human answer, then build. If NO questions, write `"No questions, starting build"` and continue to the build in the same run (no waiting for a separate build message). Epics stay planning-only: create `agent` sub-issues, no build. Keep all existing gates (PR with `Closes #N`, Grok audit, squash-merge only when `ci` is green AND audit passes, deploy only for `deploy` sub-issue).
@@ -247,13 +268,13 @@ Pinata Factory hardens autonomous workflows against recurring mistakes along the
 │   ├── factory_doctor.py                        # Factory diagnostic & retro recorder
 │   ├── factory_runner.py                        # External core worktree runner & stage guards
 │   ├── find_or_create_issue.py                  # Issue search and fallback creator
-│   ├── init.sh                                  # Idempotent `template init` bootstrap script
+│   ├── init.sh                                  # Hub checkout bootstrap (not product-repo install)
 │   ├── lint_factory.py                          # Factory linter enforcing SUBZERO001–SUBZERO009
 │   ├── memory_store.py                          # Process-safe memory store client with flock
 │   ├── merge_risk.py                            # 5-dimension merge risk scorer
 │   ├── projects_registry.py                     # Target projects discovery & registry engine
 │   ├── routine_maker.py                         # Synthesizes patterns into skill PRs
-│   ├── scaffold_project.py                      # Scaffolds projects, installs skills, provisions .github
+│   ├── scaffold_project.py                      # Clean Product Repo: .factory.yml + 5-line AGENTS.md
 │   ├── score_pr.py                              # Zero-paid-API PR diff scorer (1-10)
 │   ├── select_project.py                        # Project switcher with remote default branch sync
 │   ├── setup-labels.sh                          # Idempotent GitHub labels script (+ Linear note)

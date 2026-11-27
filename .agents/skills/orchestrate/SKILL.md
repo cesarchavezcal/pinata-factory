@@ -27,7 +27,7 @@ $brief ──▶ $planner ──▶ $work ──▶ $review ──▶ $ship
 
 ## 2. STEP 0: Verification, Issue-Anchor & Placement Gates
 
-1. **Rule 0 (Issue-Anchor Hard Gate)**: Every `$orchestrate` invocation **must be bound to an explicit issue identifier** (`#<N>` or `<N>`). On freeform text, HALT immediately, draft the sections, run `python3 scripts/create_issue.py`, and proceed only with `#<N>`.
+1. **Rule 0 (Issue-Anchor Hard Gate)**: Freeform text is **exploratory chat**, not an immediate `scripts/create_issue.py`. Exploratory chat mints nothing and edits no application code (`CONTEXT.md` and `design.md` only). Entering `$planner` or `$work` without `#N` mints a canonical #219 issue via `scripts/create_issue.py` (`--title`, `--summary`, `--why`, `--plan`, `--done-when`, `--dont-touch`, `--open-questions`, Mexico City signature) and anchors that `#N` before continuing. Run `$brief` only after the mint. Application edits wait for that `#N` and an approved `artifacts/<id>/plan.md`.
 2. **STEP 0 Verification Check**: Verify `poteto-mode` and check `<target_repo_root>/.agents/skills/verify-<app>/SKILL.md`. If missing, mark `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy) and stop and ask César to configure `verify-<app>` in the target repo.
 3. **Skill Placement Rule**: Before adding any skill, ask César: *"Is this skill generic or project-specific?"*. Generic skills live in the factory hub; project-specific skills live in the target repo.
 
@@ -64,7 +64,7 @@ $orchestrate work <issue>       # Build stage ($work)
 $orchestrate review <issue>     # Verification stage ($review)
 $orchestrate ship <issue>       # Release stage ($ship)
 $orchestrate select [<project>] # Interactive project intake (select-project)
-$orchestrate new [<name>]       # Scaffold new external project (scaffold-project)
+$select-project new [<name>]    # Clean Product Repo under ~/Projects/<app> (scaffold-project)
 ```
 
 ---

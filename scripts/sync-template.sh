@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Hub-only maintenance. This script is not the default product-repo install.
+# New product repos: python3 scripts/scaffold_project.py or $select-project new
+# under ~/Projects/<app>.
 # `sync-template.sh` — Pulls managed factory files from the private template
 # repository (`cesarchavezcal/pinata-factory`) into a derived working
 # repository, records the synced template commit SHA in `.factory/template-version`,

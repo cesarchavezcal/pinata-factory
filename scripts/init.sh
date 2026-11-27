@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# `template init` — Idempotent bootstrap script for Grok Bot Agent Factory projects.
-# Safe to run multiple times without duplicate effects when creating or updating a repo from the template.
+# Hub checkout bootstrap. Idempotent. This script maintains the Pinata Factory
+# hub. It is not the product-repo install.
+# New product repos: python3 scripts/scaffold_project.py or $select-project new
+# under ~/Projects/<app>.
 #
 # Usage:
 #   ./scripts/init.sh
@@ -17,7 +19,7 @@ if [ "${1:-}" = "--create-repo" ] && [ -n "${2:-}" ]; then
 fi
 
 echo "============================================================"
-echo "🚀 Grok Bot Agent Factory — template init"
+echo "🚀 Pinata Factory — hub init"
 echo "============================================================"
 
 # ------------------------------------------------------------------------------
@@ -104,9 +106,9 @@ if [ -n "$REPO_SLUG" ]; then
   bash "$ROOT_DIR/scripts/setup-labels.sh" "$REPO_SLUG"
 else
   echo "  ⚠️ No GitHub remote detected yet."
-  echo "     To create a new PUBLIC working repo from the template, run:"
-  echo "       gh repo create <name> --public --template cesarchavezcal/pinata-factory --clone"
-  echo "     Or from an existing local checkout:"
+  echo "     DEPRECATED: gh repo create --template is not the product-repo install."
+  echo "     New product repos: python3 scripts/scaffold_project.py or \$select-project new under ~/Projects/<app>."
+  echo "     This hub checkout can still attach a public remote with:"
   echo "       ./scripts/init.sh --create-repo <name>"
 fi
 
@@ -134,9 +136,9 @@ if [ -n "$REPO_SLUG" ]; then
       echo "  ⚠️  EXPLICIT WARNING (Auto-Merge / Merge Settings):"
       echo "     GitHub rejected allow_auto_merge on '$REPO_SLUG' (visibility: $REPO_VISIBILITY)."
       echo "     GitHub Free does NOT allow auto-merge on PRIVATE repositories."
-      echo "     Working repositories created from this template MUST be PUBLIC:"
-      echo "       gh repo create <name> --public --template cesarchavezcal/pinata-factory --clone"
-      echo "     Or make an existing working repo public with:"
+      echo "     DEPRECATED: gh repo create --template is not the product-repo install."
+      echo "     New product repos: python3 scripts/scaffold_project.py or \$select-project new under ~/Projects/<app>."
+      echo "     Public remotes stay the default (workingRepoVisibility=public). Make this repo public with:"
       echo "       gh repo edit $REPO_SLUG --visibility public --accept-visibility-change-consequences"
       # Still apply squash-only and delete_branch_on_merge=false even if allow_auto_merge requires public/Pro
       gh api --method PATCH "repos/$REPO_SLUG" \
@@ -174,10 +176,9 @@ EOF
     if echo "$PROT_ERR" | grep -qiE "403|Upgrade to GitHub Pro|make this repository public"; then
       echo "  ⚠️  EXPLICIT WARNING (Branch Protection on '$REPO_SLUG:main'):"
       echo "     GitHub API returned HTTP 403: Branch protection is unavailable on PRIVATE repositories under GitHub Free."
-      echo "     (Note: the template 'cesarchavezcal/pinata-factory' stays PRIVATE, so this warning is expected on the template itself.)"
-      echo "     For any WORKING repository created from this template, create it as PUBLIC:"
-      echo "       gh repo create <name> --public --template cesarchavezcal/pinata-factory --clone"
-      echo "     Or switch an existing working repo to PUBLIC and re-run ./scripts/init.sh:"
+      echo "     DEPRECATED: gh repo create --template is not the product-repo install."
+      echo "     New product repos: python3 scripts/scaffold_project.py or \$select-project new under ~/Projects/<app>."
+      echo "     Public remotes stay the default. Switch this hub remote to PUBLIC and re-run ./scripts/init.sh:"
       echo "       gh repo edit $REPO_SLUG --visibility public --accept-visibility-change-consequences && ./scripts/init.sh"
     else
       echo "  ⚠️  Could not set branch protection on '$REPO_SLUG:main': $PROT_ERR"
@@ -279,4 +280,4 @@ echo "ℹ️  T3 Code registration (optional when running inside T3 Code):"
 echo "   If orchestrating from T3 Code MCP, register this workspace with:"
 echo "   t3_project_create({ name: \"$APP_NAME\", path: \"$ROOT_DIR\" })"
 echo ""
-echo "✅ template init complete! Ready to process 'agent'-labeled issues."
+echo "✅ hub init complete! Ready to process 'agent'-labeled issues."

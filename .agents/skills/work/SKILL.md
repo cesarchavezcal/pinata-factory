@@ -17,7 +17,7 @@ $orchestrate <issue>
 ## Operating Protocol
 
 1. **Model Role**: Resolves `builder` (and `subagents` for helpers) from `models.yml`.
-2. **Input Gate**: Reads `<target_repo_root>/artifacts/<id>/plan.md` and halts if missing.
+2. **Input Gate**: Refuses edits when `#N` is missing or `<target_repo_root>/artifacts/<id>/plan.md` is missing. Minting is not approval to code. Halts until an approved plan exists.
 3. **Never Merge**: Strictly writes code, tests, and evidence—never opens self-approvals or executes `gh pr merge`.
 
 ## Dynamic Sub-Skill Loading
