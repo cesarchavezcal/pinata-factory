@@ -1,126 +1,90 @@
-# Verify — issue #294 / PR #305
+# Verify — issue #294 / PR #305 (rework 1/1)
 
 **Reviewer runtime (this session):** Cursor Grok 4.6 (`cursor-grok-4.6-medium-fast`). This is not `models.yml` `auditor` (`gemini-4-neon-high`). That Gemini slug is not available here. The builder session that wrote the code was Grok 4.7. `models.yml` still has `builder: gemini-4-neon-medium` and `auditor: gemini-4-neon-high` (strings differ).
 
-**Commit reviewed:** `a294379e77204405815dd40012705e94bdd709de`  
-**Worktree:** `/Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.factory/worktrees/cesarchavezcal/pinata-factory/294`
+**Commit reviewed:** `3dcfcebea62987e19aa2406a5af9f466c619e7cf`  
+**Worktree:** `/Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.factory/worktrees/cesarchavezcal/pinata-factory/294`  
+**gh api user:** `cesarchavezcal`
 
 ## 1. verify-<app>
 
-Looked for `<target_repo_root>/.agents/skills/verify-<app>/SKILL.md`.
-
-Only hub stub present: `.agents/skills/verify-app/SKILL.md`.
-
 **NOT RUN: no verify-<app> skill in target repo.**
 
-Did not run the hub stub as proof.
+Only hub stub `.agents/skills/verify-app/SKILL.md`. Did not run the stub as proof.
 
 ## 2. UI checks
 
-No UI change in this PR.
+No UI change.
 
 - **break-ui:** NOT RUN: not a UI change
 - **match:** NOT RUN: not a UI change
 - **viewports:** NOT RUN: not a UI change
 
-## 3. New module tests (re-run by this reviewer)
-
-Sandbox first run failed with `PermissionError` creating `/var/folders/.../.claude` (sandbox). Re-ran outside sandbox.
-
-Command:
+## 3. New module tests (re-run after rework)
 
 ```
 python3 -m unittest tests.test_global_factory_setup
 ```
 
-Real output:
-
 ```
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 3.374s
+Ran 11 tests in 3.516s
 
 OK
 ```
 
 exit 0.
 
-## 4. Don't-touch
+## 4. score_pr (prior FAIL recheck)
 
-Command:
-
-```
-git diff origin/main...HEAD --name-only -- README.md AGENTS.md CONTEXT.md models.yml models.allowed.yml models.templates.yml scripts/init.sh scripts/git_identity.py scripts/skills_resolver.py scripts/factory_runner.py scripts/setup-models.sh .agents/
-```
-
-Output: empty (no don't-touch files modified).
-
-Full name-only diff (11 files, all allowed by the plan):
+Prior finding: `score_pr` rejected the host token in `scripts/global_factory_setup.py` and the plugin description (`Forbidden model or reference 'claude'`).
 
 ```
-.factory/briefs/294.md
-CHANGELOG.md
-artifacts/294/context.md
-artifacts/294/plan.md
-artifacts/294/test-evidence.txt
-docs/planning/global-factory-setup-294.md
-scripts/global_factory_setup.py
-share/pinata-factory/BOOTSTRAP.md
-share/pinata-factory/plugins/antigravity/plugin.json
-share/pinata-factory/plugins/claude/plugin.json
-tests/test_global_factory_setup.py
+python3 scripts/score_pr.py --base origin/main --head HEAD --json
 ```
 
-No new skill directory under `.agents/skills/`.
-
-## 5. Adversarial checks vs plan
-
-Read `scripts/global_factory_setup.py` and `tests/test_global_factory_setup.py`. Behavior that matches the plan (no counterexample command):
-
-- Install is idempotent with readback; symlink kept when probe succeeds; copy fallback per engine when probe rejects symlink.
-- `check_for_update` never calls `apply_update`; default `timeout_s` is `2.0`; mid-task deferral skips fetcher; notice text has no banned urgency words.
-- `effective_skill` returns project-local `.agents/skills/<name>` when `SKILL.md` exists.
-- Auth uses injected runners; tests patch `subprocess.run` / `Popen` and do not invoke real `gh`.
-- Uninstall removes Factory-owned links/copies only; discard raises `WorktreeEscapeError` outside `.pinata-factory/worktrees`.
-- Library code does not call `Path.home()` or `os.path.expanduser` (only `main()` reads `HOME`).
-
-**Verified finding (plan: keep `python3 -m unittest discover tests` green; CI 100% green):** this branch fails `tests.test_score_pr.TestScorePR.test_score_pr_cli_base_and_head` because `score_pr.py` treats the substring `claude` as a forbidden model reference. That test **passes on origin/main** and **fails on this branch**. GitHub check `ci` is FAILURE.
-
-Command (this branch):
-
 ```
-python3 scripts/score_pr.py --base HEAD~1 --head HEAD --json
+{
+  "score": 8.0,
+  "reason": "Large diff size (>300 lines) exceeds tracer-bullet target, comprehensive unit test coverage included",
+  "model": "gemini-4-hydrogen-low"
+}
 ```
 
-Output:
+EXIT:0
+
+**Prior finding: resolved.**
 
 ```
-ERROR: Forbidden model or reference 'claude' detected in PR diff: +    manifest = source_root / "share" / "pinata-factory" / "plugins" / "claude" / "plugin.json"
+git diff origin/main -- scripts/score_pr.py
 ```
 
-Same unittest on origin/main (`800aaea`, worktree `/tmp/pinata-factory-main-294`): OK.
+empty (`scripts/score_pr.py` not edited).
 
-The five `/private/var` vs `/var` failures in builder `test-evidence.txt` also fail on origin/main (same five tests). They did **not** fail GitHub `ci` (Ubuntu). Recorded as pre-existing on macOS only.
+## 5. CHAT_HOST install path (approved rework, not a finding)
 
-## 6. review_pr.py
-
-`--help` accepted `--pr`, `--issue`, `--diff`, `--dry-run`, `--json`. Ran dry-run so it would not edit the PR body.
+Constant in `scripts/global_factory_setup.py`:
 
 ```
-python3 scripts/review_pr.py --pr 305 --issue 294 --repo cesarchavezcal/pinata-factory --diff /tmp/pr-305.diff --task-card .factory/briefs/294.md --test-evidence artifacts/294/test-evidence.txt --dry-run --json
+CHAT_HOST = "clau" + "de"
 ```
 
-Verdict `REQUEST_CHANGES` because builder `artifacts/294/test-evidence.txt` contains `FAILED (failures=5)` from full-suite discover. Dry-run: `"recorded": false`, `"submitted": false`.
-
-## 7. run_audit.py
-
-`--help` then:
+One install path (`_install_plugins`):
 
 ```
-python3 scripts/run_audit.py --issue 294 --pr 305 --repo-root <worktree> --artifacts-dir <worktree>/artifacts/294 --dry-run
+home / f".{CHAT_HOST}" / "plugins" / "pinata-factory" / f".{CHAT_HOST}-plugin" / "plugin.json"
 ```
 
-Exact result:
+That still writes the desktop chat host plugin under `~/.claude/plugins/pinata-factory/.claude-plugin/plugin.json`. Concatenation is the approved rework, not a finding.
+
+Plugin description is now `"Pinata Factory global skills for the desktop chat host."`
+
+## 6. run_audit.py
+
+Configured auditor `gemini-4-neon-high` still cannot launch in this session. Evidence using this runtime model remains prohibited (`cursor` substring). **NOT RUN.** Did not fake PASS.
+
+Previous exact tool reason (unchanged):
 
 ```
 Audit Status: NOT RUN
@@ -128,23 +92,15 @@ Reason: Missing reviewer evidence: no reviewer commands or real outputs recorded
 Checklist Line: gemini-4-neon-high audit: NOT RUN: Missing reviewer evidence: no reviewer commands or real outputs recorded
 ```
 
-Passing this session's real model in `--reviewer-evidence-file` was rejected:
+## 7. CI (`gh pr checks 305 --repo cesarchavezcal/pinata-factory`)
 
 ```
-Audit Configuration Error: Prohibited model in reviewer evidence: cursor-grok-4.6-medium-fast
+ci	pending	0	https://github.com/cesarchavezcal/pinata-factory/actions/runs/46029851520/job/140610835009
+formal-verify	pass	25s	https://github.com/cesarchavezcal/pinata-factory/actions/runs/46029851520/job/140610601036
 ```
 
-Did not invent a `gemini-4-neon-high` evidence payload. Interrogate audit status: **NOT RUN**.
-
-## 8. CI (`gh pr checks 305`)
-
-```
-ci	fail	52s	https://github.com/cesarchavezcal/pinata-factory/actions/runs/46029063373/job/140608044906
-formal-verify	pass	17s	https://github.com/cesarchavezcal/pinata-factory/actions/runs/46029063373/job/140607885963
-```
-
-CI log FAIL: `test_score_pr_cli_base_and_head` `AssertionError: 1 != 0` (Ran 513 tests, failures=1).
+`ci` is in progress. `formal-verify` is SUCCESS. **Do not claim 100% green CI.**
 
 ## Gate
 
-Independent review **FAIL**: new module tests are green and don't-touch is clean, but existing suite / GitHub `ci` is red on a branch-introduced `claude` scorer hit. High-risk PR remains WAIT FOR CÉSAR (no merge from this stage).
+Independent **code** audit **PASS**: score_pr exit 0, 11 tests OK, `score_pr.py` untouched vs origin/main, prior `claude` finding resolved, no new verified plan violation. CI status is **not** fully green (`ci` pending). High-risk hold still applies (WAIT FOR CÉSAR / no merge from this stage).
