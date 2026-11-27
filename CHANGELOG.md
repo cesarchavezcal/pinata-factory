@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Keep project-layer skill names in the index and stop the init fallback from reinstalling the removed grilling skill ([#291](https://github.com/cesarchavezcal/pinata-factory/issues/291)).
 - Close audit proof, unverified findings, T3 prompt-echo, and merge verdict bypasses ([#201](https://github.com/cesarchavezcal/subzero-agent-factory/issues/201)).
 - Move verify-pinata out of hub to target repo and add generic vs project-specific skill placement rule ([#193](https://github.com/cesarchavezcal/subzero-agent-factory/issues/193)).
 - Fix `scripts/factory_doctor.py` reading tool-call arguments from `args` (with `arguments` fallback) to eliminate false loops ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ensure `python3 scripts/evaluate_run.py --help` works without `PYTHONPATH=.` ([#191](https://github.com/cesarchavezcal/subzero-agent-factory/issues/191)).
 
 ### Changed
+- Prune the hub to the 41 Tier 1 skills, drop the ship lockfile collision, and route feature and bug work through orchestrate ([#291](https://github.com/cesarchavezcal/pinata-factory/issues/291)).
 - Rename project and repository references from subzero-agent-factory to pinata-factory ([#282](https://github.com/cesarchavezcal/pinata-factory/issues/282)).
 - Clean allowlist, single-source config, and enforce role safety (poteto PR 2 of 9) ([#278](https://github.com/cesarchavezcal/subzero-agent-factory/issues/278)).
 - Migrate routine-maker and factory/interface-engineering rules to .agents/ and retire .cursor directory ([#273](https://github.com/cesarchavezcal/subzero-agent-factory/issues/273)).

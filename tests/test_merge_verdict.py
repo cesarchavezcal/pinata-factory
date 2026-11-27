@@ -347,32 +347,8 @@ class TestSkillsAndPRTemplateEnforceMergeVerdict(unittest.TestCase):
         self.assertIn("WAIT FOR CÉSAR", content)
         self.assertIn("DO NOT MERGE", content)
 
-    def test_implement_ticket_skill_requires_merge_verdict(self):
-        path = REPO_ROOT / ".agents" / "skills" / "implement-ticket" / "SKILL.md"
-        content = path.read_text(encoding="utf-8")
-        self.assertIn("Merge verdict", content)
-        self.assertIn("AUTO-MERGE", content)
-        self.assertIn("WAIT FOR CÉSAR", content)
-        self.assertIn("DO NOT MERGE", content)
-
-    def test_fix_bug_skill_requires_merge_verdict(self):
-        path = REPO_ROOT / ".agents" / "skills" / "fix-bug" / "SKILL.md"
-        content = path.read_text(encoding="utf-8")
-        self.assertIn("Merge verdict", content)
-        self.assertIn("AUTO-MERGE", content)
-        self.assertIn("WAIT FOR CÉSAR", content)
-        self.assertIn("DO NOT MERGE", content)
-
     def test_pr_template_requires_merge_verdict(self):
         path = REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md"
-        content = path.read_text(encoding="utf-8")
-        self.assertIn("Merge verdict", content)
-        self.assertIn("AUTO-MERGE", content)
-        self.assertIn("WAIT FOR CÉSAR", content)
-        self.assertIn("DO NOT MERGE", content)
-
-    def test_pr_skill_requires_merge_verdict(self):
-        path = REPO_ROOT / ".agents" / "skills" / "pr" / "SKILL.md"
         content = path.read_text(encoding="utf-8")
         self.assertIn("Merge verdict", content)
         self.assertIn("AUTO-MERGE", content)

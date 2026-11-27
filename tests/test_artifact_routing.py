@@ -127,11 +127,10 @@ class TestArtifactRouting(unittest.TestCase):
         self.assertEqual(Path(res["proof_artifact"]).resolve(), expected_file)
 
     def test_skills_specify_target_repo_root_for_artifacts(self):
-        """orchestrate, plan-epic, and implement-ticket skills require writing artifacts inside <target_repo_root>/artifacts/<id>/."""
+        """orchestrate and plan-epic require writing artifacts inside <target_repo_root>/artifacts/<id>/."""
         for rel in (
             ".agents/skills/orchestrate/SKILL.md",
             ".agents/skills/plan-epic/SKILL.md",
-            ".agents/skills/implement-ticket/SKILL.md",
         ):
             content = (REPO_ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(

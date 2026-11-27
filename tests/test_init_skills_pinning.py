@@ -101,7 +101,6 @@ class TestInitSkillsPinning(unittest.TestCase):
 
         for mattpocock_skill in (
             "domain-modeling",
-            "grilling",
             "tdd",
             "to-spec",
             "to-tickets",

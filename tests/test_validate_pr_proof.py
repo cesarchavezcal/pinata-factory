@@ -244,15 +244,12 @@ class TestValidatePrProof(unittest.TestCase):
         ci_content = ci_path.read_text(encoding="utf-8")
         self.assertIn("validate_pr_proof.py", ci_content)
 
-    def test_orchestrate_and_implement_ticket_skills_specify_separate_audit_thread(self):
-        impl_skill = (self.repo_root / ".agents" / "skills" / "implement-ticket" / "SKILL.md").read_text(encoding="utf-8")
-        orch_skill = (self.repo_root / ".agents" / "skills" / "orchestrate" / "SKILL.md").read_text(encoding="utf-8")
-
-        for content in [impl_skill, orch_skill]:
-            self.assertIn("interrogator", content)
-            self.assertRegex(content, r"(?i)separate.*(t3 thread|read-only)")
-            self.assertRegex(content, r"(?i)auditor.*(from.*models\.yml|models\.yml)")
-            self.assertRegex(content, r"(?i)auditor.*!=.*builder")
+    def test_orchestrate_skill_specifies_separate_audit_thread(self):
+        content = (self.repo_root / ".agents" / "skills" / "orchestrate" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("interrogator", content)
+        self.assertRegex(content, r"(?i)separate.*(t3 thread|read-only)")
+        self.assertRegex(content, r"(?i)auditor.*(from.*models\.yml|models\.yml)")
+        self.assertRegex(content, r"(?i)auditor.*!=.*builder")
 
 
     def test_ignores_directory_references_without_file_extension(self):

@@ -15,7 +15,6 @@ skills:
   - wayfinder
   - grill-with-docs
   - domain-modeling
-  - interface-engineering
   - to-spec
   - to-tickets
   - reframe
@@ -46,7 +45,7 @@ Immediately upon invocation, emit `planner is working...` and announce key miles
   2. `epic_planner` is active, or
   3. `.factory/briefs/<N>.md` (`Domain glossary note`) or codebase recon reveals unresolved domain ambiguities or code-vs-doc contradictions (in headless mode, stop and emit Question 1 instead of guessing).
 - **`domain-modeling`**: Load when sharpening complex entity boundaries.
-- **`interface-engineering`**: Load automatically when the brief touches UI, design systems, or styling.
+- **`interface-engineering`**: Load only when the brief or target repo is UI work (design systems, styling, or frontend). Then load the rest of the interface suite (`interface-init`, `interface-planning`, `interface-audit`, `interface-composition`, `interface-validation`, `component-discovery`, `component-evolution`, `design-system-governance`). Skip the suite for non-UI work.
 - **`to-spec`** / **`to-tickets`**: Synthesize `artifacts/<id>/plan.md` (and sub-issues for epics).
 
 ## Handoff Output

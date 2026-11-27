@@ -23,7 +23,7 @@ This creates/updates:
 - `waiting-for-human` (`#FBCA04`), `in-progress` (`#1D76DB`), `rework` (`#D93F0B`), `ready-to-merge` (`#5319E7`), `feature` (`#A2EEEF`), `bug` (`#D73A4A`).
 
 ### Core Routing & Operating Rules Summary
-- **Skill Routing**: `epic` + `agent` $\to$ `plan-epic`; `bug` + `agent` $\to$ `fix-bug`; `agent` alone $\to$ `implement-ticket`.
+- **Skill Routing**: `epic` + `agent` $\to$ `plan-epic`; `bug` + `agent` $\to$ `orchestrate`; `agent` alone $\to$ `orchestrate`.
 - **Unified Orchestrator (`$orchestrate <#N | plain text request>`)**:
   - **Find-or-Create & Idempotency**: Searches open issues via hidden marker (`<!-- run-epic-request: ... -->`), exact title, or keyword overlap (`find_or_create_issue.py`). Re-running an identical request reattaches without duplicates.
   - **Anti-Clash & Concurrency Guard**: Inspects `in-progress` labels, open PRs, and active branches to avoid colliding with concurrent runs.

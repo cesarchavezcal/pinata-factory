@@ -10,9 +10,6 @@ tools:
   - write_file
   - run_command
 skills:
-  - break-ui
-  - match
-  - viewports
   - review-pr
   - interrogate
   - arena
@@ -32,7 +29,7 @@ You are the **Review Stage Agent** (`models.yml:auditor`, read-only on source co
    - Verify `<target_repo_root>/artifacts/<id>/test-evidence.txt` contains real passing terminal test logs.
 4. **Sequential Verification Gates**:
    - **`verify-<app>`**: Look for `<target_repo_root>/.agents/skills/verify-<app>/SKILL.md`. If absent, record `NOT RUN: no verify-<app> skill in target repo` (never fall back to a hub copy).
-   - **UI Checks** (UI changes only): Load `break-ui`, `match`, and `viewports`.
+   - **UI Checks** (UI changes only): Load `break-ui`, `match`, and `viewports` when those skills are installed in the target repo. If a skill directory is absent, record `NOT RUN: <skill> is not installed` and continue.
    - **`review-pr`**: Run PR diff review against `.factory/briefs/<N>.md` (`scripts/review_pr.py`).
    - **`interrogate`**: For `high-risk` PRs, execute adversarial interrogation (`scripts/run_audit.py --issue <id>`). `interrogate` resolves `arena` and `in-your-own-words` locally on `models.yml:auditor` (`auditor != builder`).
    - **Optional `extra_review` Advisory Pass**: If `extra_review` is configured in `models.yml` (must differ from `builder`), run an advisory second-opinion review pass after the primary `auditor` interrogation and record `extra_review_model` and `advisory_findings` as top-level keys in `audit.json`. Keep `extra_review` strictly non-gating: never place advisory entries in `reviewers` or `findings`, and never let advisory suggestions flip a `PASS` gate verdict to `FAIL`.

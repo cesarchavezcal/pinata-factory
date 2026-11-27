@@ -18,12 +18,10 @@
   },
   "planning": {
     "skills": [
-      "implement-ticket",
-      "fix-bug",
+      "orchestrate",
       "plan-epic",
       "wayfinder",
       "grill-with-docs",
-      "grilling",
       "domain-modeling",
       "to-spec",
       "to-tickets",
