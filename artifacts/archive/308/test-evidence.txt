@@ -1,0 +1,3 @@
+Doc and unit check for #308. Four factory command tests passed.
+Product directory snapshot unchanged by setup.
+factory update refuses a dirty recorded checkout.
