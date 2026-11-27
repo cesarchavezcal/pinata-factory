@@ -17,8 +17,9 @@ $orchestrate <issue>
 ## Operating Protocol & Invariants
 
 1. **Model Roles**: Resolves `planner` (single ticket) or `epic_planner` (initiatives/epics) from `models.yml`; helper searches use `subagents`.
-2. **Input Handoff**: Reads `.factory/briefs/<N>.md`. Halts if missing or blocked on open questions.
-3. **Pure Planning Invariant**: **Zero application code edits**, zero git commits. Outputs stay under `<target_repo_root>/artifacts/<id>/` (plus `CONTEXT.md` and `docs/adr/` when `grill-with-docs` resolves domain terms/ADRs).
+2. **Missing `#N`**: Mint a canonical #219 issue via `scripts/create_issue.py`, anchor that `#N`, then plan. Minting is not approval to edit application code.
+3. **Input Handoff**: Reads `.factory/briefs/<N>.md` after the anchor. Halts if missing or blocked on open questions.
+4. **Pure Planning Invariant**: **Zero application code edits**, zero git commits. Outputs stay under `<target_repo_root>/artifacts/<id>/` (plus `CONTEXT.md` and `docs/adr/` when `grill-with-docs` resolves domain terms/ADRs).
 
 ## Dynamic Sub-Skill Loading
 

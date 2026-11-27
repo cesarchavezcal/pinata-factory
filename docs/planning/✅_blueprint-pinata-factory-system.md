@@ -2,7 +2,7 @@
 
 ## System overview
 
-Pinata Factory is a globally installed, multi-harness delivery engine that lets product managers, designers, and developers install the Factory once (with zero terminal usage), open clean standalone product repositories in their preferred AI app (`Antigravity`, `Claude`, `Codex`, `T3 Code`, `Conductor`, or `Paseo`), and ship verified, independently audited pull requests. Strategic framing and user-facing flows live in [brief-pinata-factory-ux.md](brief-pinata-factory-ux.md) and [journey-pinata-factory-ux.md](journey-pinata-factory-ux.md).
+Pinata Factory is a globally installed, multi-harness delivery engine that lets product managers, designers, and developers install the Factory once (with zero terminal usage), open clean standalone product repositories in their preferred AI app (`Antigravity`, `Claude`, `Codex`, `T3 Code`, `Conductor`, or `Paseo`), and ship verified, independently audited pull requests. Strategic framing and user-facing flows live in [✅_brief-pinata-factory-ux.md](✅_brief-pinata-factory-ux.md) and [✅_journey-pinata-factory-ux.md](✅_journey-pinata-factory-ux.md).
 
 Out of scope for Phase 1: a custom web or desktop frontend, hosted cloud runner infrastructure, and non-core stack skill packs beyond the 32 core skills and 9 custom `interface-*` skills.
 

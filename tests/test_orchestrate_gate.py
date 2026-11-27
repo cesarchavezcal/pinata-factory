@@ -18,16 +18,43 @@ def parse_issue_identifier(arg: str) -> int | None:
     return None
 
 
-def validate_orchestrate_input(prompt: str) -> dict:
-    """Validates orchestrator input against Rule 0 (Issue-Anchor Hard Gate)."""
+def classify_factory_entry(prompt: str) -> dict:
+    """Classifies factory entry: anchored, mint-and-anchor, or exploratory chat."""
     issue_id = parse_issue_identifier(prompt)
     if issue_id is not None:
         return {"status": "ANCHORED", "issue_id": issue_id}
+
+    folded = prompt.strip().lower() if isinstance(prompt, str) else ""
+    planner_or_work = (
+        folded in {"$planner", "$work", "ready to build"}
+        or folded.startswith("$planner")
+        or folded.startswith("$work")
+    )
+    if planner_or_work:
+        embedded = re.search(r"(?:#|issue/)(\d+)\b", folded)
+        if embedded:
+            return {"status": "ANCHORED", "issue_id": int(embedded.group(1))}
+        return {
+            "status": "MINT_AND_ANCHOR",
+            "action": "scripts/create_issue.py",
+            "application_edits": False,
+            "reason": (
+                "Entering $planner or $work without #N mints a canonical #219 issue "
+                "via scripts/create_issue.py and refuses application edits until "
+                "artifacts/<id>/plan.md is approved."
+            ),
+        }
+
     return {
-        "status": "HALT_UNANCHORED",
-        "action": "gh issue create",
-        "reason": "Rule 0: Every $orchestrate run must be bound to an explicit issue identifier (#<N>).",
+        "status": "EXPLORATORY",
+        "action": None,
+        "reason": "Exploratory chat mints nothing and edits no application code.",
     }
+
+
+def validate_orchestrate_input(prompt: str) -> dict:
+    """Validates orchestrator input against Rule 0."""
+    return classify_factory_entry(prompt)
 
 
 class TestOrchestrateGate(unittest.TestCase):
@@ -46,19 +73,26 @@ class TestOrchestrateGate(unittest.TestCase):
         self.assertEqual(res["status"], "ANCHORED")
         self.assertEqual(res["issue_id"], 259)
 
-    def test_freeform_prompt_triggers_halt_and_issue_creation(self):
+    def test_freeform_prompt_is_exploratory(self):
         res = validate_orchestrate_input("the brief")
-        self.assertEqual(res["status"], "HALT_UNANCHORED")
-        self.assertEqual(res["action"], "gh issue create")
+        self.assertEqual(res["status"], "EXPLORATORY")
+        self.assertNotEqual(res.get("action"), "gh issue create")
 
-    def test_empty_prompt_triggers_halt(self):
+    def test_empty_prompt_is_exploratory(self):
         res = validate_orchestrate_input("")
-        self.assertEqual(res["status"], "HALT_UNANCHORED")
+        self.assertEqual(res["status"], "EXPLORATORY")
+        self.assertNotEqual(res.get("action"), "gh issue create")
 
-    def test_descriptive_idea_triggers_halt(self):
+    def test_descriptive_idea_is_exploratory(self):
         res = validate_orchestrate_input("integrate ui-sdk into interface-engineering")
-        self.assertEqual(res["status"], "HALT_UNANCHORED")
-        self.assertIn("Rule 0", res["reason"])
+        self.assertEqual(res["status"], "EXPLORATORY")
+        self.assertNotEqual(res.get("action"), "gh issue create")
+
+    def test_ready_to_build_mints_and_anchors_before_edits(self):
+        res = validate_orchestrate_input("ready to build")
+        self.assertEqual(res["status"], "MINT_AND_ANCHOR")
+        self.assertEqual(res["action"], "scripts/create_issue.py")
+        self.assertFalse(res["application_edits"])
 
 
 if __name__ == "__main__":

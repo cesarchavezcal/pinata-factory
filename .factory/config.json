@@ -4,8 +4,7 @@
   "baseBranch": "main",
   "autonomy": "autopilot-full",
   "repository": {
-    "workingRepoVisibility": "public",
-    "templateRepo": "cesarchavezcal/pinata-factory"
+    "workingRepoVisibility": "public"
   },
   "intake": {
     "sources": [

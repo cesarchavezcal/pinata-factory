@@ -9,16 +9,17 @@ This repository follows the **Pinata Factory** autonomous workflow. Read `AGENTS
 
 ## CRITICAL INVARIANTS (Mechanical Stage & Negative Constraint Guards)
 Under high context windows, agents (specifically Gemini models) must strictly respect these negative constraints and stage invariants:
-1. **Rule 0 (Issue-Anchor Hard Gate)**: Every `$orchestrate` or `$brief` invocation MUST be bound to an explicit issue identifier (`#<N>` or `<N>`). Never proceed on freeform prompts without provisioning an issue via `scripts/create_issue.py` first.
+1. **Rule 0 (Issue-Anchor Hard Gate)**: **Exploratory chat** (PM framing, Designer ideation, `CONTEXT.md` / `design.md`) proceeds with no issue id and mints nothing. No application code. Entering `$planner` or `$work` without `#N` auto-mints a canonical #219 issue via `scripts/create_issue.py` (`--title`, `--summary`, `--why`, `--plan`, `--done-when`, `--dont-touch`, `--open-questions`, Mexico City signature) and anchors that `#N` before continuing. The Stage 1 **Brief** (`.factory/briefs/<N>.md` only) still requires `#N`; run `$brief` only after the mint. `scripts/brief.py` and `scripts/factory_runner.py` stay strict `#N`-only, and exploratory chat must not call them. Application code edits are refused until that `#N` exists and `artifacts/<id>/plan.md` is approved. `$planner` still writes zero application code. New product repos are Clean Product Repos from `python3 scripts/scaffold_project.py` or `$select-project new` under `~/Projects/<app>` (`.factory.yml` plus a 5-line `AGENTS.md`). They are not created by cloning this hub with `gh repo create --template`.
 2. **Pure Planning Invariant (`$plan` / `$planner`)**: Strictly zero application code modifications or git commits during planning. Only documentation artifacts under `<target_repo_root>/artifacts/<id>/` and `.factory/briefs/` may be created. Any application code edits during `$plan` constitute an immediate rule violation. All implementation edits must wait for `$work`.
 3. **Canonical Issue Format Compliance**: Issues created must programmatically follow the canonical #219 structure via `scripts/create_issue.py` (Summary, Why, Plan, Done when, Don't touch, Open question, and Mexico City signature). Improvised formats are prohibited.
 4. **Auditor != Builder Constraint**: The builder role may never audit or approve its own PR (`auditor != builder`).
 5. **Zero Branch Deletion**: Never delete branches on merge (no `--delete-branch`).
 6. **Zero Issue/PR Comments**: Never post comments on issues or PRs. Output questions exclusively in thread final messages.
 
-## 0. Working Repository Creation & Bootstrap (`template init`)
-- New working repositories created from this template MUST be created as **PUBLIC** (`gh repo create <name> --public --template cesarchavezcal/pinata-factory --clone`) so GitHub Free allows branch protection (`ci` required check) and auto-merge (`allow_auto_merge`).
-- Run `./scripts/init.sh` (idempotent) to install/verify locked skills, create labels (`agent`, `epic`, `deploy`, `bug`, etc.), configure merge policy, and protect `main`.
+## 0. Working Repository Creation & Bootstrap
+- New product repos come from `python3 scripts/scaffold_project.py` or `$select-project new` under `~/Projects/<app>` (`.factory.yml` plus a 5-line `AGENTS.md`). They are not created with `gh repo create --template cesarchavezcal/pinata-factory`.
+- `./scripts/init.sh` bootstraps this hub checkout only. It installs and verifies locked skills, creates labels (`agent`, `epic`, `deploy`, `bug`, etc.), configures merge policy, and protects `main`.
+- When a remote is created, public visibility stays the default (`workingRepoVisibility` remains `public`) so GitHub Free can use branch protection and auto-merge. That is not template cloning.
 
 ## 1. Intake Gate & Skill Routing (`agent`, `bug`, `epic` Labels)
 - Process **only** GitHub Issues or Linear Issues carrying the `agent` label. Ignore all other issues.

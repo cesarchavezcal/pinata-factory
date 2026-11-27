@@ -82,3 +82,9 @@ Autonomous PR workflows operate safely from the Hub without sandbox collisions:
 - Execute `scripts/factory_runner.py` targeting the selected project's `--repo`.
 - Run work inside isolated Git staging worktrees under `.factory/worktrees/<repo-slug>/<issue-id>`.
 - Verify tests, update changelogs, and squash merge PRs to `main`.
+
+### Path C: Greenfield Project Creation (`$select-project new`, `➕ Create new project...`)
+When the user selects `➕ Create new project...` or runs `$select-project new [<name>]`:
+- Transition to the [`scaffold-project`](../scaffold-project/SKILL.md) wizard under `~/Projects/<app>`.
+- Ask at most two clarifying questions (project name and app type). Automatic steps: project purpose, framework recommendation, adapter generation (`.factory.yml` and the 5-line `AGENTS.md`), and optional public GitHub remote bootstrap. Do not install project skills and do not copy `.github/` templates.
+- On completion, register the project in `~/.pinata-factory/projects.json` and set it active in `.factory/active_project.json`.

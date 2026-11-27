@@ -1,0 +1,121 @@
+{
+  "status": "RUN",
+  "verdict": "PASS",
+  "summary": "no verified findings",
+  "findings": "no verified findings",
+  "skill": "interrogate",
+  "issue": 295,
+  "pr": 304,
+  "pr_url": "https://github.com/cesarchavezcal/pinata-factory/pull/304",
+  "base": "origin/main",
+  "base_sha": "800aaea433726d95a27830ea5a918f2acb8b6989",
+  "reviewed_commit": "cef523c040efcd346ecffce65cbc39f95505d7aa",
+  "model": "grok-4.7-medium-fast",
+  "auditor": "grok-4.7-medium-fast",
+  "builder": "gemini-4-neon-medium",
+  "ci": "NOT SCORED: ship owns CI",
+  "model_notes": {
+    "models_yml_builder": "gemini-4-neon-medium",
+    "models_yml_auditor": "gemini-4-neon-high",
+    "models_yml_roles_differ": true,
+    "extra_review": null,
+    "extra_review_set": false,
+    "allowlisted_grok_low": "grok-4.7-low",
+    "allowlisted_grok_high": "grok-4.7-high",
+    "allowlisted_grok_strings_differ": true,
+    "configured_roles_are_not_those_grok_strings": true,
+    "this_review_thread": "grok-4.7-medium-fast",
+    "this_thread_is_not_grok-4.7-high": true,
+    "this_thread_is_not_models_yml_auditor": true,
+    "distinct_from_builder_thread": true,
+    "cursor_cannot_pin_configured_auditor": true,
+    "run_audit_py": "NOT RUN: Missing reviewer evidence: no reviewer commands or real outputs recorded. The script cannot execute the interrogate headlessly without --reviewer-evidence-file or --launch-t3. --launch-t3 was not used. This thread performed the adversarial review.",
+    "proof_validator_note": "scripts/validate_pr_proof.py requires audit.json model to equal models.yml auditor (gemini-4-neon-high). This file records the actual reviewer grok-4.7-medium-fast instead of pretending to be that slug. Ship owns CI."
+  },
+  "preexisting_path_failures": {
+    "preexisting_on_origin_main": true,
+    "regression": false,
+    "tests": [
+      "tests.test_brief_phase.TestBriefGenerationAndNormalization.test_complete_issue_normalizes_without_questions",
+      "tests.test_factory_runner.TestWorktreeManager.test_worktree_path_resolution",
+      "tests.test_dual_tier_memory.TestDualTierMemory.test_global_memory_path_default",
+      "tests.test_dual_tier_memory.TestDualTierMemory.test_local_memory_path",
+      "tests.test_verify_pinata_skill.TestVerifyPinataSkill.test_target_repo_verify_app_lookup_found"
+    ],
+    "cause": "/var versus /private/var path comparison on macOS",
+    "main_sha": "800aaea433726d95a27830ea5a918f2acb8b6989",
+    "main_result": "FAILED (failures=5)",
+    "branch_result": "same five failures; named suite FAILED (failures=2); the other three failed in a separate run"
+  },
+  "scope_review": {
+    "docs/external-factory-guide.md": "required: guide still documented $orchestrate new and find-skills install; updated to the clean contract the plan and the existing scaffold doc test require",
+    ".factory/briefs/291.md": "required link update to ✅_ planning doc names",
+    ".factory/briefs/299.md": "required link update to ✅_ planning doc names",
+    "docs/planning/291-prune-global-skills.md": "required link update to ✅_ planning doc names",
+    "tests/test_quickstart_and_init.py": "required assertion update for the README contract; passed with tests/test_scaffold_orchestrator.py (7 tests, exit 0)",
+    "tests/test_scaffold_orchestrator.py": "required assertion update for the scaffold skill and guide; passed"
+  },
+  "co_authored_by": {
+    "commit": "cef523c040efcd346ecffce65cbc39f95505d7aa",
+    "trailer": "Co-authored-by: Cursor <cursoragent@cursor.com>",
+    "action": "noted; not amended; not force-pushed"
+  },
+  "checks_not_run": [
+    "verify-app: hub stub with unreplaced placeholders; not an app UI verifier for this scripts/docs/rules change",
+    "break-ui: NOT RUN: break-ui is not installed",
+    "match: NOT RUN: match is not installed",
+    "viewports: NOT RUN: viewports is not installed",
+    "CI: NOT SCORED: ship owns CI",
+    "extra_review: not set in models.yml"
+  ],
+  "reviewers": [
+    {
+      "model": "grok-4.7-medium-fast",
+      "thread_id": "cursor-agent:a845e162-037e-45fa-9204-73f01a314b6f",
+      "findings": "no verified findings",
+      "commands": [
+        {
+          "command": "gh pr view 304 --repo cesarchavezcal/pinata-factory --json number,url,state,baseRefName,headRefName,title,body",
+          "output": "number 304 state OPEN baseRefName main headRefName feat/295-clean-product-repos url https://github.com/cesarchavezcal/pinata-factory/pull/304 body contains Closes #295, Closes #290, and Verdict WAIT FOR CÉSAR"
+        },
+        {
+          "command": "python3 scripts/lint_factory.py",
+          "output": "stdout empty\nLINT_EXIT:0"
+        },
+        {
+          "command": "python3 -m unittest tests.test_scaffold_project tests.test_orchestrate_gate tests.test_brief_phase tests.test_factory_runner tests.test_projects_registry tests.test_sync_template",
+          "output": "FAIL test_complete_issue_normalizes_without_questions PosixPath('/private/var/...') != PosixPath('/var/...')\nFAIL test_worktree_path_resolution PosixPath('/private/var/...105') != PosixPath('/var/...105')\nRan 66 tests in 5.220s\nFAILED (failures=2)\nUNIT_EXIT:1"
+        },
+        {
+          "command": "git worktree add --detach /tmp/pinata-factory-295-main origin/main && python3 -m unittest tests.test_brief_phase.TestBriefGenerationAndNormalization.test_complete_issue_normalizes_without_questions tests.test_factory_runner.TestWorktreeManager.test_worktree_path_resolution tests.test_dual_tier_memory.TestDualTierMemory.test_global_memory_path_default tests.test_dual_tier_memory.TestDualTierMemory.test_local_memory_path tests.test_verify_pinata_skill.TestVerifyPinataSkill.test_target_repo_verify_app_lookup_found",
+          "output": "HEAD 800aaea433726d95a27830ea5a918f2acb8b6989\nFFFFF\nRan 5 tests in 0.102s\nFAILED (failures=5)\nMAIN_FIVE_EXIT:1\nSame /private/var versus /var assertions. Pre-existing, not a #295 regression."
+        },
+        {
+          "command": "python3 scripts/brief.py; python3 scripts/factory_runner.py",
+          "output": "brief.py: error: the following arguments are required: --issue\nBRIEF_EXIT:2\nfactory_runner.py: error: the following arguments are required: --issue\nRUNNER_EXIT:2"
+        },
+        {
+          "command": "python3 -c 'inspect scaffold_framework_project and CLEAN_PRODUCT_AGENTS'",
+          "output": "CALLS_install False\nCALLS_sync False\nAGENTS_LINE_COUNT 5"
+        },
+        {
+          "command": "git diff --name-only origin/main...HEAD -- scripts/project_adapter.py scripts/brief.py scripts/factory_runner.py .factory/template-sync.json models.yml tests/test_brief_phase.py tests/test_factory_runner.py tests/test_dual_tier_memory.py tests/test_verify_pinata_skill.py",
+          "output": "(empty)"
+        },
+        {
+          "command": "python3 -m unittest tests.test_quickstart_and_init tests.test_scaffold_orchestrator",
+          "output": "Ran 7 tests in 0.001s\nOK\nDOC_EXIT:0"
+        },
+        {
+          "command": "python3 scripts/run_audit.py --issue 295 --dry-run",
+          "output": "Audit Status: NOT RUN\nReason: Missing reviewer evidence: no reviewer commands or real outputs recorded\nAUDIT_EXIT:0"
+        },
+        {
+          "command": "git diff origin/main...HEAD | python3 scripts/review_pr.py --diff - --task-card .factory/briefs/295.md --test-evidence artifacts/295/test-evidence.txt --dry-run --json --round 1 --pr 304 --issue 295",
+          "output": "verdict REQUEST_CHANGES dry_run true submitted false\nfinding: Test verification evidence indicates test failures. All tests must pass before approval.\nNot adopted: the same five path tests fail on origin/main at 800aaea and their files are not in the diff."
+        }
+      ]
+    }
+  ],
+  "timestamp": "2026-11-27T15:55:00Z"
+}

@@ -1,0 +1,80 @@
+{
+  "issue": "295",
+  "rating": "medium",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Code changes align directly with ticket scope: feat: scaffold clean product repos instead of cloning the hub"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Touches protected agent control plane path: .agents/agents/brief.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/orchestrate.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/planner.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/work.md (ADR 0001)",
+        "Touches protected rules control plane path: .agents/rules/factory.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/brief/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/orchestrate/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/planner/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/scaffold-project/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/select-project/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/work/SKILL.md (ADR 0001)",
+        "Touches protected factory config path: .factory/briefs/291.md",
+        "Touches protected factory config path: .factory/briefs/295.md",
+        "Touches protected factory config path: .factory/briefs/299.md",
+        "Touches protected factory config path: .factory/config.json",
+        "Touches protected skill evolution / control plane path: AGENTS.md (ADR 0001)",
+        "Touches protected script automation path: scripts/init.sh",
+        "Touches protected script automation path: scripts/scaffold_project.py",
+        "Touches protected script automation path: scripts/sync-template.sh"
+      ]
+    },
+    "verification": {
+      "verdict": "poor",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Adversarial interrogate audit found 20 verified finding(s)"
+      ]
+    },
+    "rollback": {
+      "verdict": "low",
+      "emoji": "\u2705",
+      "reasons": [
+        "Standard code changes with clean git revert path (two-way door)"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Exceptions and failure modes are explicitly caught and surfaced"
+      ]
+    }
+  },
+  "timestamp": "2026-11-27T15:53:54.475508+00:00",
+  "ci": {
+    "scored_head": "945802431d130a8adfe22c33e01c75f5f07998ee",
+    "checks": [
+      {
+        "name": "ci",
+        "conclusion": "success",
+        "url": "https://github.com/cesarchavezcal/pinata-factory/actions/runs/46028907428/job/140607516108"
+      },
+      {
+        "name": "formal-verify",
+        "conclusion": "success",
+        "url": "https://github.com/cesarchavezcal/pinata-factory/actions/runs/46028907428/job/140607347981"
+      }
+    ],
+    "failing": 0,
+    "pending_at_score_time": 0
+  },
+  "merge_verdict": "WAIT FOR C\u00c9SAR",
+  "auto_merge": false,
+  "scorer_note": "scripts/merge_risk.py set verification to poor because audit.json findings is the string 'no verified findings' and len() counts 20 characters. The independent review verdict is PASS with no verified findings. Impact is large because the diff touches AGENTS.md and .agents/ (ADR 0001). Those paths never auto-merge."
+}

@@ -16,7 +16,7 @@ python3 scripts/brief.py --issue <issue_number>
 
 ## Operating Protocol
 
-1. **Issue Anchor Requirement**: Requires a valid issue identifier (`<issue_number>`). If un-anchored, halt and run `scripts/create_issue.py` first.
+1. **Issue Anchor Requirement**: `$brief` is the normalizer for an existing `#N`, not the discovery chat. Requires a valid issue identifier (`<issue_number>`). Exploratory chat must not call `scripts/brief.py`. If `#N` is missing, halt; minting happens when entering `$planner` or `$work`, and `$brief` runs only after that mint.
 2. **Model Role**: Runs on `briefer` from `models.yml` (never hardcode model names).
 3. **Read-Only `CONTEXT.md` Glossary Check**:
    - Read `CONTEXT.md` / `CONTEXT-MAP.md` read-only (never mutate `CONTEXT.md` or `docs/adr/`).

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Project Scaffolding Engine for External Projects.
+"""Project Scaffolding Engine for Clean Product Repos.
 
-Scaffolds external projects using official framework CLIs, installs project-source
-skills via `npx skills add`, generates a validated .factory.yml adapter config,
-and bootstraps public GitHub remotes with labels and webhooks.
+Scaffolds a standalone product repo with official framework CLIs, a validated
+.factory.yml, and a 5-line AGENTS.md. Registers the repo in the machine-wide
+projects registry. Hub skill install and .github template copy stay available
+as direct functions and are not the default product path.
 """
 
 from __future__ import annotations
@@ -28,6 +29,27 @@ from scripts.project_adapter import validate_adapter_config
 
 logger = logging.getLogger("scaffold_project")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+
+CLEAN_PRODUCT_AGENTS = """# AGENTS.md
+
+This repository is a Clean Product Repo. Pinata Factory runs from the Global Factory, not from files copied into this repo.
+
+Domain language belongs in `CONTEXT.md`. Design intent belongs in `design.md`.
+"""
+
+
+def _default_projects_parent() -> Path:
+    return (Path.home() / "Projects").resolve()
+
+
+def _default_registry_path() -> Path:
+    return Path.home() / ".pinata-factory" / "projects.json"
+
+
+def _is_inside_factory(path: Path) -> bool:
+    resolved = path.resolve()
+    root = ROOT_DIR.resolve()
+    return resolved == root or root in resolved.parents
 
 # Supported official framework CLIs and default verify/build configs
 FRAMEWORK_TEMPLATES: Dict[str, Dict[str, Any]] = {
@@ -309,10 +331,17 @@ def scaffold_framework_project(
     public: bool = True,
     webhook_url: Optional[str] = None,
     dry_run: bool = False,
+    registry_path: Optional[Path | str] = None,
 ) -> Dict[str, Any]:
-    """Scaffolds a new external project directory, writes .factory.yml, and optionally bootstraps remote."""
-    dest_parent = Path(destination_parent or Path.cwd()).resolve()
+    """Scaffolds a Clean Product Repo, writes the factory contract, and registers it."""
+    dest_parent = Path(destination_parent).resolve() if destination_parent is not None else _default_projects_parent()
     target_dir = dest_parent / project_name
+    if _is_inside_factory(target_dir):
+        raise ValueError(
+            f"Refusing to scaffold '{project_name}' inside the factory checkout ({ROOT_DIR}). "
+            "Clean Product Repos belong under ~/Projects/<app>."
+        )
+
     template = FRAMEWORK_TEMPLATES.get(framework, FRAMEWORK_TEMPLATES["nextjs"])
 
     logger.info("Scaffolding project '%s' (framework: %s) at %s", project_name, framework, target_dir)
@@ -359,6 +388,10 @@ def scaffold_framework_project(
             yaml.dump(config_dict, f, default_flow_style=False, sort_keys=False)
         logger.info("Wrote adapter config to %s", factory_yml_path)
 
+        agents_path = target_dir / "AGENTS.md"
+        agents_path.write_text(CLEAN_PRODUCT_AGENTS, encoding="utf-8")
+        logger.info("Wrote Clean Product Repo contract to %s", agents_path)
+
         # Ensure default test script exists in package.json if node framework
         pkg_json_path = target_dir / "package.json"
         if pkg_json_path.is_file():
@@ -373,11 +406,13 @@ def scaffold_framework_project(
             except Exception as e:
                 logger.warning("Could not update package.json scripts: %s", e)
 
-        # 3. Install project skills into project source
-        install_project_skills(target_dir, skills=["find-skills"], dry_run=False)
+        from scripts.projects_registry import add_project
 
-        # 4. Sync GitHub issue and PR templates into target project
-        sync_project_templates(target_dir, dry_run=False)
+        add_project(
+            target_dir,
+            registry_path=registry_path or _default_registry_path(),
+            name=project_name,
+        )
 
     remote_res: Optional[Dict[str, Any]] = None
     if github:
@@ -408,7 +443,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Scaffold external projects for Pinata Factory.")
     parser.add_argument("--name", required=True, help="Target project name")
     parser.add_argument("--framework", default="nextjs", choices=list(FRAMEWORK_TEMPLATES.keys()), help="Target framework")
-    parser.add_argument("--dir", default=".", help="Destination parent directory")
+    parser.add_argument(
+        "--dir",
+        default=None,
+        help="Destination parent directory (default: ~/Projects)",
+    )
     parser.add_argument("--purpose", help="Brief purpose of the project")
     parser.add_argument("--exclude-skills", nargs="*", help="Skills to exclude")
     parser.add_argument("--github", action="store_true", help="Bootstrap GitHub remote repository")

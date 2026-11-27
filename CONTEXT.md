@@ -11,8 +11,26 @@ The end-state of this initiative: an **Automated Self-Improvement Outer Loop** t
 
 ### Core Glossary
 
+#### Global Factory
+One machine-wide Pinata Factory install shared by every product repo. Not a per-repo template.
+
+#### Clean Product Repo
+Standalone git repo whose factory contract is `.factory.yml` plus a minimal `AGENTS.md`.
+
+#### Zero-terminal
+Harness chat is the front door. The CLI is not the product install.
+
+#### Three engines and three wrappers
+Engines: Antigravity, Claude, Codex. Wrappers: T3 Code, Conductor, Paseo. Wrappers inherit the engines. Naming Claude as an install engine does not allowlist Claude models.
+
+#### Exploratory chat
+Framing before an issue. May touch `CONTEXT.md` and `design.md`. Mints nothing. No application code.
+
 #### Inner Factory Loop
-The operational task-execution cycle that ingests an `agent`-labeled issue, briefs, plans, builds test-first, verifies runtime behavior, interrogates with an independent auditor, and squash-merges to `main`.
+The operational task-execution cycle that starts at an anchored `agent`-labeled issue, briefs, plans, builds test-first, verifies runtime behavior, interrogates with an independent auditor, and squash-merges to `main`. Exploratory chat is before the loop.
+
+#### Brief
+Stage 1 artifact `.factory/briefs/<N>.md` only. `docs/planning/✅_brief-pinata-factory-ux.md` is a design write-up, not a Brief.
 
 #### Orchestrator
 The root coordination layer (`orchestrate`) that validates issue anchoring and sequentially delegates work across **Stage Agents** via discrete handoff artifacts.

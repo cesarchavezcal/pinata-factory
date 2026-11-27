@@ -33,21 +33,23 @@ class TestQuickstartAndInit(unittest.TestCase):
             )
 
     def test_readme_quickstart_documents_hub_and_spoke_scaffolding(self):
-        """Verify README Quick Start features $orchestrate new and scaffold_project.py."""
+        """Verify README Quick Start features a Clean Product Repo scaffold."""
         self.assertIn(
-            "$orchestrate new",
+            "$select-project new",
             self.readme_content,
-            "README.md Quick Start must reference $orchestrate new",
+            "README.md Quick Start must reference $select-project new",
         )
         self.assertIn(
             "scaffold_project.py",
             self.readme_content,
             "README.md Quick Start must reference scaffold_project.py",
         )
+        self.assertIn("~/Projects/<app>", self.readme_content)
+        self.assertIn(".factory.yml", self.readme_content)
         self.assertIn(
             "$orchestrate select",
             self.readme_content,
-            "README.md Quick Start must reference $orchestrate select",
+            "README.md must still document project selection",
         )
 
     def test_readme_quickstart_accurately_describes_init_steps(self):

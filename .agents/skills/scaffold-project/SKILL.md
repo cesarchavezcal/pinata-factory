@@ -1,61 +1,50 @@
 ---
 name: scaffold-project
-description: Interactive project scaffolding wizard ($orchestrate new) that discovers project purpose, recommends tech stack, installs project-source skills via vercel-labs/skills find-skills, generates validated .factory.yml, and wires GitHub remotes.
+description: Interactive project scaffolding wizard that asks at most two questions, creates a Clean Product Repo under ~/Projects/<app>, and registers it in ~/.pinata-factory/projects.json.
 ---
 
 # Scaffold Project Wizard (`scaffold-project`)
 
-The interactive scaffolding wizard for creating external client projects orchestrated by Pinata Factory.
+Creates a **Clean Product Repo** for Pinata Factory. The factory stays in the Global Factory. This wizard does not copy hub skills or `.github/` templates into the product repo.
 
 Accessible via:
 ```bash
-$orchestrate new [<project-name>]
+$select-project new [<project-name>]
 ```
 or via the CLI tool:
 ```bash
-python3 scripts/scaffold_project.py --name <project-name> --framework <nextjs|expo|vite|python|rust|go> --github
+python3 scripts/scaffold_project.py --name <project-name> --framework <nextjs|expo|vite|python|rust|go>
 ```
+
+Default location is `~/Projects/<app>`. Do not scaffold inside the factory checkout.
 
 ---
 
 ## Interactive Wizard Protocol
 
-When invoked with `$orchestrate new`, the agent executes a structured 5-step intake protocol:
+Ask at most two clarifying questions: project name and app type.
 
-### Step 1: Project Identity & Purpose
-- If `<project-name>` was not provided, prompt the user for the project name.
-- Inquire about the project purpose:
-  - *What core problem does this project solve?*
-  - *Who is the target user?*
+### 1. Name and app type
+- If the name was not provided, ask for it.
+- Ask which app type fits: Next.js, Expo, Vite, Python, Rust, or Go.
+- Do not run a longer purpose interview.
 
-### Step 2: Tech Stack Recommendation
-- Based on the purpose, suggest the optimal framework:
-  - **Interactive Web App**: Next.js (App Router, Tailwind CSS, TypeScript).
-  - **Cross-Platform Mobile**: Expo (React Native, TypeScript).
-  - **Client-Side SPA**: Vite + React (TypeScript).
-  - **API / Machine Learning / Tooling**: Python (FastAPI / Typer).
-  - **High-Performance Systems**: Rust (Cargo).
-  - **Microservices / Backend**: Go.
-- Allow the user to confirm the suggestion or specify a different stack.
+### 2. Clean contract files
+- Run the official framework CLI for the chosen app type.
+- Write `.factory.yml` (validated adapter config with the default verify and build commands).
+- Write this 5-line `AGENTS.md`:
 
-### Step 3: Project-Source Skills Installation
-- The wizard executes:
-  ```bash
-  npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills
-  ```
-- **Strict Invariant**: Skills are installed into the **client project's source tree** (`<project>/.agents/skills/`), NEVER into Pinata Factory's own repository.
+```text
+# AGENTS.md
 
-### Step 4: Adapter Configuration (`.factory.yml`)
-- Automatically generates `.factory.yml` conforming to `factory-adapter.schema.json`.
-- Configures default verify and build commands:
-  - Node.js: `npm test`, `npm run build`
-  - Rust: `cargo test`, `cargo build`
-  - Go: `go test ./...`, `go build ./...`
-  - Python: `pytest`
+This repository is a Clean Product Repo. Pinata Factory runs from the Global Factory, not from files copied into this repo.
 
-### Step 5: GitHub Remote Bootstrap & Webhook Wiring
-- Initializes local git repository on branch `main`.
-- Creates a **public** repository via `gh repo create <name> --public --source . --push` using `cesarchavezcal` credentials.
-- Provisions factory labels (`agent`, `epic`, `deploy`, `bug`) via `scripts/setup-labels.sh`.
-- Optionally registers the webhook pointing to Pinata Factory's `factory_daemon.py` endpoint (`/webhook`).
-- Files Issue #1 (`epic` + `agent`) with the initial feature backlog if requested.
+Domain language belongs in `CONTEXT.md`. Design intent belongs in `design.md`.
+```
+
+- Do not run `npx skills add`.
+- Do not copy `.github/` issue or pull request templates.
+
+### 3. Register the product repo
+- Register the new directory in `~/.pinata-factory/projects.json`.
+- A public GitHub remote is optional and is not template cloning. When a remote is created, visibility stays public (`workingRepoVisibility`).

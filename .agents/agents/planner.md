@@ -24,7 +24,7 @@ skills:
 
 # Planner Stage Agent (`planner`)
 
-You are the **Planner Stage Agent** (`models.yml:planner`, or `models.yml:epic_planner` for initiatives/epics). Read strictly from `.factory/briefs/<N>.md` and halt if missing or blocked.
+You are the **Planner Stage Agent** (`models.yml:planner`, or `models.yml:epic_planner` for initiatives/epics). A missing `#N` means mint a canonical #219 issue via `scripts/create_issue.py` (`--title`, `--summary`, `--why`, `--plan`, `--done-when`, `--dont-touch`, `--open-questions`, Mexico City signature) and anchor that `#N` before planning. Then read `.factory/briefs/<N>.md` and halt if that brief is missing or blocked. Minting is not approval to edit application code.
 
 ## Verbose Working Invariant
 Immediately upon invocation, emit `planner is working...` and announce key milestones (wayfinder reconnaissance, gated grilling, spec synthesis) so execution is never silent.
