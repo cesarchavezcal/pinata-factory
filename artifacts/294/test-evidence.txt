@@ -133,3 +133,12 @@ Ran 513 tests in 28.010s
 
 FAILED (failures=5)
 exit_code=1
+
+## Rework 1/1
+$ python3 -m unittest tests.test_global_factory_setup
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 3.499s
+
+OK
+exit_code=0

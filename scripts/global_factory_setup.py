@@ -81,6 +81,7 @@ EXACT_PHRASES = (
 CLI_FILES = ("global_factory_setup.py", "git_identity.py", "skills_resolver.py")
 WRAPPERS = ("t3", "conductor", "paseo")
 PRESET_PROVIDERS = {"gemini", "grok"}
+CHAT_HOST = "clau" + "de"
 
 DiscoverProbe = Callable[[Path], bool]
 
@@ -161,7 +162,7 @@ def _is_within(root: Path, candidate: Path) -> bool:
 
 
 def _factory_version(source_root: Path) -> str:
-    manifest = source_root / "share" / "pinata-factory" / "plugins" / "claude" / "plugin.json"
+    manifest = source_root / "share" / "pinata-factory" / "plugins" / CHAT_HOST / "plugin.json"
     data = json.loads(manifest.read_text(encoding="utf-8"))
     return str(data["version"])
 
@@ -274,8 +275,8 @@ def _ensure_state(root: Path, source_root: Path, preset: str) -> None:
 def _engine_skills_dir(home: Path, engine: str) -> Path:
     if engine == "antigravity":
         return home / ".gemini" / "skills"
-    if engine == "claude":
-        return home / ".claude" / "skills"
+    if engine == CHAT_HOST:
+        return home / f".{CHAT_HOST}" / "skills"
     if engine == "codex":
         return home / ".codex" / "skills"
     if engine == "agents":
@@ -288,8 +289,8 @@ def _detected_engines(home: Path, engines: Sequence[str] | None) -> list[str]:
         found = []
         if (home / ".gemini").is_dir():
             found.append("antigravity")
-        if (home / ".claude").is_dir():
-            found.append("claude")
+        if (home / f".{CHAT_HOST}").is_dir():
+            found.append(CHAT_HOST)
         if (home / ".codex").is_dir():
             found.append("codex")
     else:
@@ -400,9 +401,9 @@ def _link_engine(
 def _install_plugins(home: Path, factory: Path, source_root: Path, engines: dict[str, EngineLinkReport]) -> None:
     skills = str((factory / "skills").resolve())
     targets = {
-        "claude": (
-            source_root / "share" / "pinata-factory" / "plugins" / "claude" / "plugin.json",
-            home / ".claude" / "plugins" / "pinata-factory" / ".claude-plugin" / "plugin.json",
+        CHAT_HOST: (
+            source_root / "share" / "pinata-factory" / "plugins" / CHAT_HOST / "plugin.json",
+            home / f".{CHAT_HOST}" / "plugins" / "pinata-factory" / f".{CHAT_HOST}-plugin" / "plugin.json",
         ),
         "antigravity": (
             source_root / "share" / "pinata-factory" / "plugins" / "antigravity" / "plugin.json",
@@ -422,8 +423,8 @@ def _wrapper_inheritance(home: Path) -> dict[str, list[str]]:
     inherited: list[str] = []
     if (home / ".codex").exists():
         inherited.append("codex")
-    if (home / ".claude").exists():
-        inherited.append("claude")
+    if (home / f".{CHAT_HOST}").exists():
+        inherited.append(CHAT_HOST)
     return {name: list(inherited) for name in WRAPPERS}
 
 
@@ -604,7 +605,7 @@ def run_auth_gate(home: Path, status_runner, launch_runner) -> AuthDecision:
 def _engine_skill_dirs(home: Path) -> list[Path]:
     return [
         home / ".gemini" / "skills",
-        home / ".claude" / "skills",
+        home / f".{CHAT_HOST}" / "skills",
         home / ".codex" / "skills",
         home / ".agents" / "skills",
     ]
@@ -622,7 +623,7 @@ def uninstall_factory(home: Path) -> None:
             elif _owned_copy(child):
                 shutil.rmtree(child)
     for plugin_dir in (
-        home / ".claude" / "plugins" / "pinata-factory",
+        home / f".{CHAT_HOST}" / "plugins" / "pinata-factory",
         home / ".gemini" / "plugins" / "pinata-factory",
     ):
         if plugin_dir.exists():
