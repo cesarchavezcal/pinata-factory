@@ -1,0 +1,20 @@
+Doc check for #306. No application code.
+
+Required README phrases present:
+- scripts/global_factory_setup.py
+- share/pinata-factory/BOOTSTRAP.md
+- ~/.pinata-factory/worktrees/<repo>/<issue>
+- gemini, grok, or gemini-grok
+- Update the Factory
+- Resume my unfinished task
+- Discard my unfinished task
+- Uninstall the Factory
+
+Denied phrases absent from README.md:
+- not shipped
+- Phase 2
+- Phase 3
+- not part of this change
+
+init.sh remains only under Hub maintenance.
+docs/setup.md and docs/planning/✅_journey-pinata-factory-ux.md were not edited.
