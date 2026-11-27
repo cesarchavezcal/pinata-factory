@@ -2,27 +2,207 @@
 """External Core Factory Runner & Worktree Manager.
 
 Orchestrates execution of external target projects inside dedicated worktrees
-under ~/.factory/worktrees/<repo-slug>/<issue-id>.
-Handles creation, isolation, exit cleanup traps, and error recovery.
+under ~/.pinata-factory/worktrees/<repo-slug>/<issue-id> (never inside a git repo).
+Task worktrees persist until an explicit cleanup. Remote URLs and owner/repo slugs
+are cached as bare mirrors under ~/.pinata-factory/mirrors/.
 """
 
 from __future__ import annotations
 
 import argparse
-import atexit
 import logging
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 logger = logging.getLogger("factory_runner")
+
+STALE_WORKTREE_DAYS = 14
+_REMOTE_RE = re.compile(r"^(https?|ssh|git|file)://", re.IGNORECASE)
+_SLUG_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def default_worktrees_dir() -> Path:
+    """Worktrees live outside every git repo unless FACTORY_WORKTREES_DIR is set."""
+    env_base = os.environ.get("FACTORY_WORKTREES_DIR")
+    if env_base and env_base.strip():
+        return Path(env_base).expanduser().resolve()
+    return Path.home() / ".pinata-factory" / "worktrees"
+
+
+def default_mirrors_dir() -> Path:
+    """Bare clone cache for remote repos. Override with FACTORY_MIRRORS_DIR."""
+    env_base = os.environ.get("FACTORY_MIRRORS_DIR")
+    if env_base and env_base.strip():
+        return Path(env_base).expanduser().resolve()
+    return Path.home() / ".pinata-factory" / "mirrors"
+
+
+def parse_remote_spec(spec: str) -> Optional[str]:
+    """Return a clone URL when spec is remote, or None when it is a local path."""
+    s = (spec or "").strip()
+    if not s:
+        return None
+    if _REMOTE_RE.match(s) or s.startswith("git@"):
+        return s
+    try:
+        if Path(s).expanduser().exists():
+            return None
+    except OSError:
+        return None
+    if _SLUG_RE.match(s):
+        return f"https://github.com/{s}.git"
+    return None
+
+
+def slug_from_url(url: str) -> str:
+    """Derive owner/repo (or the last two path parts) from a remote URL."""
+    cleaned = url.strip().removesuffix(".git")
+    if cleaned.startswith("git@"):
+        path = cleaned.split(":", 1)[-1]
+    elif "://" in cleaned:
+        path = cleaned.split("://", 1)[1]
+        if not cleaned.lower().startswith("file://"):
+            path = path.split("/", 1)[-1]
+    else:
+        path = cleaned
+    parts = [part for part in path.split("/") if part]
+    if len(parts) >= 2:
+        return f"{parts[-2]}/{parts[-1]}"
+    if parts:
+        return parts[-1]
+    return "repo"
+
+
+def ensure_local_repo(spec: str, mirrors_dir: Optional[Path | str] = None) -> Path:
+    """Return a local git dir. Remote specs are cloned bare into the mirror cache."""
+    remote = parse_remote_spec(spec)
+    if remote is None:
+        return Path(spec).expanduser().resolve()
+
+    slug = slug_from_url(remote)
+    root = Path(mirrors_dir).expanduser().resolve() if mirrors_dir else default_mirrors_dir()
+    mirror = root / f"{slug}.git"
+    mirror.parent.mkdir(parents=True, exist_ok=True)
+    if not (mirror / "HEAD").is_file():
+        res = subprocess.run(
+            ["git", "clone", "--bare", remote, str(mirror)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            raise RuntimeError(f"git clone --bare failed for {remote}: {res.stderr.strip()}")
+    else:
+        subprocess.run(
+            ["git", "fetch", "--prune", "origin"],
+            cwd=mirror,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    return mirror
+
+
+def repo_root_for_worktree(worktree_path: Path | str) -> Path:
+    """Resolve the main repository (or bare mirror) that owns a linked worktree."""
+    wt = Path(worktree_path).resolve()
+    res = subprocess.run(
+        ["git", "rev-parse", "--git-common-dir"],
+        cwd=wt,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0 or not res.stdout.strip():
+        raise RuntimeError(f"Cannot resolve git common dir for {wt}")
+    common = Path(res.stdout.strip())
+    if not common.is_absolute():
+        common = (wt / common).resolve()
+    else:
+        common = common.resolve()
+    if common.name == ".git":
+        return common.parent
+    return common
+
+
+def _explicit_active_project(registry_path: Optional[Path] = None) -> Optional[dict]:
+    """Return the registry project selected by active_project_id, ignoring the default flag."""
+    try:
+        from scripts.projects_registry import get_explicit_active_record
+    except Exception:
+        return None
+    if registry_path is not None:
+        return get_explicit_active_record(registry_path)
+    return get_explicit_active_record()
+
+
+def _project_path_from_registry(proj_file: Path) -> Optional[Path]:
+    registry = proj_file.parent / "projects.json"
+    if registry.is_file():
+        active = _explicit_active_project(registry)
+    elif proj_file == (ROOT_DIR / ".factory" / "active_project.json"):
+        active = _explicit_active_project()
+    else:
+        return None
+    if not isinstance(active, dict):
+        return None
+    proj_path = active.get("path")
+    if not proj_path or not str(proj_path).strip():
+        return None
+    candidate = Path(str(proj_path).strip()).expanduser()
+    try:
+        if candidate.is_dir():
+            return candidate.resolve()
+    except OSError:
+        return None
+    return None
+
+
+def prepare_worktree(worktree_path: Path | str) -> None:
+    """Overlay skills, keep git status clean, and set local git identity."""
+    wt = Path(worktree_path).resolve()
+    if not wt.is_dir():
+        return
+    from scripts.git_identity import GitIdentityManager
+    from scripts.project_adapter import load_project_adapter
+    from scripts.skills_resolver import (
+        append_git_exclude,
+        resolve_agents_overlay,
+        resolve_rules_overlay,
+        resolve_skills_overlay,
+    )
+
+    adapter = None
+    try:
+        adapter = load_project_adapter(wt)
+    except Exception as exc:
+        logger.debug("Project adapter load skipped: %s", exc)
+
+    exclude = list(getattr(adapter, "exclude_skills", []) or [])
+    summaries = (
+        (".agents/skills", resolve_skills_overlay(wt, exclude_skills=exclude)),
+        (".agents/agents", resolve_agents_overlay(wt)),
+        (".agents/rules", resolve_rules_overlay(wt)),
+    )
+    patterns: List[str] = []
+    for prefix, summary in summaries:
+        for name, status in summary.items():
+            if status == "global_symlink":
+                patterns.append(f"{prefix}/{name}")
+    if patterns:
+        append_git_exclude(wt, patterns)
+
+    identity = GitIdentityManager()
+    user, email = identity.resolve_identity(adapter)
+    identity.configure_worktree_identity(wt, user, email)
 
 
 def resolve_target_repo_root(
@@ -73,6 +253,10 @@ def resolve_target_repo_root(
         except Exception:
             pass
 
+    from_registry = _project_path_from_registry(proj_file)
+    if from_registry is not None:
+        return from_registry
+
     return hub_resolved
 
 
@@ -81,46 +265,16 @@ class WorktreeManager:
 
     def __init__(self, base_dir: Optional[Path | str] = None, dry_run: bool = False):
         if base_dir is None:
-            env_base = os.environ.get("FACTORY_WORKTREES_DIR")
-            self.base_dir = Path(env_base).resolve() if env_base else ROOT_DIR / ".factory" / "worktrees"
+            self.base_dir = default_worktrees_dir()
         else:
-            self.base_dir = Path(base_dir).resolve()
+            self.base_dir = Path(base_dir).expanduser().resolve()
 
         self.dry_run = dry_run
         self.active_worktrees: Dict[str, str] = {}
-        self._trap_registered = False
-
-    def _setup_exit_traps(self) -> None:
-        if self._trap_registered:
-            return
-
-        atexit.register(self._cleanup_all_active)
-
-        def _signal_handler(signum, frame):
-            logger.warning("Received signal %s, cleaning up active worktrees...", signum)
-            self._cleanup_all_active()
-            sys.exit(128 + signum)
-
-        for sig in (signal.SIGINT, signal.SIGTERM):
-            try:
-                signal.signal(sig, _signal_handler)
-            except (ValueError, AttributeError):
-                # Signals may not be supported in some thread/test contexts
-                pass
-
-        self._trap_registered = True
-
-    def _cleanup_all_active(self) -> None:
-        worktrees = list(self.active_worktrees.items())
-        for wt_path, repo_path in worktrees:
-            try:
-                self.cleanup_worktree(wt_path, repo_path, force=True)
-            except Exception as e:
-                logger.error("Failed to cleanup worktree %s: %s", wt_path, e)
 
     def register_active_worktree(self, worktree_path: Path | str, repo_path: Path | str) -> None:
+        """Track a live worktree. Persistence is intentional: nothing is deleted on exit."""
         self.active_worktrees[str(Path(worktree_path).resolve())] = str(Path(repo_path).resolve())
-        self._setup_exit_traps()
 
     def unregister_active_worktree(self, worktree_path: Path | str) -> None:
         self.active_worktrees.pop(str(Path(worktree_path).resolve()), None)
@@ -153,7 +307,7 @@ class WorktreeManager:
         return path.name
 
     def get_worktree_path(self, repo_slug: str, issue_id: str | int) -> Path:
-        """Constructs target staging path ~/.factory/worktrees/<repo-slug>/<issue-id>."""
+        """Constructs ~/.pinata-factory/worktrees/<repo-slug>/<issue-id> under base_dir."""
         clean_slug = repo_slug.strip().strip("/")
         return self.base_dir / clean_slug / str(issue_id)
 
@@ -247,6 +401,7 @@ class WorktreeManager:
                 self.register_active_worktree(target_path, repo_p)
                 if expected_repo_url:
                     self.validate_worktree_remote(target_path, expected_repo_url=expected_repo_url)
+                prepare_worktree(target_path)
                 return target_path
             else:
                 shutil.rmtree(target_path, ignore_errors=True)
@@ -275,6 +430,7 @@ class WorktreeManager:
         self.register_active_worktree(target_path, repo_p)
         if expected_repo_url:
             self.validate_worktree_remote(target_path, expected_repo_url=expected_repo_url)
+        prepare_worktree(target_path)
         logger.info("Successfully created worktree at %s on branch %s", target_path, branch)
         return target_path
 
@@ -305,6 +461,91 @@ class WorktreeManager:
         subprocess.run(["git", "worktree", "prune"], cwd=repo_p, capture_output=True)
         self.unregister_active_worktree(wt_p)
         logger.info("Cleaned up worktree at %s", wt_p)
+
+    def worktree_is_merged(self, worktree_path: Path | str) -> bool:
+        """True only when the worktree is clean and HEAD is already in a base branch."""
+        wt = Path(worktree_path).resolve()
+        status = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=wt,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if status.returncode != 0 or status.stdout.strip():
+            return False
+        for base in ("main", "master", "origin/main", "origin/master"):
+            show = subprocess.run(
+                ["git", "rev-parse", "--verify", "--quiet", base],
+                cwd=wt,
+                capture_output=True,
+            )
+            if show.returncode != 0:
+                continue
+            ancestor = subprocess.run(
+                ["git", "merge-base", "--is-ancestor", "HEAD", base],
+                cwd=wt,
+                capture_output=True,
+            )
+            if ancestor.returncode == 0:
+                return True
+        return False
+
+    def discard_worktree(
+        self,
+        worktree_path: Path | str,
+        repo_path: Path | str,
+        force: bool = False,
+    ) -> None:
+        """Delete a worktree. Unmerged trees require explicit force consent."""
+        wt = Path(worktree_path).resolve()
+        if not force and not self.worktree_is_merged(wt):
+            raise PermissionError(
+                f"Refusing to delete unmerged worktree at {wt} without explicit --force consent."
+            )
+        self.cleanup_worktree(wt, repo_path, force=True)
+
+    def iter_worktrees(self) -> List[Path]:
+        if not self.base_dir.is_dir():
+            return []
+        found: List[Path] = []
+        for git_entry in self.base_dir.rglob(".git"):
+            if git_entry.name == ".git":
+                found.append(git_entry.parent)
+        return found
+
+    def list_stale_worktrees(self, older_than_days: int = STALE_WORKTREE_DAYS, now: Optional[float] = None) -> List[dict]:
+        """Flag worktrees older than older_than_days. Does not delete anything."""
+        current = time.time() if now is None else now
+        stale: List[dict] = []
+        for wt in self.iter_worktrees():
+            try:
+                age_days = (current - wt.stat().st_mtime) / 86400
+            except OSError:
+                continue
+            if age_days <= older_than_days:
+                continue
+            try:
+                merged = self.worktree_is_merged(wt)
+            except Exception:
+                merged = False
+            stale.append({"path": wt, "age_days": age_days, "merged": merged})
+        return stale
+
+    def cleanup_stale_worktrees(self, older_than_days: int = STALE_WORKTREE_DAYS) -> List[Path]:
+        """Remove only merged stale worktrees. Unmerged trees are left in place."""
+        removed: List[Path] = []
+        for item in self.list_stale_worktrees(older_than_days=older_than_days):
+            if not item["merged"]:
+                logger.info("Skipping unmerged stale worktree %s", item["path"])
+                continue
+            try:
+                repo = repo_root_for_worktree(item["path"])
+                self.cleanup_worktree(item["path"], repo, force=True)
+                removed.append(item["path"])
+            except Exception as exc:
+                logger.error("Failed to cleanup stale worktree %s: %s", item["path"], exc)
+        return removed
 
 
 def verify_push_destination(
@@ -470,60 +711,110 @@ def enforce_stage_invariants(
 
 def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="External Core Factory Runner Engine")
-    parser.add_argument("--repo", default=None, help="Target project repository path or slug (falls back to active project)")
-    parser.add_argument("--issue", required=True, help="Target issue number or identifier")
+    parser.add_argument("--repo", default=None, help="Target project repository path, URL, or owner/repo slug (falls back to active project)")
+    parser.add_argument("--issue", required=False, default=None, help="Target issue number or identifier")
     parser.add_argument("--branch", required=False, default="main", help="Feature branch to checkout or create")
     parser.add_argument("--stage", choices=["brief", "plan", "planner", "work", "review", "ship"], default=None, help="Lifecycle stage to enforce boundary guards")
     parser.add_argument("--verify-stage", action="store_true", help="Explicitly verify stage boundary invariants")
     parser.add_argument("--dry-run", action="store_true", help="Simulate execution without modifying files")
     parser.add_argument("--base-dir", default=None, help="Custom staging directory for worktrees")
+    parser.add_argument("--cleanup", action="store_true", help="Discard the issue worktree (refuses unmerged trees unless --force)")
+    parser.add_argument("--force", action="store_true", help="Explicit consent to delete an unmerged worktree")
+    parser.add_argument("--list-stale", action="store_true", help="List worktrees older than 14 days")
+    parser.add_argument("--cleanup-stale", action="store_true", help="Delete only merged worktrees older than 14 days")
     return parser.parse_args(args)
+
+
+def _resolve_repo_target(parsed: argparse.Namespace) -> Optional[str]:
+    repo_target = parsed.repo
+    if repo_target:
+        return str(repo_target)
+    try:
+        from scripts.select_project import load_active_project
+        active = load_active_project()
+        if active:
+            repo_target = active.get("path") or active.get("repo_slug")
+            logger.info("Using active project from session state: %s (%s)", active.get("name"), repo_target)
+    except Exception as exc:
+        logger.debug("Failed loading active project: %s", exc)
+    return str(repo_target) if repo_target else None
 
 
 def run_cli(args: Optional[List[str]] = None) -> int:
     parsed = parse_args(args)
+    manager = WorktreeManager(base_dir=parsed.base_dir, dry_run=parsed.dry_run)
+
+    if parsed.list_stale or parsed.cleanup_stale:
+        if parsed.cleanup_stale and not parsed.dry_run:
+            removed = manager.cleanup_stale_worktrees()
+            print(f"Removed {len(removed)} merged stale worktree(s).")
+            for path in removed:
+                print(path)
+        else:
+            stale = manager.list_stale_worktrees()
+            if not stale:
+                print("No stale worktrees.")
+            for item in stale:
+                state = "merged" if item["merged"] else "unmerged"
+                print(f"{item['path']} age_days={item['age_days']:.1f} {state}")
+        return 0
+
     parsed_id = parse_issue_identifier(parsed.issue)
     if parsed_id is None:
         logger.error("Rule 0: Every runner invocation must be bound to an explicit issue identifier (#<N> or <N>), got: %r", parsed.issue)
         return 1
 
-    repo_target = parsed.repo
-    if not repo_target:
-        try:
-            from scripts.select_project import load_active_project
-            active = load_active_project()
-            if active:
-                repo_target = active.get("path") or active.get("repo_slug")
-                logger.info("Using active project from session state: %s (%s)", active.get("name"), repo_target)
-        except Exception as e:
-            logger.debug("Failed loading active project: %s", e)
-
+    repo_target = _resolve_repo_target(parsed)
     if not repo_target:
         logger.error("No --repo specified and no active project found in .factory/active_project.json")
         return 1
 
-    if parsed.verify_stage:
+    local_repo: Path | str = repo_target
+    if not parsed.dry_run and parse_remote_spec(repo_target) is not None:
         try:
-            enforce_stage_invariants(repo_target, parsed.stage, issue_id=parsed_id)
-            print(f"✓ Stage '{parsed.stage}' boundary check passed cleanly.")
-            return 0
-        except Exception as e:
-            print(f"✗ Stage check failed: {e}", file=sys.stderr)
+            local_repo = ensure_local_repo(repo_target)
+        except Exception as exc:
+            logger.error("Runner execution failed: %s", exc)
             return 1
 
-    manager = WorktreeManager(base_dir=parsed.base_dir, dry_run=parsed.dry_run)
+    if parsed.verify_stage:
+        try:
+            enforce_stage_invariants(local_repo, parsed.stage, issue_id=parsed_id)
+            print(f"✓ Stage '{parsed.stage}' boundary check passed cleanly.")
+            return 0
+        except Exception as exc:
+            print(f"✗ Stage check failed: {exc}", file=sys.stderr)
+            return 1
+
     try:
+        if parsed.cleanup:
+            if parsed.dry_run:
+                print(f"[dry-run] Would cleanup worktree for issue {parsed_id}")
+                return 0
+            slug = manager.get_repo_slug(local_repo)
+            wt_path = manager.get_worktree_path(slug, parsed_id)
+            if not wt_path.exists():
+                logger.error("No worktree at %s", wt_path)
+                return 1
+            try:
+                manager.discard_worktree(wt_path, local_repo, force=parsed.force)
+            except PermissionError as exc:
+                print(str(exc), file=sys.stderr)
+                return 2
+            print(f"Removed worktree at: {wt_path}")
+            return 0
+
         wt_path = manager.create_worktree(
-            repo_path=repo_target,
+            repo_path=local_repo,
             branch=parsed.branch,
             issue_id=str(parsed_id),
         )
-        if parsed.stage:
+        if parsed.stage and not parsed.dry_run:
             enforce_stage_invariants(wt_path, parsed.stage, issue_id=parsed_id)
         print(f"Worktree ready at: {wt_path}")
         return 0
-    except Exception as e:
-        logger.error("Runner execution failed: %s", e)
+    except Exception as exc:
+        logger.error("Runner execution failed: %s", exc)
         return 1
 
 

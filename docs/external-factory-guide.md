@@ -60,7 +60,7 @@ python3 scripts/scaffold_project.py \
 
 ## 2. CLI Runner (`factory_runner.py`)
 
-The primary execution vehicle is the CLI runner. It creates isolated worktrees under `~/.factory/worktrees/<repo-slug>/<issue-id>` and handles POSIX trap cleanup automatically:
+The primary execution vehicle is the CLI runner. It creates isolated worktrees under `~/.pinata-factory/worktrees/<repo-slug>/<issue-id>` (outside any git repo). Worktrees persist until `--cleanup` or `--cleanup-stale`. Remote URLs and `owner/repo` slugs are cached as bare mirrors under `~/.pinata-factory/mirrors/`.
 
 ```bash
 python3 scripts/factory_runner.py \
@@ -77,7 +77,11 @@ python3 scripts/factory_runner.py \
 | `--issue` | Yes | Target issue number or unique identifier |
 | `--branch` | Yes | Branch name to checkout or create |
 | `--dry-run` | No | Print actions without altering files or creating worktrees |
-| `--base-dir` | No | Custom worktree staging directory (defaults to `~/.factory/worktrees`) |
+| `--base-dir` | No | Custom worktree staging directory (defaults to `~/.pinata-factory/worktrees`, or `FACTORY_WORKTREES_DIR`) |
+| `--cleanup` | No | Discard the issue worktree. Refuses unmerged trees unless `--force` is also set |
+| `--force` | No | Explicit consent to delete an unmerged worktree |
+| `--list-stale` | No | List worktrees older than 14 days |
+| `--cleanup-stale` | No | Delete only merged worktrees older than 14 days |
 
 ---
 
