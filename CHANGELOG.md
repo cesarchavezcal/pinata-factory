@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Point the global installer skill-list test at the renamed Tier 1 planning doc ([#306](https://github.com/cesarchavezcal/pinata-factory/issues/306)).
 - Keep the global host install scoreable without naming a forbidden model.
 - Keep project-layer skill names in the index and stop the init fallback from reinstalling the removed grilling skill ([#291](https://github.com/cesarchavezcal/pinata-factory/issues/291)).
 - Close audit proof, unverified findings, T3 prompt-echo, and merge verdict bypasses ([#201](https://github.com/cesarchavezcal/subzero-agent-factory/issues/201)).

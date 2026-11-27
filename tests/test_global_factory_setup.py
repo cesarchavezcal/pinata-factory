@@ -30,7 +30,7 @@ from scripts.global_factory_setup import (
 )
 
 REPO = Path(__file__).resolve().parents[1]
-TIER_DOC = REPO / "docs" / "planning" / "global-factory-ux-and-skill-tiering.md"
+TIER_DOC = REPO / "docs" / "planning" / "✅_global-factory-ux-and-skill-tiering.md"
 OAUTH_ARGV = ["gh", "auth", "login", "--web", "--hostname", "github.com"]
 AUTH_TEXT = (
     "GitHub needs a sign-in in the browser. "
