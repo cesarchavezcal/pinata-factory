@@ -23,9 +23,11 @@ from scripts.global_factory_setup import (
     dispatch_phrase,
     effective_skill,
     factory_update,
+    factory_use,
     install_factory,
     link_factory_command,
     main,
+    PRODUCT_AGENTS,
     resume_worktree,
     run_auth_gate,
     select_preset,
@@ -812,6 +814,38 @@ class TestGlobalFactorySetup(unittest.TestCase):
             notice = link_factory_command(self.home, REPO)
         self.assertEqual(notice, 'export PATH="$HOME/.local/bin:$PATH"')
         self.assertTrue((self.home / ".local" / "bin" / "factory").is_symlink())
+
+    def test_factory_use_registers_project_and_keeps_existing_contract(self):
+        from scripts.scaffold_project import CLEAN_PRODUCT_AGENTS
+
+        self.assertEqual(PRODUCT_AGENTS, CLEAN_PRODUCT_AGENTS)
+        project = Path(self.temp.name) / "my-app"
+        project.mkdir()
+        (project / "package.json").write_text("{}\n", encoding="utf-8")
+        code = factory_use(self.home, project)
+        self.assertEqual(code, 0)
+        config = yaml.safe_load((project / ".factory.yml").read_text(encoding="utf-8"))
+        self.assertEqual(config["name"], "my-app")
+        self.assertEqual(config["framework"], "node")
+        self.assertEqual(config["verify_command"], "npm test")
+        self.assertEqual((project / "AGENTS.md").read_text(encoding="utf-8"), PRODUCT_AGENTS)
+        self.assertFalse((project / ".agents").exists())
+        registry = json.loads(
+            (self.home / ".pinata-factory" / "projects.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(registry["projects"][0]["path"], str(project.resolve()))
+
+        (project / "AGENTS.md").write_text("local rules\n", encoding="utf-8")
+        (project / ".factory.yml").write_text(
+            "name: my-app\nframework: node\nbase_branch: main\nverify_command: npm run check\n",
+            encoding="utf-8",
+        )
+        again = factory_use(self.home, project)
+        self.assertEqual(again, 0)
+        self.assertEqual((project / "AGENTS.md").read_text(encoding="utf-8"), "local rules\n")
+        kept = yaml.safe_load((project / ".factory.yml").read_text(encoding="utf-8"))
+        self.assertEqual(kept["verify_command"], "npm run check")
+        self.assertFalse((project / ".agents").exists())
 
 
 if __name__ == "__main__":

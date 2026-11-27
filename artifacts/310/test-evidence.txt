@@ -1,0 +1,1 @@
+factory use test passed. Contract written only when missing. Registry path recorded. No skill directory created.

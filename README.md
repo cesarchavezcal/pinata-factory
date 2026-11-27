@@ -41,6 +41,12 @@ flowchart LR
    ```
 
    `factory update` fast-forwards this hub checkout and refreshes `~/.pinata-factory/`. A product repo stays unchanged. A dirty hub checkout stops the update.
+
+   Inside a product repo, `factory use` writes a missing `.factory.yml` and a missing 5-line `AGENTS.md`, then registers that path in `~/.pinata-factory/projects.json`. It leaves an existing contract in place and copies no skills.
+
+   ```bash
+   factory use
+   ```
 2. **Choose or create a project.** Opening an existing folder starts the session. Starting from scratch asks at most two questions (name and app type) and creates `~/Projects/<app>` with `.factory.yml` and a 5-line `AGENTS.md`. A repo with no `.factory.yml` uses zero-config stack detection and keeps going.
 3. **Frame the idea.** PM framing, designer ideation, and `CONTEXT.md` or `design.md` updates are exploratory chat. They mint no issue and edit no application code. A developer who already has `#N` skips ahead to planning.
 4. **Anchor and plan.** "Ready to build" mints a canonical #219 issue, then `planner` stays read-only until the plan is approved. Rejecting the plan revises the plan. It does not open a code branch.
