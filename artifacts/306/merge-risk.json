@@ -1,7 +1,0 @@
-{
-  "issue": "306",
-  "rating": "low",
-  "summary": "README and changelog only. No application code, no .agents/, no AGENTS.md.",
-  "verdict": "WAIT FOR CÉSAR",
-  "reason": "Independent audit was not run, and CI has not reported green on the pull request."
-}
