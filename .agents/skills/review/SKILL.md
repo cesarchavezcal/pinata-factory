@@ -23,7 +23,7 @@ $orchestrate <issue>
 
 | Stage / Skill | Purpose | When Loaded |
 | :--- | :--- | :--- |
-| **`verify-<app>`** | Target runtime verification | First check in `<target_repo_root>/.agents/skills/verify-<app>/SKILL.md`; if missing, record `NOT RUN: no verify-<app> skill in target repo` |
+| **`verify-<app>`** | Target runtime verification | `resolve_verification_plan`: project `verify-<app>`, then `.factory.yml:verify_command`, then auto-detected test command; if all missing, record `NOT RUN: no verify-<app> skill in target repo and no verify_command` |
 | **`break-ui`**, **`match`**, **`viewports`** | UI stress, visual parity, responsive checks | UI changes only |
 | **`review-pr`** | PR review against task card | All PRs (`scripts/review_pr.py`) |
 | **`interrogate`** | Adversarial audit resolving local `arena` and `in-your-own-words` on `models.yml:auditor` (`auditor != builder`) | `high-risk` PRs (`scripts/run_audit.py --issue <id>`) |

@@ -1,0 +1,7 @@
+{
+  "name": "pinata-factory",
+  "version": "0.1.0",
+  "description": "Pinata Factory global skills for Antigravity.",
+  "skills": "skills",
+  "engine": "antigravity"
+}

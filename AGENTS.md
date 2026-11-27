@@ -72,7 +72,7 @@ Models are configured exclusively in [`models.yml`](models.yml) (single source o
 ## 4. Execution, Verification & Merge Policy
 
 - **Concurrency & Retries**: Max Concurrency is 1 (`maxConcurrency: 1`); Max Rework Retries is 1 attempt (`maxRetries: 1`).
-- **Phase 4a Runtime Verification**: Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; mark `NOT RUN: no verify-<app> skill in target repo` if absent (never fall back to a hub copy).
+- **Phase 4a Runtime Verification**: Resolve project `verify-<app>`, then `.factory.yml:verify_command`, then the auto-detected test command. Mark `NOT RUN: no verify-<app> skill in target repo and no verify_command` only when that chain is exhausted (never fall back to a hub copy).
 - **Phase 4b Risk-Gated Audit**:
   - `low-risk`: Interrogate audit is skipped; auto-merges with green CI and passing review.
   - `normal`: Reviewer agent review; auto-merges with green CI and reviewer approval.
@@ -88,4 +88,4 @@ Models are configured exclusively in [`models.yml`](models.yml) (single source o
 ### Skill Placement & Creation Rule (César's Rule 2026-11-13)
 Before the factory adds or creates any skill, it MUST stop and ask César:
 > **"Is this skill generic or project-specific?"**
-Generic skills and templates live in the factory hub (`.agents/skills/`); project-specific skills live in the target project's repo (`.agents/skills/`). Never put a project-specific skill into the factory hub. Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; mark `NOT RUN: no verify-<app> skill in target repo` if missing (never fall back to a hub copy).
+Generic skills and templates live in the factory hub (`.agents/skills/`); project-specific skills live in the target project's repo (`.agents/skills/`). Never put a project-specific skill into the factory hub. Look for `.agents/skills/verify-<app>/SKILL.md` in the target repo worktree; if it is missing, use `.factory.yml:verify_command` or the auto-detected test command, and mark `NOT RUN: no verify-<app> skill in target repo and no verify_command` only when that chain is exhausted (never fall back to a hub copy).

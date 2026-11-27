@@ -3,6 +3,7 @@
 import os
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -32,7 +33,7 @@ class TestWorktreeManager(unittest.TestCase):
     def test_worktree_path_resolution(self):
         """Resolves target path under ~/.factory/worktrees/<repo-slug>/<issue-id>."""
         path = self.manager.get_worktree_path(repo_slug="owner/project", issue_id=105)
-        expected = self.base_dir / "owner/project" / "105"
+        expected = self.base_dir.resolve() / "owner/project" / "105"
         self.assertEqual(path, expected)
 
     def test_create_and_cleanup_worktree(self):
@@ -91,12 +92,17 @@ class TestWorktreeManager(unittest.TestCase):
                 self.assertEqual(mock_create.call_args.kwargs["repo_path"], str(self.repo_dir))
 
 
-    def test_default_base_dir_in_factory_workspace(self):
-        """Default base_dir should be ROOT_DIR / .factory / worktrees when env var unset."""
-        with patch.dict(os.environ, {}, clear=True):
+    def test_default_base_dir_outside_any_git_repo(self):
+        """Default base_dir is ~/.pinata-factory/worktrees unless FACTORY_WORKTREES_DIR is set."""
+        env = os.environ.copy()
+        env.pop("FACTORY_WORKTREES_DIR", None)
+        with patch.dict(os.environ, env, clear=True):
             manager = WorktreeManager()
-            expected = Path(__file__).resolve().parent.parent / ".factory" / "worktrees"
-            self.assertEqual(manager.base_dir, expected)
+            self.assertEqual(manager.base_dir, Path.home() / ".pinata-factory" / "worktrees")
+        custom = self.base_dir / "override"
+        with patch.dict(os.environ, {"FACTORY_WORKTREES_DIR": str(custom)}):
+            overridden = WorktreeManager()
+            self.assertEqual(overridden.base_dir, custom.resolve())
 
     def test_gitignore_contains_factory_worktrees(self):
         """Verifies that .gitignore ignores .factory/worktrees/."""
@@ -176,6 +182,121 @@ class TestWorktreeManager(unittest.TestCase):
         self.assertIn("https://github.com/test-owner/target-app/issues/157", content)
 
         self.manager.cleanup_worktree(wt_path, repo_path=self.repo_dir)
+
+    def test_cli_worktree_persists_and_stays_clean(self):
+        """CLI create leaves the worktree on disk with overlay paths excluded."""
+        with patch("atexit.register") as registered:
+            code = run_cli([
+                "--repo", str(self.repo_dir),
+                "--issue", "105",
+                "--branch", "feat/105-persist",
+                "--base-dir", str(self.base_dir),
+            ])
+        self.assertEqual(code, 0)
+        registered.assert_not_called()
+        wt = self.base_dir / self.repo_dir.name / "105"
+        self.assertTrue((wt / "README.md").is_file())
+        status = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=wt,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertEqual(status.stdout.strip(), "")
+        exclude_res = subprocess.run(
+            ["git", "rev-parse", "--git-path", "info/exclude"],
+            cwd=wt,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        exclude_path = Path(exclude_res.stdout.strip())
+        if not exclude_path.is_absolute():
+            exclude_path = (wt / exclude_path).resolve()
+        self.assertIn("# pinata-factory overlay", exclude_path.read_text(encoding="utf-8"))
+        email = subprocess.run(
+            ["git", "config", "--local", "user.email"],
+            cwd=wt,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertEqual(email.stdout.strip(), "cesarchavezcal@gmail.com")
+
+    def test_cleanup_refuses_unmerged_without_force(self):
+        wt = self.manager.create_worktree(
+            repo_path=self.repo_dir,
+            branch="feat/open",
+            issue_id=77,
+        )
+        (wt / "extra.txt").write_text("unmerged\n", encoding="utf-8")
+        subprocess.run(["git", "add", "extra.txt"], cwd=wt, check=True)
+        subprocess.run(["git", "commit", "-m", "open work"], cwd=wt, check=True, capture_output=True)
+        refused = run_cli([
+            "--repo", str(self.repo_dir),
+            "--issue", "77",
+            "--cleanup",
+            "--base-dir", str(self.base_dir),
+        ])
+        self.assertEqual(refused, 2)
+        self.assertTrue(wt.exists())
+        forced = run_cli([
+            "--repo", str(self.repo_dir),
+            "--issue", "77",
+            "--cleanup",
+            "--force",
+            "--base-dir", str(self.base_dir),
+        ])
+        self.assertEqual(forced, 0)
+        self.assertFalse(wt.exists())
+
+    def test_stale_cleanup_skips_unmerged_worktrees(self):
+        merged = self.manager.create_worktree(
+            repo_path=self.repo_dir,
+            branch="feat/already-in-main",
+            issue_id=11,
+        )
+        unmerged = self.manager.create_worktree(
+            repo_path=self.repo_dir,
+            branch="feat/still-open",
+            issue_id=12,
+        )
+        (unmerged / "open.txt").write_text("keep\n", encoding="utf-8")
+        subprocess.run(["git", "add", "open.txt"], cwd=unmerged, check=True)
+        subprocess.run(["git", "commit", "-m", "keep me"], cwd=unmerged, check=True, capture_output=True)
+        old = time.time() - (15 * 86400)
+        os.utime(merged, (old, old))
+        os.utime(unmerged, (old, old))
+        removed = self.manager.cleanup_stale_worktrees(older_than_days=14)
+        self.assertIn(merged.resolve(), [path.resolve() for path in removed])
+        self.assertFalse(merged.exists())
+        self.assertTrue(unmerged.exists())
+
+    def test_remote_url_uses_bare_mirror_cache(self):
+        from scripts.factory_runner import ensure_local_repo, parse_remote_spec, slug_from_url
+
+        self.assertEqual(parse_remote_spec("acme/widget"), "https://github.com/acme/widget.git")
+        self.assertEqual(slug_from_url("https://github.com/acme/widget.git"), "acme/widget")
+        self.assertEqual(slug_from_url("git@github.com:acme/widget.git"), "acme/widget")
+        self.assertIsNone(parse_remote_spec(str(self.repo_dir)))
+
+        mirrors = Path(self.temp_dir.name) / "mirrors"
+        url = self.repo_dir.as_uri()
+        first = ensure_local_repo(url, mirrors_dir=mirrors)
+        second = ensure_local_repo(url, mirrors_dir=mirrors)
+        self.assertEqual(first, second)
+        self.assertTrue((first / "HEAD").is_file())
+        with patch.dict(os.environ, {"FACTORY_MIRRORS_DIR": str(mirrors)}):
+            code = run_cli([
+                "--repo", url,
+                "--issue", "8",
+                "--branch", "feat/8-remote",
+                "--base-dir", str(self.base_dir),
+            ])
+        self.assertEqual(code, 0)
+        created = list(self.base_dir.rglob("README.md"))
+        self.assertTrue(any(path.parent.name == "8" for path in created))
 
 
 class TestStageGuards(unittest.TestCase):

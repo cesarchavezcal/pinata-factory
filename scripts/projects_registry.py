@@ -209,6 +209,18 @@ def remove_project(identifier: str, registry_path: Optional[Path | str] = None) 
     return True
 
 
+def get_explicit_active_record(registry_path: Optional[Path | str] = None) -> Optional[Dict[str, Any]]:
+    """Return the project selected by active_project_id. The default flag is not active state."""
+    registry = load_registry(registry_path)
+    active_id = registry.get("active_project_id")
+    if not active_id:
+        return None
+    for project in registry.get("projects", []):
+        if project.get("id") == active_id:
+            return project
+    return None
+
+
 def get_active_project(registry_path: Optional[Path | str] = None) -> Optional[Dict[str, Any]]:
     """Returns the currently active project record if set."""
     registry = load_registry(registry_path)
@@ -226,20 +238,39 @@ def get_active_project(registry_path: Optional[Path | str] = None) -> Optional[D
     return None
 
 
-def set_active_project(project_id: str, registry_path: Optional[Path | str] = None) -> bool:
-    """Sets the active project in the registry."""
+def _write_active_snapshot(project: Dict[str, Any], registry_path: Optional[Path | str] = None) -> Path:
+    """Materialize the active registry record next to projects.json."""
+    registry = Path(registry_path or DEFAULT_REGISTRY_PATH).resolve()
+    active_path = registry.parent / "active_project.json"
+    active_path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = active_path.with_suffix(".tmp")
+    with open(temp_path, "w", encoding="utf-8") as handle:
+        json.dump(project, handle, indent=2)
+        handle.write("\n")
+    temp_path.replace(active_path)
+    return active_path
+
+
+def set_active_project(
+    project_id: str,
+    registry_path: Optional[Path | str] = None,
+    write_snapshot: bool = True,
+) -> bool:
+    """Sets the active project in the registry and mirrors it to active_project.json."""
     registry = load_registry(registry_path)
-    matched = False
+    matched_project: Optional[Dict[str, Any]] = None
     for p in registry.get("projects", []):
         if p.get("id") == project_id or p.get("name") == project_id or p.get("repo_slug") == project_id:
             registry["active_project_id"] = p.get("id")
-            matched = True
+            matched_project = p
             break
 
-    if not matched:
+    if matched_project is None:
         return False
 
     save_registry(registry, registry_path)
+    if write_snapshot:
+        _write_active_snapshot(matched_project, registry_path)
     return True
 
 

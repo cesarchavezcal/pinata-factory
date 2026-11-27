@@ -147,6 +147,73 @@ class ProjectAdapter:
         }
 
 
+def _read_factory_config(path: Path) -> Dict[str, Any]:
+    for cand in (".factory.yml", ".factory.yaml"):
+        config_file = path / cand
+        if config_file.is_file():
+            with open(config_file, "r", encoding="utf-8") as handle:
+                data = yaml.safe_load(handle) or {}
+            return data if isinstance(data, dict) else {}
+    return {}
+
+
+def resolve_verification_plan(
+    project_path: Path | str,
+    app_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Resolve verify-<app>, then .factory.yml, then auto-detect, else NOT RUN.
+
+    A hub symlink named verify-* is not a project skill. The custom placeholder
+    command ``true`` is not treated as a verification command.
+    """
+    from scripts.skills_resolver import find_target_verify_skill
+
+    path = Path(project_path).resolve()
+    skill, _status = find_target_verify_skill(path, app_name=app_name)
+    if skill is not None:
+        return {
+            "status": "skill",
+            "skill_path": str(skill),
+            "command": None,
+            "source": "verify_skill",
+            "reason": "OK",
+        }
+
+    explicit = _read_factory_config(path).get("verify_command")
+    if isinstance(explicit, str) and explicit.strip() and explicit.strip() != "true":
+        return {
+            "status": "command",
+            "skill_path": None,
+            "command": explicit.strip(),
+            "source": ".factory.yml",
+            "reason": "OK",
+        }
+
+    detected = detect_framework(path)
+    command = detected.get("verify_command")
+    if (
+        detected.get("framework") != "custom"
+        and isinstance(command, str)
+        and command.strip()
+        and command.strip() != "true"
+    ):
+        return {
+            "status": "command",
+            "skill_path": None,
+            "command": command.strip(),
+            "source": "auto_detected",
+            "reason": "OK",
+        }
+
+    return {
+        "status": "not_run",
+        "skill_path": None,
+        "command": None,
+        "source": None,
+        "reason": "NOT RUN: no verify-<app> skill in target repo and no verify_command",
+    }
+
+
 def load_project_adapter(project_path: Path | str) -> ProjectAdapter:
     """Loads and resolves project adapter, merging zero-config detection with .factory.yml."""
     path = Path(project_path).resolve()

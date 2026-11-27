@@ -16,6 +16,7 @@ from datetime import datetime
 import json
 import logging
 from pathlib import Path
+import re
 import subprocess
 import sys
 from typing import List, Optional
@@ -168,6 +169,24 @@ def create_github_issue(
     return issue_url
 
 
+def resolve_target_github_repo(explicit: Optional[str] = None) -> Optional[str]:
+    """Use --repo when given, otherwise the slug of resolve_target_repo_root()."""
+    if explicit and str(explicit).strip():
+        return str(explicit).strip()
+    try:
+        hub = Path(__file__).resolve().parent.parent
+        if str(hub) not in sys.path:
+            sys.path.insert(0, str(hub))
+        from scripts.factory_runner import WorktreeManager, resolve_target_repo_root
+        slug = WorktreeManager().get_repo_slug(resolve_target_repo_root())
+    except Exception as exc:
+        logger.debug("Could not resolve target GitHub repo: %s", exc)
+        return None
+    if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", slug or ""):
+        return slug
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Programmatic Issue Generator for Pinata Factory")
     parser.add_argument("--title", required=False, help="Issue title (e.g. feat: ...)")
@@ -206,7 +225,12 @@ def main() -> int:
         return 0
 
     try:
-        url = create_github_issue(title=args.title, body=body, labels=args.labels, repo=args.repo)
+        url = create_github_issue(
+            title=args.title,
+            body=body,
+            labels=args.labels,
+            repo=resolve_target_github_repo(args.repo),
+        )
         print(url)
         return 0
     except Exception as e:

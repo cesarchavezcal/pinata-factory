@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Keep the global host install scoreable without naming a forbidden model.
 - Keep project-layer skill names in the index and stop the init fallback from reinstalling the removed grilling skill ([#291](https://github.com/cesarchavezcal/pinata-factory/issues/291)).
 - Close audit proof, unverified findings, T3 prompt-echo, and merge verdict bypasses ([#201](https://github.com/cesarchavezcal/subzero-agent-factory/issues/201)).
 - Move verify-pinata out of hub to target repo and add generic vs project-specific skill placement rule ([#193](https://github.com/cesarchavezcal/subzero-agent-factory/issues/193)).
@@ -30,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Added
+- Keep task worktrees outside any git repo, stop CLI exit from deleting them, and wire remote mirrors plus verification fallback ([#293](https://github.com/cesarchavezcal/pinata-factory/issues/293)).
+- Add scripts/global_factory_setup.py so Pinata Factory can be installed once from a chat prompt without a terminal ([#294](https://github.com/cesarchavezcal/pinata-factory/issues/294)).
 - Land the Pinata Factory UX handoff in docs/planning so #291 can read the 41-skill and 42-skill lists ([#299](https://github.com/cesarchavezcal/pinata-factory/issues/299)).
 - Add switchable gemini, grok, and gemini-grok model templates with optional advisory extra_review ([#296](https://github.com/cesarchavezcal/pinata-factory/issues/296)).
 - Adopt 9 curated pstack engineering skills and gated /reframe across Stage Agents ([#280](https://github.com/cesarchavezcal/subzero-agent-factory/issues/280)).

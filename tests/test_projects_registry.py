@@ -119,6 +119,9 @@ class TestProjectsRegistry(unittest.TestCase):
         active = get_active_project(registry_path=self.registry_file)
         self.assertIsNotNone(active)
         self.assertEqual(active["id"], p["id"])
+        snapshot = Path(self.test_dir) / "active_project.json"
+        self.assertTrue(snapshot.is_file())
+        self.assertEqual(json.loads(snapshot.read_text(encoding="utf-8"))["id"], p["id"])
 
     def test_discover_fallback_projects(self):
         # Mock discovery directories

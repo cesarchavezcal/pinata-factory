@@ -1,0 +1,96 @@
+{
+  "issue": "294",
+  "pr": 305,
+  "head": "9d6ff1e05b68bc232febee35019dec121af37e3e",
+  "branch": "feat/294-global-factory-setup",
+  "rating": "medium",
+  "overall_risk": "high",
+  "risk_tier": "high-risk",
+  "weighted_rating_note": "python3 scripts/merge_risk.py weighted the five categories to medium (impact large, verification poor because audit.json has no reviewer command evidence, rollback low). python3 scripts/classify_pr_risk.py labels the diff high-risk because it adds scripts/global_factory_setup.py and .factory/briefs/294.md. Overall risk is high. High-risk never auto-merges.",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "✅",
+      "reasons": [
+        "Code changes align directly with ticket scope: feat: install Pinata Factory once from a prompt without a terminal (#294)"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "⚠️",
+      "reasons": [
+        "Touches protected factory config path: .factory/briefs/294.md",
+        "Touches protected script automation path: scripts/global_factory_setup.py"
+      ]
+    },
+    "verification": {
+      "verdict": "poor",
+      "emoji": "⚠️",
+      "reasons": [
+        "Independent interrogate audit does not count as RUN: audit proof has no reviewer command with real output",
+        "artifacts/294/audit.json records a code-audit PASS after rework (11 installer tests, score_pr 8.0). run_audit.py is NOT RUN because models.yml auditor gemini-4-neon-high cannot be launched in this session. This is not a Gemini interrogate PASS.",
+        "verify-<app>: NOT RUN: no verify-<app> skill in target repo"
+      ]
+    },
+    "rollback": {
+      "verdict": "low",
+      "emoji": "✅",
+      "reasons": [
+        "Standard code changes with clean git revert path (two-way door)"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "✅",
+      "reasons": [
+        "Installer failures raise (JSON, OSError, WorktreeEscapeError, update-notice urgency) instead of being swallowed"
+      ]
+    }
+  },
+  "ci_snapshot": {
+    "sha": "9d6ff1e05b68bc232febee35019dec121af37e3e",
+    "pr_number": 305,
+    "repo": "cesarchavezcal/pinata-factory",
+    "hundred_percent_green": true,
+    "pending": 0,
+    "failing": 0,
+    "checks": [
+      {
+        "name": "ci",
+        "status": "COMPLETED",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/cesarchavezcal/pinata-factory/actions/runs/46030022246/job/140611299528"
+      },
+      {
+        "name": "formal-verify",
+        "status": "COMPLETED",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/cesarchavezcal/pinata-factory/actions/runs/46030022246/job/140611154415"
+      }
+    ],
+    "run": "https://github.com/cesarchavezcal/pinata-factory/actions/runs/46030022246"
+  },
+  "score": {
+    "value": 8.0,
+    "display": "8.0/10",
+    "model": "gemini-4-hydrogen-low",
+    "reason": "Large diff size (>300 lines) exceeds tracer-bullet target, comprehensive unit test coverage included",
+    "command": "python3 scripts/score_pr.py --base origin/main --head HEAD --json",
+    "exit_code": 0
+  },
+  "models": {
+    "builder_session": "Grok 4.7",
+    "builder_models_yml": "gemini-4-neon-medium",
+    "auditor_session": "Cursor Grok 4.6",
+    "auditor_models_yml": "gemini-4-neon-high",
+    "scorer": "gemini-4-hydrogen-low"
+  },
+  "final_verdict": "WAIT FOR CÉSAR",
+  "merge_verdict": "WAIT FOR CÉSAR",
+  "merge_verdict_reason": "High-risk scripts/ change (scripts/global_factory_setup.py). High-risk never auto-merges. CI on 9d6ff1e is green (ci SUCCESS, formal-verify SUCCESS, nothing pending or failing). Code audit PASS after rework; run_audit.py NOT RUN.",
+  "checks_not_run": [
+    "verify-<app>: NOT RUN: no verify-<app> skill in target repo",
+    "run_audit.py: NOT RUN: models.yml auditor gemini-4-neon-high cannot be launched in this session"
+  ],
+  "timestamp": "2026-11-27T16:05:00+00:00"
+}

@@ -1,0 +1,13 @@
+{
+  "status": "NOT RUN",
+  "verdict": null,
+  "summary": "NOT RUN: Missing reviewer evidence: no reviewer commands or real outputs recorded",
+  "reason": "Missing reviewer evidence: no reviewer commands or real outputs recorded. This session did not spawn the configured auditor gemini-4-neon-high, and the builder did not self-audit.",
+  "proof_artifact": null,
+  "reviewers": [],
+  "findings": [],
+  "auditor_model": "gemini-4-neon-high",
+  "builder_model": "gemini-4-neon-medium",
+  "checks_not_run_line": "gemini-4-neon-high audit: NOT RUN: Missing reviewer evidence: no reviewer commands or real outputs recorded",
+  "command": "python3 scripts/run_audit.py --issue 293 --repo-root ."
+}

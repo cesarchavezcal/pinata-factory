@@ -62,7 +62,7 @@ Under high context windows, agents (specifically Gemini models) must strictly re
 - **Max Concurrency**: `1` isolated Git worktree off `main`.
 - **Proof & Merge Gate**:
   1. Green CI check (`ci`).
-  2. Independent runtime verification via `.agents/skills/verify-<app>` with `exitCode === 0` using the configured `builder` model (or `NOT RUN: no verify-<app> skill in target repo`).
+  2. Independent runtime verification via project `verify-<app>`, else `.factory.yml:verify_command`, else the auto-detected test command, with `exitCode === 0` using the configured `builder` model (or `NOT RUN: no verify-<app> skill in target repo and no verify_command` when the chain is exhausted; never fall back to a hub copy).
   3. Risk-Gated Independent Audit: Skipped for `low-risk`; for `high-risk` changes, strictly requires passing cross-model adversarial interrogation using configured `auditor` from `models.yml` (`artifacts/<id>/audit.json`).
   4. Merge Governance: `low-risk` auto-merges on green CI + passing review; `high-risk` produces `WAIT FOR CÉSAR` and never auto-merges.
 - **Squash Merge (Never Delete Branches)**:

@@ -49,7 +49,7 @@ class TestVerifyPinataSkill(unittest.TestCase):
 
             skill_path, reason = find_target_verify_skill(worktree, app_name="pinata")
             self.assertIsNotNone(skill_path)
-            self.assertEqual(skill_path, skill_file)
+            self.assertEqual(Path(skill_path).resolve(), skill_file.resolve())
             self.assertEqual(reason, "OK")
 
     def test_target_repo_verify_app_lookup_missing_not_run(self):

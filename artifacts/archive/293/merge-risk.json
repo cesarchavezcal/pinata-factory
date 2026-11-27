@@ -1,0 +1,56 @@
+{
+  "issue": "293",
+  "rating": "medium",
+  "categories": {
+    "alignment": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Code changes align directly with ticket scope: feat(global-factory): relocate worktrees and wire the runner"
+      ]
+    },
+    "impact": {
+      "verdict": "large",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Touches protected agent control plane path: .agents/agents/orchestrate.md (ADR 0001)",
+        "Touches protected agent control plane path: .agents/agents/review.md (ADR 0001)",
+        "Touches protected rules control plane path: .agents/rules/factory.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/orchestrate/SKILL.md (ADR 0001)",
+        "Touches protected skill evolution path: .agents/skills/review/SKILL.md (ADR 0001)",
+        "Touches protected factory config path: .factory/briefs/293.md",
+        "Touches protected skill evolution / control plane path: AGENTS.md (ADR 0001)",
+        "Touches protected script automation path: scripts/brief.py",
+        "Touches protected script automation path: scripts/create_issue.py",
+        "Touches protected script automation path: scripts/factory_runner.py",
+        "Touches protected script automation path: scripts/project_adapter.py",
+        "Touches protected script automation path: scripts/projects_registry.py",
+        "Touches protected script automation path: scripts/review_pr.py",
+        "Touches protected script automation path: scripts/select_project.py",
+        "Touches protected script automation path: scripts/skills_resolver.py"
+      ]
+    },
+    "verification": {
+      "verdict": "poor",
+      "emoji": "\u26a0\ufe0f",
+      "reasons": [
+        "Independent interrogate audit does not count as RUN: audit proof records NOT RUN (Missing reviewer evidence: no reviewer commands or real outputs recorded. This session did not spawn the configured auditor gemini-4-neon-high, and the builder did not self-audit.)"
+      ]
+    },
+    "rollback": {
+      "verdict": "low",
+      "emoji": "\u2705",
+      "reasons": [
+        "Standard code changes with clean git revert path (two-way door)"
+      ]
+    },
+    "error_detection": {
+      "verdict": "good",
+      "emoji": "\u2705",
+      "reasons": [
+        "Exceptions and failure modes are explicitly caught and surfaced"
+      ]
+    }
+  },
+  "timestamp": "2026-11-27T15:43:30.516193+00:00"
+}
