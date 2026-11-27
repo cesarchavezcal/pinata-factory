@@ -1,0 +1,135 @@
+$ python3 -m unittest tests.test_global_factory_setup
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 3.386s
+
+OK
+exit_code=0
+$ python3 -m unittest discover tests
+......2026-11-27 09:53:18,239 [INFO] Successfully created worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpazppluqd/worktrees/test-owner/pinata-website/90 on branch feat/90-i18n
+2026-11-27 09:53:18,269 [INFO] Cleaned up worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpazppluqd/worktrees/test-owner/pinata-website/90
+....F.............................................................2026-11-27 09:53:18,809 [INFO] Provisioning issue on GitHub: feat: test...
+2026-11-27 09:53:18,809 [INFO] Successfully created issue: https://github.com/cesarchavezcal/pinata-factory/issues/999
+..................FF............2026-11-27 09:53:19,896 [INFO] Successfully created worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpartxdt93/worktrees/mock/test-e2e/110 on branch feat/e2e-slice
+2026-11-27 09:53:19,929 [INFO] Cleaned up worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpartxdt93/worktrees/mock/test-e2e/110
+...2026-11-27 09:53:21,398 [INFO] Starting execution for test-org/repo #123 (dry_run=True)
+2026-11-27 09:53:21,398 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+2026-11-27 09:53:21,398 [INFO] Starting execution for test-org/repo #123 (dry_run=False)
+2026-11-27 09:53:21,398 [INFO] Runner result for test-org/repo #123 (exit 0): OK
+..2026-11-27 09:53:22,508 [INFO] Queuing job for mock-org/mock-repo #110 in runner thread pool...
+2026-11-27 09:53:22,508 [INFO] Starting execution for mock-org/mock-repo #110 (dry_run=True)
+2026-11-27 09:53:22,549 [INFO] Runner result for mock-org/mock-repo #110 (exit 0): Worktree ready at: /Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.factory/worktrees/cesarchavezcal/pinata-factory/294/.factory/worktrees/mock-repo.git/110
+............2026-11-27 09:53:23,417 [ERROR] Rule 0 / Stage Boundary Violation: Stage is 'plan', but non-planning application files were modified or created in /var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpgop03806/mock_repo:
+  - src/index.js
+$plan is strictly read-only for application code. All edits must wait for $work.
+.2026-11-27 09:53:23,497 [ERROR] Rule 0: Every runner invocation must be bound to an explicit issue identifier (#<N> or <N>), got: 'unanchored-text'
+..2026-11-27 09:53:23,662 [INFO] Using active project from session state: Mock App (/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpc8tsx3u9/mock_repo)
+.2026-11-27 09:53:23,785 [INFO] Successfully created worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmph50b7ue7/factory_worktrees/test-owner/mock-repo/105 on branch feat/105-test
+2026-11-27 09:53:23,819 [INFO] Cleaned up worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmph50b7ue7/factory_worktrees/test-owner/mock-repo/105
+..2026-11-27 09:53:23,988 [INFO] [dry-run] Would create worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpaj0nmmhd/factory_worktrees/test-owner/dry-repo/999 (branch: feat/dry-run)
+..2026-11-27 09:53:24,195 [INFO] Successfully created worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpxbqu205p/factory_worktrees/test-owner/target-app/301 on branch feat/changelog-check
+2026-11-27 09:53:24,229 [INFO] Cleaned up worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpxbqu205p/factory_worktrees/test-owner/target-app/301
+.2026-11-27 09:53:24,368 [INFO] Successfully created worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpymes5hdx/factory_worktrees/test-owner/target-app/300 on branch feat/push-check
+2026-11-27 09:53:24,453 [INFO] Cleaned up worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpymes5hdx/factory_worktrees/test-owner/target-app/300
+.F2026-11-27 09:53:24,686 [INFO] Successfully created worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmp4dla79r7/factory_worktrees/test-owner/mock-repo/200 on branch feat/remote-test
+2026-11-27 09:53:24,745 [INFO] Cleaned up worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmp4dla79r7/factory_worktrees/test-owner/mock-repo/200
+.............................2026-11-27 09:53:27,436 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-27 09:53:27,436 [INFO] Restoring previous active gh account: ace-cesar-c
+.2026-11-27 09:53:27,437 [INFO] Switching active gh account: ace-cesar-c -> cesarchavezcal
+2026-11-27 09:53:27,437 [INFO] Restoring previous active gh account: ace-cesar-c
+.....................................................................................Worktree ready at: <MagicMock name='create_worktree()' id='4397406528'>
+.......................................✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+.✓ models.yml is valid and synchronized:
+  - builder: gemini-4-neon-medium
+  - auditor: gemini-4-neon-high
+  - planner: gemini-4-neon-xhigh
+  - epic_planner: gemini-4-neon-xhigh
+  - subagents: gemini-4-neon-low
+  - scorer: gemini-4-hydrogen-low
+  - briefer: gemini-4-neon-low
+✓ Successfully configured models in models.yml
+............................................................................................................................................2026-11-27 09:53:41,575 [INFO] [dry-run] Would install project skills ['find-skills'] into /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmp2i45ckrj/test-project
+.2026-11-27 09:53:41,576 [INFO] Installing skill 'find-skills' into /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpq0tw_5dr/test-project: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+.2026-11-27 09:53:41,577 [INFO] Scaffolding project 'my-app' (framework: nextjs) at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpe_msjyda/projects/my-app
+2026-11-27 09:53:41,577 [INFO] Executing framework CLI: npx --yes create-next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --no-import-alias
+2026-11-27 09:53:41,577 [INFO] Wrote adapter config to /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpe_msjyda/projects/my-app/.factory.yml
+2026-11-27 09:53:41,577 [INFO] Installing skill 'find-skills' into /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpe_msjyda/projects/my-app: npx --yes skills add https://github.com/vercel-labs/skills --skill find-skills -y
+2026-11-27 09:53:41,580 [INFO] Synced 5 GitHub template(s) to /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpe_msjyda/projects/my-app/.github
+.2026-11-27 09:53:41,583 [INFO] Synced 5 GitHub template(s) to /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpuprh8hny/test-repo/.github
+.2026-11-27 09:53:41,583 [INFO] [dry-run] Would sync issue and PR templates to /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmpj6sz_aw2/test-repo/.github
+.2026-11-27 09:53:41,584 [INFO] [dry-run] Would create GitHub repo 'demo-app' (--public) from /private/tmp/demo-app
+.2026-11-27 09:53:41,584 [INFO] Creating GitHub repository: gh repo create demo-app --public --source /private/tmp/demo-app --push
+.2026-11-27 09:53:41,585 [INFO] Configuring webhook on cesarchavezcal/demo-app pointing to https://factory.example.com/webhook
+.2026-11-27 09:53:41,586 [INFO] Provisioning factory labels on cesarchavezcal/demo-app
+.....................2026-11-27 09:53:41,933 [INFO] Successfully created worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmp47ygdkrr/worktrees/test/mock-target/workspace on branch staging/workspace
+2026-11-27 09:53:41,973 [INFO] Cleaned up worktree at /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmp47ygdkrr/worktrees/test/mock-target/workspace
+..2026-11-27 09:53:41,984 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4405323024'>/main for test-repo...
+2026-11-27 09:53:41,985 [WARNING] Target repository /private/var/folders/8r/wt6fj7h143x3g1gz5h24klq80000gp/T/tmp_juv4su_/git_repo has uncommitted working tree changes. Skipping automatic fast-forward to prevent conflicts.
+.2026-11-27 09:53:41,986 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4404540960'>/main for test-repo...
+2026-11-27 09:53:41,987 [INFO] Current branch is 'feature/experimental' (not default 'main'). Skipping fast-forward pull.
+..2026-11-27 09:53:41,988 [INFO] Fetching latest <MagicMock name='mock.stdout.split().__getitem__()' id='4405323696'>/main for test-repo...
+2026-11-27 09:53:41,988 [INFO] Successfully synchronized test-repo with <MagicMock name='mock.stdout.split().__getitem__()' id='4405323696'>/main (HEAD at 4d8b12d).
+............................................F.......
+======================================================================
+FAIL: test_complete_issue_normalizes_without_questions (test_brief_phase.TestBriefGenerationAndNormalization.test_complete_issue_normalizes_without_questions)
+A complete issue (Goal, Done when, Don't touch) skips questions and writes normalized task card.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.factory/worktrees/cesarchavezcal/pinata-factory/294/tests/test_brief_phase.py", line 120, in test_complete_issue_normalizes_without_questions
+    self.assertEqual(brief_path, self.repo_root / ".factory" / "briefs" / "214.md")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: PosixPath('/private/var/folders/8r/wt6fj7h143x3g1gz5h[54 chars].md') != PosixPath('/var/folders/8r/wt6fj7h143x3g1gz5h24klq800[46 chars].md')
+
+======================================================================
+FAIL: test_global_memory_path_default (test_dual_tier_memory.TestDualTierMemory.test_global_memory_path_default)
+Global memory defaults to ~/.factory/memory or env override.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.factory/worktrees/cesarchavezcal/pinata-factory/294/tests/test_dual_tier_memory.py", line 31, in test_global_memory_path_default
+    self.assertEqual(resolved, self.mock_global_dir)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: PosixPath('/private/var/folders/8r/wt6fj7h143x3g1gz5h[37 chars]ory') != PosixPath('/var/folders/8r/wt6fj7h143x3g1gz5h24klq800[29 chars]ory')
+
+======================================================================
+FAIL: test_local_memory_path (test_dual_tier_memory.TestDualTierMemory.test_local_memory_path)
+Local memory resolves to repo-local .factory/memory.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.factory/worktrees/cesarchavezcal/pinata-factory/294/tests/test_dual_tier_memory.py", line 39, in test_local_memory_path
+    self.assertEqual(resolved, mock_repo / ".factory" / "memory")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: PosixPath('/private/var/folders/8r/wt6fj7h143x3g1gz5h[50 chars]ory') != PosixPath('/var/folders/8r/wt6fj7h143x3g1gz5h24klq800[42 chars]ory')
+
+======================================================================
+FAIL: test_worktree_path_resolution (test_factory_runner.TestWorktreeManager.test_worktree_path_resolution)
+Resolves target path under ~/.factory/worktrees/<repo-slug>/<issue-id>.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.factory/worktrees/cesarchavezcal/pinata-factory/294/tests/test_factory_runner.py", line 36, in test_worktree_path_resolution
+    self.assertEqual(path, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: PosixPath('/private/var/folders/8r/wt6fj7h143x3g1gz5h[59 chars]105') != PosixPath('/var/folders/8r/wt6fj7h143x3g1gz5h24klq800[51 chars]105')
+
+======================================================================
+FAIL: test_target_repo_verify_app_lookup_found (test_verify_pinata_skill.TestVerifyPinataSkill.test_target_repo_verify_app_lookup_found)
+Phase 4a lookup finds verify-<app> when present in target repo worktree.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/cesaradalbertochavezcalderon/Personal/grok-bot-agent-factory/.factory/worktrees/cesarchavezcal/pinata-factory/294/tests/test_verify_pinata_skill.py", line 52, in test_target_repo_verify_app_lookup_found
+    self.assertEqual(skill_path, skill_file)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: PosixPath('/private/var/folders/8r/wt6fj7h143x3g1gz5h[61 chars].md') != PosixPath('/var/folders/8r/wt6fj7h143x3g1gz5h24klq800[53 chars].md')
+
+----------------------------------------------------------------------
+Ran 513 tests in 28.010s
+
+FAILED (failures=5)
+exit_code=1
