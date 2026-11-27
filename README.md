@@ -6,7 +6,7 @@ One **Global Factory** install on the machine, shared by every product repo. Eac
 
 Zero paid API keys (`strictZeroCost: true`). Work runs on signed-in sessions only. `GEMINI_API_KEY`, `XAI_API_KEY`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY` stay forbidden.
 
-A scaffold lands at `~/Projects/<app>`, writes `.factory.yml` and the 5-line `AGENTS.md`, copies no `.github/` templates, and installs no skill pack. It registers the repo in `~/.pinata-factory/projects.json`. A repo that has no `.factory.yml` still degrades to zero-config detection in `scripts/project_adapter.py`. The Phase 2 plugin installer and the Phase 3 move of task worktrees to `~/.pinata-factory/worktrees` are specified in the planning docs and are not part of this change.
+A scaffold lands at `~/Projects/<app>`, writes `.factory.yml` and the 5-line `AGENTS.md`, copies no `.github/` templates, and installs no skill pack. It registers the repo in `~/.pinata-factory/projects.json`. A repo that has no `.factory.yml` still degrades to zero-config detection in `scripts/project_adapter.py`. Install once through `scripts/global_factory_setup.py`. Task worktrees live at `~/.pinata-factory/worktrees/<repo>/<issue>`.
 
 ## Contributor journey
 
@@ -25,13 +25,13 @@ flowchart LR
     Done2 --> S7["7. Resume / Update (Day N)"]
 ```
 
-1. **Install once.** In Antigravity or Claude the contributor installs the Pinata Factory plugin; in Codex, T3 Code, Conductor, or Paseo they paste one setup prompt. That plugin installer is the journey in the planning doc and is not shipped here. Until it is, hub maintainers bootstrap this checkout with `./scripts/init.sh` under Hub maintenance.
+1. **Install once.** Paste the setup prompt from [`share/pinata-factory/BOOTSTRAP.md`](share/pinata-factory/BOOTSTRAP.md) into chat. The agent runs `scripts/global_factory_setup.py`, copies the bundled skills into `~/.pinata-factory/`, links the engines it finds, and writes the Antigravity and Claude plugin manifests. It keeps the saved model preset (`gemini`, `grok`, or `gemini-grok`) and confirms readiness in one message.
 2. **Choose or create a project.** Opening an existing folder starts the session. Starting from scratch asks at most two questions (name and app type) and creates `~/Projects/<app>` with `.factory.yml` and a 5-line `AGENTS.md`. A repo with no `.factory.yml` uses zero-config stack detection and keeps going.
 3. **Frame the idea.** PM framing, designer ideation, and `CONTEXT.md` or `design.md` updates are exploratory chat. They mint no issue and edit no application code. A developer who already has `#N` skips ahead to planning.
 4. **Anchor and plan.** "Ready to build" mints a canonical #219 issue, then `planner` stays read-only until the plan is approved. Rejecting the plan revises the plan. It does not open a code branch.
-5. **Build and verify.** Approved work runs test-first in an isolated worktree and checks `.factory.yml` `verify_command`, or a project-local `verify-<app>` skill when one exists. One automatic rework is allowed. The sibling path `~/.pinata-factory/worktrees/<repo>/<issue>` is Phase 3 and is not this change.
+5. **Build and verify.** Approved work runs test-first in an isolated worktree at `~/.pinata-factory/worktrees/<repo>/<issue>` and checks `.factory.yml` `verify_command`, or a project-local `verify-<app>` skill when one exists. One automatic rework is allowed. The open checkout stays untouched.
 6. **Review and ship.** A different auditor model reviews the diff. Low- and normal-risk changes with green CI squash-merge and keep the branch. High-risk changes wait for a person. The pull request link is the handoff.
-7. **Resume or update.** Reopening a project with unfinished work offers resume or start fresh. A newer Global Factory release is a one-line notice, not a per-repo template sync. Mid-task notices wait until the task ends.
+7. **Resume or update.** Reopening a project with unfinished work offers resume or start fresh. A newer Global Factory release is a one-line notice, not a per-repo template sync. Mid-task notices wait until the task ends. The exact replies are `Update the Factory`, `Resume my unfinished task`, `Discard my unfinished task`, and `Uninstall the Factory`.
 
 ## Service blueprint
 
@@ -50,7 +50,7 @@ flowchart TB
     end
 
     subgraph Backstage["Backstage — Hidden Behind Line of Visibility (Agent + ~/.pinata-factory/)"]
-        B1["Setup Engine: sync ~/.pinata-factory/, link 3 engines, pick model preset"]
+        B1["Setup Engine: sync ~/.pinata-factory/, link engines, preset gemini | grok | gemini-grok"]
         B2["Project Adapter & Scaffolder: detect stack or write .factory.yml + AGENTS.md"]
         B3["Stage Orchestrator: brief -> planner (read-only) -> mint #N on commit"]
         B4["Worktree Manager: create sibling ~/.pinata-factory/worktrees/<repo>/<issue>"]
@@ -81,7 +81,7 @@ flowchart TB
     B6 -.-> S1
 ```
 
-Backstage boxes for the plugin install and for `~/.pinata-factory/worktrees` describe the blueprint. They are not claims that Phase 2 or Phase 3 already shipped.
+The setup engine and the worktree manager are shipped. Install links the engines it finds and stores a preset of `gemini`, `grok`, or `gemini-grok`. Task worktrees are created at `~/.pinata-factory/worktrees/<repo>/<issue>`.
 
 ## Quick Start
 
