@@ -1,0 +1,8 @@
+{
+  "status": "NOT RUN",
+  "verdict": "NOT RUN",
+  "summary": "Independent auditor was not spawned. The builder session must not approve its own change.",
+  "issue": 308,
+  "builder": "gemini-4-neon-medium",
+  "auditor": "gemini-4-neon-high"
+}

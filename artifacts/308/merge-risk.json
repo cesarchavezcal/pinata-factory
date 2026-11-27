@@ -1,0 +1,7 @@
+{
+  "issue": "308",
+  "rating": "normal",
+  "summary": "Adds a factory command and installer dispatch. Does not edit .agents/ or AGENTS.md.",
+  "verdict": "WAIT FOR CÉSAR",
+  "reason": "Independent audit was not run, and CI has not reported green on the pull request."
+}

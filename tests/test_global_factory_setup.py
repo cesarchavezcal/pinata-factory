@@ -4,6 +4,7 @@ import inspect
 import json
 import os
 import re
+import subprocess
 import tempfile
 import time
 import unittest
@@ -21,7 +22,10 @@ from scripts.global_factory_setup import (
     discard_worktree,
     dispatch_phrase,
     effective_skill,
+    factory_update,
     install_factory,
+    link_factory_command,
+    main,
     resume_worktree,
     run_auth_gate,
     select_preset,
@@ -740,6 +744,74 @@ class TestGlobalFactorySetup(unittest.TestCase):
         self.assertFalse((uninstall_home / ".pinata-factory").exists())
         self.assertEqual((project / "README.md").read_text(encoding="utf-8"), "project\n")
         self.assertEqual((kept_skill / "SKILL.md").read_text(encoding="utf-8"), "local skill\n")
+
+    def test_setup_links_command_and_leaves_project_untouched(self):
+        self.present_engines(self.home)
+        project = Path(self.temp.name) / "app"
+        project.mkdir()
+        (project / "keep.txt").write_text("stay\n", encoding="utf-8")
+        before = file_snapshot(project)
+        previous = os.getcwd()
+        os.chdir(project)
+        self.addCleanup(lambda: os.chdir(previous))
+        bin_dir = self.home / ".local" / "bin"
+        with patch.dict(os.environ, {"HOME": str(self.home), "PATH": str(bin_dir)}):
+            code = main(["setup"])
+        self.assertEqual(code, 0)
+        self.assertEqual(file_snapshot(project), before)
+        self.assertFalse((project / ".factory.yml").exists())
+        link = bin_dir / "factory"
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(link.resolve(), (REPO / "scripts" / "factory").resolve())
+        state = json.loads((self.home / ".pinata-factory" / "state.json").read_text(encoding="utf-8"))
+        self.assertEqual(Path(state["source_checkout"]), REPO.resolve())
+
+    def test_update_uses_recorded_checkout_and_stops_when_dirty(self):
+        project = Path(self.temp.name) / "app"
+        project.mkdir()
+        (project / "keep.txt").write_text("stay\n", encoding="utf-8")
+        checkout = Path(self.temp.name) / "hub"
+        checkout.mkdir()
+        factory = self.home / ".pinata-factory"
+        factory.mkdir()
+        (factory / "state.json").write_text(
+            json.dumps({"source_checkout": str(checkout)}),
+            encoding="utf-8",
+        )
+        calls: list[tuple[Path, list[str]]] = []
+
+        def clean(cwd: Path, args: list[str]):
+            calls.append((Path(cwd), list(args)))
+            return subprocess.CompletedProcess(args, 0, "", "")
+
+        with patch("scripts.global_factory_setup.apply_update") as update:
+            code = factory_update(self.home, runner=clean)
+        self.assertEqual(code, 0)
+        self.assertEqual(calls[0], (checkout, ["status", "--porcelain"]))
+        self.assertEqual(calls[1], (checkout, ["pull", "--ff-only"]))
+        self.assertEqual(update.call_args.kwargs["source_root"], checkout)
+        self.assertEqual((project / "keep.txt").read_text(encoding="utf-8"), "stay\n")
+        self.assertFalse((project / ".factory.yml").exists())
+
+        def dirty(cwd: Path, args: list[str]):
+            return subprocess.CompletedProcess(args, 0, " M README.md\n", "")
+
+        with patch("scripts.global_factory_setup.apply_update") as update:
+            stopped = factory_update(self.home, runner=dirty)
+        self.assertEqual(stopped, 1)
+        update.assert_not_called()
+
+    def test_unknown_factory_command_exits(self):
+        with patch.dict(os.environ, {"HOME": str(self.home)}):
+            code = main(["nope"])
+        self.assertEqual(code, 2)
+        self.assertFalse((self.home / ".pinata-factory").exists())
+
+    def test_link_notice_when_bin_dir_is_off_path(self):
+        with patch.dict(os.environ, {"PATH": "/usr/bin"}):
+            notice = link_factory_command(self.home, REPO)
+        self.assertEqual(notice, 'export PATH="$HOME/.local/bin:$PATH"')
+        self.assertTrue((self.home / ".local" / "bin" / "factory").is_symlink())
 
 
 if __name__ == "__main__":

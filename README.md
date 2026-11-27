@@ -26,6 +26,21 @@ flowchart LR
 ```
 
 1. **Install once.** Paste the setup prompt from [`share/pinata-factory/BOOTSTRAP.md`](share/pinata-factory/BOOTSTRAP.md) into chat. The agent runs `scripts/global_factory_setup.py`, copies the bundled skills into `~/.pinata-factory/`, links the engines it finds, and writes the Antigravity and Claude plugin manifests. It keeps the saved model preset (`gemini`, `grok`, or `gemini-grok`) and confirms readiness in one message.
+
+   From a clone of this repo, the same install is a command. It does not modify the current directory:
+
+   ```bash
+   ./scripts/factory setup
+   ```
+
+   That links `~/.local/bin/factory`. If that directory is not on `PATH`, the command prints `export PATH="$HOME/.local/bin:$PATH"`. From any project after that:
+
+   ```bash
+   factory setup
+   factory update
+   ```
+
+   `factory update` fast-forwards this hub checkout and refreshes `~/.pinata-factory/`. A product repo stays unchanged. A dirty hub checkout stops the update.
 2. **Choose or create a project.** Opening an existing folder starts the session. Starting from scratch asks at most two questions (name and app type) and creates `~/Projects/<app>` with `.factory.yml` and a 5-line `AGENTS.md`. A repo with no `.factory.yml` uses zero-config stack detection and keeps going.
 3. **Frame the idea.** PM framing, designer ideation, and `CONTEXT.md` or `design.md` updates are exploratory chat. They mint no issue and edit no application code. A developer who already has `#N` skips ahead to planning.
 4. **Anchor and plan.** "Ready to build" mints a canonical #219 issue, then `planner` stays read-only until the plan is approved. Rejecting the plan revises the plan. It does not open a code branch.
