@@ -467,7 +467,6 @@ def main() -> None:
     parser.add_argument("--repo-root", default=None, help="Target repository root path")
     args = parser.parse_args()
 
-    repo_root = resolve_repo_root(args.repo_root)
     raw_issue = args.issue
     parsed_id = parse_issue_identifier(raw_issue)
     if parsed_id is None:
@@ -480,6 +479,14 @@ def main() -> None:
         else:
             print(f"✗ {err_msg}", file=sys.stderr)
         sys.exit(1)
+
+    if args.repo_root:
+        repo_root = resolve_repo_root(args.repo_root)
+    else:
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from scripts.factory_runner import resolve_target_repo_root
+        repo_root = resolve_target_repo_root()
 
     issue_id = str(parsed_id)
     start_time = time.monotonic()

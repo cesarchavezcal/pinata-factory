@@ -84,7 +84,17 @@ def resolve_and_validate_models(repo_root: Optional[Path] = None) -> Dict[str, s
     - No fallback models.
     """
     if repo_root is None:
-        repo_root = Path(__file__).resolve().parent.parent
+        hub = Path(__file__).resolve().parent.parent
+        try:
+            if str(hub) not in sys.path:
+                sys.path.insert(0, str(hub))
+            from scripts.factory_runner import resolve_target_repo_root
+            candidate = resolve_target_repo_root()
+        except Exception:
+            candidate = hub
+        if not (candidate / "models.yml").is_file():
+            candidate = hub
+        repo_root = candidate
 
     models_path = repo_root / "models.yml"
     allowed_path = repo_root / "models.allowed.yml"

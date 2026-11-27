@@ -134,6 +134,43 @@ def clean_rules_overlay(target_worktree: Path | str) -> int:
     return _clean_overlay_dir(Path(target_worktree).resolve() / ".agents" / "rules")
 
 
+def append_git_exclude(worktree: Path | str, patterns: List[str]) -> None:
+    """Record overlay paths in the worktree git exclude file so status stays clean."""
+    import subprocess
+
+    wt = Path(worktree).resolve()
+    res = subprocess.run(
+        ["git", "rev-parse", "--git-path", "info/exclude"],
+        cwd=wt,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0 or not res.stdout.strip():
+        logger.warning("Cannot locate git exclude in %s", wt)
+        return
+    exclude = Path(res.stdout.strip())
+    if not exclude.is_absolute():
+        exclude = (wt / exclude).resolve()
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    existing = exclude.read_text(encoding="utf-8") if exclude.exists() else ""
+    existing_lines = set(existing.splitlines())
+    pending: List[str] = []
+    for pattern in patterns:
+        token = pattern.strip()
+        if token and token not in existing_lines and token not in pending:
+            pending.append(token)
+    if not pending:
+        return
+    with exclude.open("a", encoding="utf-8") as handle:
+        if existing and not existing.endswith("\n"):
+            handle.write("\n")
+        if "# pinata-factory overlay" not in existing_lines:
+            handle.write("# pinata-factory overlay\n")
+        for token in pending:
+            handle.write(token + "\n")
+
+
 def find_target_verify_skill(
     target_worktree: Path | str,
     app_name: Optional[str] = None,

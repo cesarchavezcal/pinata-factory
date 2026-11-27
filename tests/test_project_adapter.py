@@ -10,6 +10,7 @@ from scripts.project_adapter import (
     SchemaValidationError,
     detect_framework,
     load_project_adapter,
+    resolve_verification_plan,
     validate_adapter_config,
 )
 
@@ -95,6 +96,31 @@ class TestProjectAdapter(unittest.TestCase):
         self.assertEqual(adapter.verify_command, "npm run test:ci")
         self.assertEqual(adapter.exclude_skills, ["stageshow"])
         self.assertEqual(adapter.github_user, "custom-bot")
+
+    def test_verification_plan_fallback_order(self):
+        """Skill wins, then .factory.yml, then auto-detect, else NOT RUN."""
+        empty = resolve_verification_plan(self.project_path)
+        self.assertEqual(empty["status"], "not_run")
+        self.assertIn("NOT RUN", empty["reason"])
+
+        (self.project_path / "package.json").write_text('{"name": "mock-node"}', encoding="utf-8")
+        detected = resolve_verification_plan(self.project_path)
+        self.assertEqual(detected["status"], "command")
+        self.assertEqual(detected["command"], "npm test")
+        self.assertEqual(detected["source"], "auto_detected")
+
+        (self.project_path / ".factory.yml").write_text("verify_command: npm run test:ci\n", encoding="utf-8")
+        explicit = resolve_verification_plan(self.project_path)
+        self.assertEqual(explicit["command"], "npm run test:ci")
+        self.assertEqual(explicit["source"], ".factory.yml")
+
+        skill_dir = self.project_path / ".agents" / "skills" / "verify-web"
+        skill_dir.mkdir(parents=True)
+        skill_file = skill_dir / "SKILL.md"
+        skill_file.write_text("# verify\n", encoding="utf-8")
+        chosen = resolve_verification_plan(self.project_path, app_name="web")
+        self.assertEqual(chosen["status"], "skill")
+        self.assertEqual(chosen["skill_path"], str(skill_file.resolve()))
 
 
 if __name__ == "__main__":

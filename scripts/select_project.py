@@ -23,7 +23,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.projects_registry import list_projects, load_registry
+from scripts.projects_registry import get_explicit_active_record, list_projects, load_registry, set_active_project
 
 logger = logging.getLogger("select_project")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -116,13 +116,24 @@ def save_active_project(
             fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
     temp_path.replace(target_path)
+
+    registry_path = target_path.parent / "projects.json"
+    project_id = project.get("id")
+    if project_id and registry_path.is_file():
+        set_active_project(str(project_id), registry_path=registry_path, write_snapshot=False)
+
     return target_path
 
 
 def load_active_project(path: Optional[Path | str] = None) -> Optional[Dict[str, Any]]:
-    """Loads active project from .factory/active_project.json with shared locking."""
+    """Loads active project from active_project.json, then an explicit registry id."""
     target_path = Path(path or DEFAULT_ACTIVE_PROJECT_PATH).resolve()
     if not target_path.is_file():
+        registry_path = target_path.parent / "projects.json"
+        if registry_path.is_file():
+            return get_explicit_active_record(registry_path)
+        if path is None:
+            return get_explicit_active_record()
         return None
 
     try:
