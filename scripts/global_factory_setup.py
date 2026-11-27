@@ -792,6 +792,47 @@ def factory_update(
     return 0
 
 
+PRODUCT_AGENTS = """# AGENTS.md
+
+This repository is a Clean Product Repo. Pinata Factory runs from the Global Factory, not from files copied into this repo.
+
+Domain language belongs in `CONTEXT.md`. Design intent belongs in `design.md`.
+"""
+
+
+def factory_use(home: Path, project: Path) -> int:
+    project = project.resolve()
+    if not project.is_dir():
+        print(f"No project directory: {project}", file=sys.stderr)
+        return 1
+    from scripts.project_adapter import detect_framework, validate_adapter_config
+    from scripts.projects_registry import add_project
+
+    detected = detect_framework(project)
+    config_path = project / ".factory.yml"
+    if not config_path.is_file():
+        config = {
+            "name": project.name,
+            "framework": detected["framework"],
+            "base_branch": detected.get("base_branch") or "main",
+            "verify_command": detected["verify_command"],
+        }
+        if detected.get("package_manager"):
+            config["package_manager"] = detected["package_manager"]
+        validate_adapter_config(config)
+        config_path.write_text(
+            yaml.safe_dump(config, sort_keys=False),
+            encoding="utf-8",
+        )
+    agents_path = project / "AGENTS.md"
+    if not agents_path.is_file():
+        agents_path.write_text(PRODUCT_AGENTS, encoding="utf-8")
+    registry = home / ".pinata-factory" / "projects.json"
+    add_project(project, registry_path=registry, name=project.name)
+    print(f"Registered {project}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     home = Path(os.environ["HOME"])
     args = list(sys.argv[1:] if argv is None else argv)
@@ -804,6 +845,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args == ["update"]:
         return factory_update(home)
+    if args == ["use"]:
+        return factory_use(home, Path.cwd())
     phrase = " ".join(args)
     if phrase in EXACT_PHRASES:
         dispatch_phrase(home, phrase)

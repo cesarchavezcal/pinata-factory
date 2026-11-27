@@ -1,0 +1,6 @@
+{
+  "issue": "310",
+  "rating": "normal",
+  "verdict": "WAIT FOR CÉSAR",
+  "reason": "Independent audit was not run, and CI has not reported green."
+}

@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Added
+- Add factory use to write a product-repo contract and register the repo ([#310](https://github.com/cesarchavezcal/pinata-factory/issues/310)).
 - Add factory setup and factory update commands that refresh the machine-wide install ([#308](https://github.com/cesarchavezcal/pinata-factory/issues/308)).
 - Keep task worktrees outside any git repo, stop CLI exit from deleting them, and wire remote mirrors plus verification fallback ([#293](https://github.com/cesarchavezcal/pinata-factory/issues/293)).
 - Add scripts/global_factory_setup.py so Pinata Factory can be installed once from a chat prompt without a terminal ([#294](https://github.com/cesarchavezcal/pinata-factory/issues/294)).
