@@ -38,14 +38,15 @@ from typing import Any, Dict, List, Optional, Tuple
 logger = logging.getLogger("run_audit")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.model_policy import denial_reason
 
 try:
     import yaml
 except ImportError:
     yaml = None  # type: ignore
-
-FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic", "cursor", "grok" + "-2", "grok-beta"]
-
 
 def _resolve_allowed_models(root: Path, m_path: Path) -> List[str]:
     for candidate in (root / "models.allowed.yml", m_path.parent / "models.allowed.yml"):
@@ -58,9 +59,9 @@ def _resolve_allowed_models(root: Path, m_path: Path) -> List[str]:
 
 
 def _validate_model_policy(role: str, model: str, allowed_models: List[str]) -> None:
-    for forbidden in FORBIDDEN_MODELS:
-        if forbidden in model.lower():
-            raise AuditConfigurationError(f"Prohibited model in {role}: {model}")
+    reason = denial_reason(model, allowed=allowed_models or None)
+    if reason:
+        raise AuditConfigurationError(f"Prohibited model in {role}: {model}")
     if allowed_models and model not in allowed_models:
         raise AuditConfigurationError(
             f"Model '{model}' for {role} is not in models.allowed.yml: {allowed_models}"
@@ -469,6 +470,7 @@ def run_interrogate_audit(
             }
 
     # Invariant: builder model may never appear in reviewer evidence
+    evidence_allowed = _resolve_allowed_models(root, Path(models_path or (root / "models.yml")))
     for r in active_reviewers:
         rev_model = str(r.get("model", "")).strip()
         if rev_model and rev_model.lower() == builder_model.strip().lower():
@@ -476,9 +478,8 @@ def run_interrogate_audit(
                 f"Reviewer model '{rev_model}' matches builder model '{builder_model}'. "
                 "Builder must not self-audit."
             )
-        for forbidden in FORBIDDEN_MODELS:
-            if rev_model and forbidden in rev_model.lower():
-                raise AuditConfigurationError(f"Prohibited model in reviewer evidence: {rev_model}")
+        if rev_model and denial_reason(rev_model, allowed=evidence_allowed or None):
+            raise AuditConfigurationError(f"Prohibited model in reviewer evidence: {rev_model}")
 
     # Strict check: reviewer evidence MUST be present and contain executed commands.
     # NEVER default to PASS when evidence is missing!

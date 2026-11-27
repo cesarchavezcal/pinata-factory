@@ -23,10 +23,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.model_policy import allows_preset_words, denial_reason, line_denial_reason
+
 MODELS_FILE = ROOT_DIR / "models.yml"
 ALLOWED_FILE = ROOT_DIR / "models.allowed.yml"
-
-FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "cursor", "grok" + "-2", "grok-beta"]
 ALLOWED_CURSOR_SKILL_URL_PATTERN = re.compile(r"https://github\.com/cursor/plugins/tree/[0-9a-f]{40}/pstack(?=\s|$)")
 ALLOWED_CURSOR_SKILL_SOURCE_PATTERN = re.compile(r'"source"\s*:\s*"cursor/plugins"')
 
@@ -86,12 +89,13 @@ def check_scorer_availability(
     """
     scorer_model = model or get_configured_scorer_model()
 
-    # 1. Check for forbidden patterns
-    for forbidden in FORBIDDEN_PATTERNS:
-        if forbidden in scorer_model.lower():
-            raise ScorerConfigError(
-                f"Scorer model '{scorer_model}' contains forbidden pattern '{forbidden}'"
-            )
+    # 1. Check for forbidden patterns. Allowlisted session models pass.
+    allowed_for_policy = load_allowed_models(allowed_path)
+    reason = denial_reason(scorer_model, allowed=allowed_for_policy)
+    if reason:
+        raise ScorerConfigError(
+            f"Scorer model '{scorer_model}' contains forbidden pattern '{reason}'"
+        )
 
     # 2. Check allowed list
     allowed_models = load_allowed_models(allowed_path)
@@ -133,13 +137,13 @@ def score_pr_diff(
     reasons: List[str] = []
 
     # Check for forbidden patterns in non-test additions and summary
+    allowed_models = load_allowed_models(allowed_path)
     if summary:
-        summary_lower = summary.lower()
-        for forbidden in FORBIDDEN_PATTERNS:
-            if re.search(rf"\b{re.escape(forbidden)}\b", summary_lower):
-                raise ScorerConfigError(
-                    f"Forbidden model or reference '{forbidden}' detected in PR summary"
-                )
+        summary_reason = line_denial_reason(summary, allowed=allowed_models, include_session_families=False)
+        if summary_reason:
+            raise ScorerConfigError(
+                f"Forbidden model or reference '{summary_reason}' detected in PR summary"
+            )
 
     current_file = ""
     current_file_is_exempt = False
@@ -171,11 +175,15 @@ def score_pr_diff(
             ):
                 continue
             sanitized_line = _strip_allowed_skill_sources(line_lower, current_file)
-            for forbidden in FORBIDDEN_PATTERNS:
-                if re.search(rf"\b{re.escape(forbidden)}\b", sanitized_line):
-                    raise ScorerConfigError(
-                        f"Forbidden model or reference '{forbidden}' detected in PR diff: {line.strip()}"
-                    )
+            diff_reason = line_denial_reason(
+                sanitized_line,
+                allowed=allowed_models,
+                allow_preset_words=allows_preset_words(current_file),
+            )
+            if diff_reason:
+                raise ScorerConfigError(
+                    f"Forbidden model or reference '{diff_reason}' detected in PR diff: {line.strip()}"
+                )
 
     diff_lines = diff.splitlines()
     additions = sum(1 for line in diff_lines if line.startswith("+") and not line.startswith("+++"))

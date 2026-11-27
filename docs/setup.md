@@ -47,7 +47,7 @@ Run the interactive model setup script (also executed during `./scripts/init.sh`
 ```
 
 - **Roles in [`models.yml`](../models.yml)**: `builder`, `auditor` (**must differ from `builder`**), `planner`, `epic_planner`, `subagents`, `scorer`, and `briefer`.
-- **Allowed Models ([`models.allowed.yml`](../models.allowed.yml))**: Defined strictly in `models.allowed.yml` *(Argon, Claude, and GPT models are strictly forbidden).*
+- **Allowed Models ([`models.allowed.yml`](../models.allowed.yml))**: Defined strictly in `models.allowed.yml`. Presets are `gemini`, `claude`, `codex`, and `hybrid` (authenticated sessions only). Argon, Cursor, and legacy API model ids stay forbidden.
 - **Model Unavailability Rule**: If a configured model is unavailable, the factory stops immediately and informs the user with zero fallback and zero retries.
 
 ---

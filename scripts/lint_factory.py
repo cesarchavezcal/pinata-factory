@@ -19,6 +19,10 @@ from typing import Any
 import yaml
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.model_policy import line_denial_reason
 
 SKIP_DIRS = frozenset(
     {
@@ -68,6 +72,7 @@ FORBIDDEN_PROVIDER_KEYWORDS = (
 FORBIDDEN_PROVIDER_PATTERN = re.compile(
     rf"(?i)\b(?:{'|'.join(FORBIDDEN_PROVIDER_KEYWORDS)})\b"
 )
+REGISTRY_SESSION_WORDS = frozenset({"claude", "gpt", "openai", "anthropic"})
 USER_PATH_PATTERN = re.compile(r"/(?:User" + r"s|home)/[A-Za-z0-9._-]+/")
 SKILL_LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)]+/SKILL\.md)\)")
 FORBIDDEN_GH_CMD_PATTERN = re.compile(
@@ -316,13 +321,18 @@ def _check_subzero001(root: Path, targets: Sequence[Path]) -> list[Violation]:
             if is_registry:
                 if stripped.startswith("#"):
                     continue
-                if match := FORBIDDEN_PROVIDER_PATTERN.search(line):
+                reason = line_denial_reason(line, include_session_families=False)
+                if not reason:
+                    match = FORBIDDEN_PROVIDER_PATTERN.search(line)
+                    if match and match.group(0).lower() not in REGISTRY_SESSION_WORDS:
+                        reason = match.group(0)
+                if reason:
                     violations.append(
                         Violation(
                             "SUBZERO001",
                             rel,
                             idx,
-                            f"Forbidden model slug '{match.group(0)}'",
+                            f"Forbidden model slug '{reason}'",
                             fix_msg,
                         )
                     )

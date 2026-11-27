@@ -18,7 +18,7 @@ PR Diff + Task Card (Goal, Done when, Don't touch) + Test Evidence
      [Phase 1: Model Resolution & Invariant Verification]
        ├─ Read auditor model from models.yml
        ├─ Verify auditor != builder
-       ├─ Verify zero Argon / Claude / GPT models
+       ├─ Verify zero Argon and legacy API model ids
        └─ If unavailable: STOP immediately (NO fallback)
                              │
                              ▼
@@ -51,7 +51,7 @@ PR Diff + Task Card (Goal, Done when, Don't touch) + Test Evidence
    - Model is configured as **`auditor`** dynamically read from [`models.yml`](../../../models.yml). models.yml is the only auditor source.
    - **Auditor != Builder Rule**: The `auditor` model MUST NOT be the same model as the `builder` model.
    - **Single Auditor Source Rule**: models.yml is the only auditor source of truth. An auditor differing from models.yml is strictly disallowed; never override or silently substitute the auditor.
-   - **Strict Prohibitions**: Zero Argon, Claude, or GPT models across all review orchestration.
+   - **Strict Prohibitions**: Zero Argon, unlisted models, and legacy API model ids. Allowlisted provider presets pass. Auditor must differ from builder.
 2. **Model Availability Gate**:
    - If the configured `auditor` model is unavailable or encounters an API error, **stop immediately and report to César**.
    - **NO fallback model** and **NO silent degradation** are permitted.

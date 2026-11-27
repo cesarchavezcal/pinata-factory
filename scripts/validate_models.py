@@ -6,7 +6,7 @@ Enforces:
 2. All required roles (builder, auditor, planner, epic_planner, subagents, scorer) are specified.
 3. Every role's model is in the allowed models list.
 4. The auditor model MUST NOT be the same as the builder model.
-5. Forbidden models (Argon, Claude, GPT, Grok, Cursor) are completely rejected.
+5. Retired families and legacy API slugs are rejected. Allowlisted session presets pass.
 6. Synchronizes and verifies .factory/config.json and .cursor/agents/* models.
 7. Ensures poteto-mode Task defaults do not hardcode model slugs.
 """
@@ -16,10 +16,21 @@ import os
 import re
 import sys
 import yaml
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from scripts.model_policy import (
+    REQUIRED_TEMPLATES,
+    assert_configured_models_available,
+    denial_reason,
+)
 
 REQUIRED_ROLES = ["builder", "auditor", "planner", "epic_planner", "subagents", "scorer", "briefer"]
 OPTIONAL_ROLES = ["extra_review"]
-FORBIDDEN_PATTERNS = ["argon", "claude", "gpt", "openai", "anthropic", "cursor", "grok" + "-2", "grok-beta"]
+FORBIDDEN_PATTERNS = ["argon", "cursor", "grok" + "-2", "grok-beta"]  # forbidden pattern
 
 
 def load_yaml(filepath):
@@ -48,9 +59,9 @@ def _load_validated_allowed_models(allowed_path):
     if not allowed_models:
         raise ValueError(f"No allowed models defined in {allowed_path}")
     for model in allowed_models:
-        for forbidden in FORBIDDEN_PATTERNS:
-            if forbidden in model.lower():
-                raise ValueError(f"Forbidden model '{model}' found in allowed list {allowed_path}")
+        reason = denial_reason(model, allowed=allowed_models)
+        if reason:
+            raise ValueError(f"Forbidden model '{model}' found in allowed list {allowed_path}")
     return allowed_models
 
 
@@ -73,9 +84,8 @@ def _validate_role_mapping(data, allowed_models, prefix="", require_epic_matches
             errors.append(
                 f"{label}Role '{role}' uses unauthorized model '{model_str}'. Allowed: {', '.join(allowed_models)}"
             )
-        for forbidden in FORBIDDEN_PATTERNS:
-            if forbidden in model_str.lower():
-                errors.append(f"{label}Role '{role}' uses forbidden model '{model_str}'")
+        if denial_reason(model_str, allowed=allowed_models):
+            errors.append(f"{label}Role '{role}' uses forbidden model '{model_str}'")
 
     builder_model = str(data.get("builder") or "").strip()
     auditor_model = str(data.get("auditor") or "").strip()
@@ -109,6 +119,7 @@ def validate_models(models_path, allowed_path):
     if errors:
         raise ValueError("\n".join(errors))
 
+    assert_configured_models_available(data)
     return data
 
 
@@ -130,7 +141,7 @@ def validate_templates(templates_path, allowed_path):
     if not isinstance(templates, dict):
         errors.append(f"{templates_path} must define a dictionary 'templates'")
     else:
-        required_templates = {"gemini", "grok", "gemini-grok"}
+        required_templates = set(REQUIRED_TEMPLATES)
         missing_templates = sorted(required_templates - set(templates.keys()))
         if missing_templates:
             errors.append(f"{templates_path} missing required template(s): {', '.join(missing_templates)}")
@@ -160,6 +171,10 @@ def validate_templates(templates_path, allowed_path):
                     require_epic_matches_planner=True,
                 )
             )
+            try:
+                assert_configured_models_available(roles)
+            except ValueError as exc:
+                errors.append(f"Template '{tpl_name}': {exc}")
 
     if errors:
         raise ValueError("\n".join(errors))
@@ -300,9 +315,8 @@ def validate_agents_sync(models_path, agents_dir, allowed_path=None):
         if not agent_model:
             continue
 
-        for forbidden in FORBIDDEN_PATTERNS:
-            if forbidden in agent_model.lower():
-                errors.append(f"Agent '{fname}' uses forbidden model '{agent_model}'")
+        if denial_reason(agent_model):
+            errors.append(f"Agent '{fname}' uses forbidden model '{agent_model}'")
 
         role_key = role_map.get(fname)
         if is_stage_agents:

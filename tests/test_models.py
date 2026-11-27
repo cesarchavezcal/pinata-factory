@@ -8,7 +8,6 @@ import yaml
 
 from scripts.validate_models import (
     REQUIRED_ROLES,
-    FORBIDDEN_PATTERNS,
     validate_models,
     get_allowed_models,
 )
@@ -55,6 +54,12 @@ class TestModelsConfig(unittest.TestCase):
         self.assertIn("gemini-4-neon-low", allowed)
         self.assertIn("grok-4.7-low", allowed)
         self.assertIn("grok-4.7-high", allowed)
+        self.assertIn("claude-haiku-4-5", allowed)
+        self.assertIn("claude-sonnet-4-5", allowed)
+        self.assertIn("claude-opus-4-5", allowed)
+        self.assertIn("codex-low", allowed)
+        self.assertIn("codex-medium", allowed)
+        self.assertIn("codex-high", allowed)
         for non_gemini in [
             "grok-2",
             "grok-beta",
@@ -75,15 +80,19 @@ class TestModelsConfig(unittest.TestCase):
         tpl_data = yaml.safe_load(templates_path.read_text(encoding="utf-8"))
         self.assertEqual(tpl_data.get("default_template"), "gemini")
         templates = tpl_data.get("templates", {})
-        self.assertEqual(set(templates.keys()), {"gemini", "grok", "gemini-grok"})
+        self.assertEqual(set(templates.keys()), {"gemini", "claude", "codex", "hybrid"})
         self.assertEqual(templates["gemini"]["roles"]["builder"], "gemini-4-neon-medium")
         self.assertNotIn("extra_review", templates["gemini"]["roles"])
-        self.assertEqual(templates["grok"]["roles"]["builder"], "grok-4.7-low")
-        self.assertEqual(templates["grok"]["roles"]["briefer"], "grok-4.7-low")
-        self.assertNotIn("extra_review", templates["grok"]["roles"])
-        self.assertEqual(templates["gemini-grok"]["roles"]["scorer"], "grok-4.7-low")
-        self.assertEqual(templates["gemini-grok"]["roles"]["briefer"], "grok-4.7-low")
-        self.assertEqual(templates["gemini-grok"]["roles"]["extra_review"], "grok-4.7-high")
+        self.assertEqual(templates["claude"]["roles"]["builder"], "claude-sonnet-4-5")
+        self.assertEqual(templates["claude"]["roles"]["auditor"], "claude-opus-4-5")
+        self.assertNotEqual(templates["claude"]["roles"]["builder"], templates["claude"]["roles"]["auditor"])
+        self.assertEqual(templates["codex"]["roles"]["builder"], "codex-medium")
+        self.assertEqual(templates["codex"]["roles"]["auditor"], "codex-high")
+        self.assertNotEqual(templates["codex"]["roles"]["builder"], templates["codex"]["roles"]["auditor"])
+        self.assertEqual(templates["hybrid"]["roles"]["builder"], "gemini-4-neon-medium")
+        self.assertEqual(templates["hybrid"]["roles"]["auditor"], "claude-opus-4-5")
+        self.assertEqual(templates["hybrid"]["roles"]["extra_review"], "grok-4.7-high")
+        self.assertNotEqual(templates["hybrid"]["roles"]["builder"], templates["hybrid"]["roles"]["auditor"])
 
         sync_manifest = json.loads((Path(ROOT_DIR) / ".factory" / "template-sync.json").read_text(encoding="utf-8"))
         self.assertIn("models.templates.yml", sync_manifest["managedPaths"])
@@ -277,35 +286,35 @@ class TestModelsConfig(unittest.TestCase):
             base_tpl = yaml.safe_load(Path(templates_file).read_text(encoding="utf-8"))
 
             bad_unknown_role = json.loads(json.dumps(base_tpl))
-            bad_unknown_role["templates"]["grok"]["roles"]["mystery_role"] = "grok-4.7-low"
+            bad_unknown_role["templates"]["codex"]["roles"]["mystery_role"] = "codex-low"
             p1 = tmp / "unknown_role.yml"
             p1.write_text(yaml.dump(bad_unknown_role), encoding="utf-8")
             with self.assertRaises(ValueError):
                 validate_templates(str(p1), ALLOWED_FILE)
 
             bad_unlisted = json.loads(json.dumps(base_tpl))
-            bad_unlisted["templates"]["grok"]["roles"]["scorer"] = "grok-4.6"
+            bad_unlisted["templates"]["codex"]["roles"]["scorer"] = "grok-4.6"
             p2 = tmp / "unlisted.yml"
             p2.write_text(yaml.dump(bad_unlisted), encoding="utf-8")
             with self.assertRaises(ValueError):
                 validate_templates(str(p2), ALLOWED_FILE)
 
             bad_auditor = json.loads(json.dumps(base_tpl))
-            bad_auditor["templates"]["grok"]["roles"]["auditor"] = "grok-4.7-low"
+            bad_auditor["templates"]["codex"]["roles"]["auditor"] = "codex-medium"
             p3 = tmp / "auditor_eq.yml"
             p3.write_text(yaml.dump(bad_auditor), encoding="utf-8")
             with self.assertRaises(ValueError):
                 validate_templates(str(p3), ALLOWED_FILE)
 
             bad_extra = json.loads(json.dumps(base_tpl))
-            bad_extra["templates"]["gemini-grok"]["roles"]["extra_review"] = "gemini-4-neon-medium"
+            bad_extra["templates"]["hybrid"]["roles"]["extra_review"] = "gemini-4-neon-medium"
             p4 = tmp / "extra_eq.yml"
             p4.write_text(yaml.dump(bad_extra), encoding="utf-8")
             with self.assertRaises(ValueError):
                 validate_templates(str(p4), ALLOWED_FILE)
 
             bad_epic = json.loads(json.dumps(base_tpl))
-            bad_epic["templates"]["grok"]["roles"]["epic_planner"] = "grok-4.7-low"
+            bad_epic["templates"]["codex"]["roles"]["epic_planner"] = "codex-low"
             p5 = tmp / "epic_mismatch.yml"
             p5.write_text(yaml.dump(bad_epic), encoding="utf-8")
             with self.assertRaises(ValueError):
@@ -505,39 +514,41 @@ class TestModelsConfig(unittest.TestCase):
             self.assertIn("gemini", list_gem.stdout)
             self.assertIn("(default)", list_gem.stdout)
             self.assertIn("(active)", list_gem.stdout)
-            self.assertIn("grok", list_gem.stdout)
-            self.assertIn("gemini-grok", list_gem.stdout)
+            self.assertIn("claude", list_gem.stdout)
+            self.assertIn("codex", list_gem.stdout)
+            self.assertIn("hybrid", list_gem.stdout)
 
-            res_grok = subprocess.run([SETUP_SCRIPT, "--template", "grok"], capture_output=True, text=True)
-            self.assertEqual(res_grok.returncode, 0, res_grok.stderr)
-            list_grok = subprocess.run([SETUP_SCRIPT, "--list-templates"], capture_output=True, text=True)
-            self.assertEqual(list_grok.returncode, 0)
-            self.assertIn("grok (active)", list_grok.stdout)
-            self.assertNotIn("gemini (default) (active)", list_grok.stdout)
-            grok_text = Path(MODELS_FILE).read_text(encoding="utf-8")
-            self.assertIn("# Template: grok", grok_text)
-            grok_data = validate_models(MODELS_FILE, ALLOWED_FILE)
-            self.assertEqual(grok_data["builder"], "grok-4.7-low")
-            self.assertEqual(grok_data["auditor"], "grok-4.7-high")
-            self.assertEqual(grok_data["briefer"], "grok-4.7-low")
-            self.assertNotIn("extra_review", grok_data)
-            self.assertIn("model: flash", work_md.read_text(encoding="utf-8"))
+            res_claude = subprocess.run([SETUP_SCRIPT, "--template", "claude"], capture_output=True, text=True)
+            self.assertEqual(res_claude.returncode, 0, res_claude.stderr)
+            list_claude = subprocess.run([SETUP_SCRIPT, "--list-templates"], capture_output=True, text=True)
+            self.assertEqual(list_claude.returncode, 0)
+            self.assertIn("claude (active)", list_claude.stdout)
+            self.assertNotIn("gemini (default) (active)", list_claude.stdout)
+            claude_text = Path(MODELS_FILE).read_text(encoding="utf-8")
+            self.assertIn("# Template: claude", claude_text)
+            claude_data = validate_models(MODELS_FILE, ALLOWED_FILE)
+            self.assertEqual(claude_data["builder"], "claude-sonnet-4-5")
+            self.assertEqual(claude_data["auditor"], "claude-opus-4-5")
+            self.assertNotEqual(claude_data["builder"], claude_data["auditor"])
+            self.assertNotIn("extra_review", claude_data)
+            self.assertIn("model: pro", work_md.read_text(encoding="utf-8"))
             self.assertIn("model: pro", review_md.read_text(encoding="utf-8"))
 
-            res_hybrid = subprocess.run([SETUP_SCRIPT, "--template", "gemini-grok"], capture_output=True, text=True)
+            res_hybrid = subprocess.run([SETUP_SCRIPT, "--template", "hybrid"], capture_output=True, text=True)
             self.assertEqual(res_hybrid.returncode, 0, res_hybrid.stderr)
             list_hybrid = subprocess.run([SETUP_SCRIPT, "--list-templates"], capture_output=True, text=True)
             self.assertEqual(list_hybrid.returncode, 0)
-            self.assertIn("gemini-grok (active)", list_hybrid.stdout)
+            self.assertIn("hybrid (active)", list_hybrid.stdout)
             hybrid_text = Path(MODELS_FILE).read_text(encoding="utf-8")
-            self.assertIn("# Template: gemini-grok", hybrid_text)
+            self.assertIn("# Template: hybrid", hybrid_text)
             hybrid_data = validate_models(MODELS_FILE, ALLOWED_FILE)
             self.assertEqual(hybrid_data["extra_review"], "grok-4.7-high")
+            self.assertNotEqual(hybrid_data["builder"], hybrid_data["auditor"])
             hybrid_cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
             self.assertEqual(hybrid_cfg["models"]["extraReview"]["model"], "grok-4.7-high")
 
             res_override = subprocess.run(
-                [SETUP_SCRIPT, "--template", "grok", "--extra-review", "gemini-4-neon-high"],
+                [SETUP_SCRIPT, "--template", "codex", "--extra-review", "gemini-4-neon-high"],
                 capture_output=True,
                 text=True,
             )
@@ -555,14 +566,14 @@ class TestModelsConfig(unittest.TestCase):
             self.assertEqual(cfg_file.read_text(encoding="utf-8"), before_bad_cfg)
 
             res_bad_extra = subprocess.run(
-                [SETUP_SCRIPT, "--template", "gemini-grok", "--extra-review", "gemini-4-neon-medium"],
+                [SETUP_SCRIPT, "--template", "hybrid", "--extra-review", "gemini-4-neon-medium"],
                 capture_output=True,
                 text=True,
             )
             self.assertNotEqual(res_bad_extra.returncode, 0)
 
             res_clear = subprocess.run(
-                [SETUP_SCRIPT, "--template", "gemini-grok", "--extra-review", ""],
+                [SETUP_SCRIPT, "--template", "hybrid", "--extra-review", ""],
                 capture_output=True,
                 text=True,
             )
@@ -572,7 +583,7 @@ class TestModelsConfig(unittest.TestCase):
             clear_cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
             self.assertNotIn("extraReview", clear_cfg["models"])
 
-            subprocess.run([SETUP_SCRIPT, "--template", "gemini-grok"], check=True, capture_output=True, text=True)
+            subprocess.run([SETUP_SCRIPT, "--template", "hybrid"], check=True, capture_output=True, text=True)
             res_restore = subprocess.run([SETUP_SCRIPT, "--template", "gemini"], capture_output=True, text=True)
             self.assertEqual(res_restore.returncode, 0, res_restore.stderr)
             restored_text = Path(MODELS_FILE).read_text(encoding="utf-8")
@@ -766,6 +777,97 @@ class TestHardcodedSlugScan(unittest.TestCase):
                 scan_for_hardcoded_slugs(root_dir=tmp)
             self.assertIn("docs/setup.md:1", str(ctx.exception))
 
+    def test_provider_presets_reject_same_builder_and_auditor(self):
+        from scripts.validate_models import validate_templates
+
+        validate_templates(os.path.join(ROOT_DIR, "models.templates.yml"), ALLOWED_FILE)
+        with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False) as handle:
+            yaml.dump(
+                {
+                    "builder": "claude-sonnet-4-5",
+                    "auditor": "claude-sonnet-4-5",
+                    "planner": "claude-opus-4-5",
+                    "epic_planner": "claude-opus-4-5",
+                    "subagents": "claude-haiku-4-5",
+                    "scorer": "claude-haiku-4-5",
+                    "briefer": "claude-haiku-4-5",
+                },
+                handle,
+            )
+            temp_path = handle.name
+        try:
+            with self.assertRaises(ValueError) as ctx:
+                validate_models(temp_path, ALLOWED_FILE)
+            self.assertIn("must differ from builder", str(ctx.exception))
+        finally:
+            os.remove(temp_path)
+
+    def test_unavailable_model_stops_without_fallback_or_write(self):
+        from scripts.model_policy import assert_configured_models_available
+
+        with self.assertRaises(ValueError) as ctx:
+            assert_configured_models_available(
+                {"auditor": "claude-opus-4-5", "builder": "claude-sonnet-4-5"},
+                unavailable=["claude-opus-4-5"],
+            )
+        self.assertIn("unavailable", str(ctx.exception).lower())
+        self.assertIn("no fallback", str(ctx.exception).lower())
+
+        before_models = Path(MODELS_FILE).read_text(encoding="utf-8")
+        env = os.environ.copy()
+        env["FACTORY_UNAVAILABLE_MODELS"] = "claude-opus-4-5"
+        result = subprocess.run(
+            [SETUP_SCRIPT, "--template", "claude"],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unavailable", result.stderr.lower())
+        self.assertIn("no fallback", result.stderr.lower())
+        self.assertEqual(Path(MODELS_FILE).read_text(encoding="utf-8"), before_models)
+
+    def test_detect_uses_session_directories_and_ignores_api_keys(self):
+        before_models = Path(MODELS_FILE).read_text(encoding="utf-8")
+        try:
+            with tempfile.TemporaryDirectory(dir=ROOT_DIR) as home:
+                env = os.environ.copy()
+                env["HOME"] = home
+                env["FACTORY_SESSION_ROOT"] = home
+                env["ANTHROPIC_API_KEY"] = "paid-key-must-not-count"
+                env["OPENAI_API_KEY"] = "paid-key-must-not-count"
+                env.pop("FACTORY_UNAVAILABLE_MODELS", None)
+                missing = subprocess.run(
+                    [SETUP_SCRIPT, "--detect"],
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                )
+                self.assertNotEqual(missing.returncode, 0)
+                self.assertIn("no fallback", missing.stderr.lower())
+                self.assertEqual(Path(MODELS_FILE).read_text(encoding="utf-8"), before_models)
+
+                (Path(home) / "claude").mkdir()
+                detected = subprocess.run(
+                    [SETUP_SCRIPT, "--detect"],
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                )
+                self.assertEqual(detected.returncode, 0, detected.stderr)
+                self.assertIn("# Template: claude", Path(MODELS_FILE).read_text(encoding="utf-8"))
+                (Path(home) / "codex").mkdir()
+                hybrid = subprocess.run(
+                    [SETUP_SCRIPT, "--detect"],
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                )
+                self.assertEqual(hybrid.returncode, 0, hybrid.stderr)
+                self.assertIn("# Template: hybrid", Path(MODELS_FILE).read_text(encoding="utf-8"))
+        finally:
+            subprocess.run([SETUP_SCRIPT, "--template", "gemini"], check=False, capture_output=True, text=True)
+
 
 class TestPotetoHardeningModelRules(unittest.TestCase):
     def test_allowed_models_contains_only_gemini(self):
@@ -773,7 +875,10 @@ class TestPotetoHardeningModelRules(unittest.TestCase):
         self.assertTrue(len(allowed) > 0)
         for m in allowed:
             self.assertTrue(
-                m.startswith("gemini-") or m.startswith("grok-4.7-"),
+                m.startswith("gemini-")
+                or m.startswith("grok-4.7-")
+                or m.startswith("claude-")
+                or m.startswith("codex-"),
                 f"Unauthorized provider model in allowlist: {m}",
             )
 

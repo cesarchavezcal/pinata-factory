@@ -4,7 +4,7 @@
 Part of Grok Bot Agent Factory (#56 / #69 / #83 / #182 / #183).
 Acts as a deterministic lint gate:
 1. Model configuration: Validates models from models.yml; enforces auditor != builder,
-   forbidden models rejected (zero Argon/Claude/GPT), no fallback model. models.yml is the single source of truth.
+   forbidden models rejected (legacy API slugs and unlisted session models), no fallback model. models.yml is the single source of truth.
 2. Artifact inspection: Reads PR diff, issue task card (Goal / Done when / Don't touch),
    and test evidence.
 3. Reviewer Agent Lint Gate Verdict: Records APPROVE or REQUEST_CHANGES with concrete findings
@@ -25,13 +25,18 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from scripts.model_policy import denial_reason
+
 try:
     import yaml
 except ImportError:
     yaml = None  # type: ignore
 
 
-FORBIDDEN_MODELS = ["argon", "claude", "gpt", "openai", "anthropic", "cursor", "grok" + "-2", "grok-beta"]
 
 
 class ReviewerError(Exception):
@@ -80,7 +85,7 @@ def resolve_and_validate_models(repo_root: Optional[Path] = None) -> Dict[str, s
     Enforces:
     - auditor and builder exist.
     - auditor != builder.
-    - Zero Argon, Claude, or GPT models.
+    - Zero retired model families, legacy API slugs, and unlisted session models.
     - No fallback models.
     """
     if repo_root is None:
@@ -111,35 +116,38 @@ def resolve_and_validate_models(repo_root: Optional[Path] = None) -> Dict[str, s
             f"Extra review model '{extra_review}' cannot be the same as builder model '{builder}'"
         )
 
-    role_checks = [("builder", builder), ("auditor", auditor)]
-    if extra_review:
-        role_checks.append(("extra_review", extra_review))
-    for role, model in role_checks:
-        model_lower = model.lower()
-        for forbidden in FORBIDDEN_MODELS:
-            if forbidden in model_lower:
-                raise ModelConfigurationError(
-                    f"Forbidden model pattern '{forbidden}' found in {role} model '{model}'. "
-                    "Forbidden models (Argon, Claude, GPT, Cursor, and legacy Grok) are strictly prohibited."
-                )
-
+    allowed_names: List[str] = []
     if allowed_path.is_file():
         allowed_data = load_yaml_file(allowed_path)
         allowed_list = allowed_data.get("models") or []
-        if isinstance(allowed_list, list) and allowed_list:
-            allowed_names = [str(m).strip() for m in allowed_list]
-            if auditor not in allowed_names:
-                raise ModelConfigurationError(
-                    f"Auditor model '{auditor}' is not in allowed models list: {allowed_names}"
-                )
-            if builder not in allowed_names:
-                raise ModelConfigurationError(
-                    f"Builder model '{builder}' is not in allowed models list: {allowed_names}"
-                )
-            if extra_review and extra_review not in allowed_names:
-                raise ModelConfigurationError(
-                    f"Extra review model '{extra_review}' is not in allowed models list: {allowed_names}"
-                )
+        if isinstance(allowed_list, list):
+            allowed_names = [str(m).strip() for m in allowed_list if str(m).strip()]
+
+    role_checks = [("builder", builder), ("auditor", auditor)]
+    if extra_review:
+        role_checks.append(("extra_review", extra_review))
+    policy_allowed = allowed_names or None
+    for role, model in role_checks:
+        reason = denial_reason(model, allowed=policy_allowed)
+        if reason:
+            raise ModelConfigurationError(
+                f"Forbidden model pattern '{reason}' found in {role} model '{model}'. "
+                "Forbidden models (Argon, Cursor, retired Grok, and legacy API slugs) are strictly prohibited."
+            )
+
+    if allowed_names:
+        if auditor not in allowed_names:
+            raise ModelConfigurationError(
+                f"Auditor model '{auditor}' is not in allowed models list: {allowed_names}"
+            )
+        if builder not in allowed_names:
+            raise ModelConfigurationError(
+                f"Builder model '{builder}' is not in allowed models list: {allowed_names}"
+            )
+        if extra_review and extra_review not in allowed_names:
+            raise ModelConfigurationError(
+                f"Extra review model '{extra_review}' is not in allowed models list: {allowed_names}"
+            )
 
     resolved = {
         "builder": builder,

@@ -30,7 +30,7 @@ The canonical issue representation in the factory, structured strictly with: `##
 A capability slot (`briefer`, `planner`, `epic_planner`, `builder`, `auditor`, `scorer`, `subagents`, plus optional non-gating advisory `extra_review`) mapped to a concrete model configuration to separate execution authority from model choice.
 
 #### Model Template
-A named preset (`gemini`, `grok`, or `gemini-grok` in `models.templates.yml`) that maps **Model Roles** to allowlisted models for on-demand switching.
+A named preset (`gemini`, `claude`, `codex`, or `hybrid` in `models.templates.yml`) that maps **Model Roles** to allowlisted authenticated-session models. Every preset keeps `auditor` distinct from `builder`. Paid API keys are never required.
 
 #### Self-Improvement Outer Loop
 The asynchronous evaluative cycle operating outside the inner factory loop that reviews completed work-items, scores session transcripts against quality rubrics, accumulates lessons, and synthesizes improvements to the factory's skill library.

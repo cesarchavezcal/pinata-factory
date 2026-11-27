@@ -46,19 +46,19 @@ The unified orchestrator is **`$orchestrate`** ([`.agents/agents/orchestrate.md`
 
 ## 2. Models & Architecture (`models.yml`)
 
-Models are configured exclusively in [`models.yml`](models.yml) (single source of truth) from allowlisted presets in [`models.templates.yml`](models.templates.yml) (`gemini` default, `grok`, and `gemini-grok`) and synchronized via `./scripts/setup-models.sh` (validated via `scripts/validate_models.py`):
+Models are configured exclusively in [`models.yml`](models.yml) (single source of truth) from allowlisted provider presets in [`models.templates.yml`](models.templates.yml) (`gemini` default, `claude`, `codex`, and `hybrid`) and synchronized via `./scripts/setup-models.sh` (validated via `scripts/validate_models.py`):
 - **`builder`**: Implementation, verification, and bug fixes (configured in `models.yml`).
 - **`auditor`**: Adversarial review and interrogate audit (configured in `models.yml`). **Must differ from builder**.
 - **`planner` / `epic_planner`**: Architecture, spec authoring, and epic decomposition.
 - **`subagents`**: Background worker tasks.
 - **`scorer`**: PR diff quality scoring.
 - **`briefer`**: Cheap pre-prompt issue normalization and clarifying questions.
-- **`extra_review`** *(optional)*: Non-gating advisory second-opinion review pass (e.g. enabled in `gemini-grok`); **must differ from builder** when set and never gates merge verdicts.
+- **`extra_review`** *(optional)*: Non-gating advisory second-opinion review pass (enabled in `hybrid`); **must differ from builder** when set and never gates merge verdicts.
 - **`routine-maker`**: Outer loop self-evolution agent operating under builder model.
 
 **Invariants**:
 - Zero paid API keys; authenticated sessions only (`strictZeroCost: true`).
-- Allowlisted Gemini and Grok 4.7 templates only (`models.allowed.yml` / `models.templates.yml`); Claude, GPT, OpenAI, Anthropic, Cursor, Argon, and legacy Grok remain strictly prohibited.
+- Provider presets (`gemini`, `claude`, `codex`, `hybrid`) map roles to allowlisted session models. Argon, Cursor, retired Grok ids, and legacy API model ids stay prohibited. If a configured model is unavailable, stop and tell the user. No fallback and no builder self-approval.
 - `auditor != builder` and `extra_review != builder` (when set) strictly preserved.
 
 ---

@@ -151,9 +151,12 @@ jobs:
             const rawConfig = fs.readFileSync(".factory/config.json", "utf8");
             const cfg = JSON.parse(rawConfig);
 
-            // Invariant: Zero paid API keys & Claude-free
-            if (!cfg.invariants?.strictZeroCost || !cfg.invariants?.disallowClaude) {
-              throw new Error("Factory invariants violated in .factory/config.json");
+            // Invariant: zero paid API keys. Provider presets replace the Claude-only lock.
+            if (!cfg.invariants?.strictZeroCost) {
+              throw new Error("strictZeroCost must stay true in .factory/config.json");
+            }
+            if (cfg.invariants?.disallowClaude !== false) {
+              throw new Error("disallowClaude hard lock is retired; use provider presets");
             }
             if (cfg.intake?.requiredLabel !== "agent") {
               throw new Error("intake.requiredLabel must be agent");

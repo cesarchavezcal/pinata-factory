@@ -110,6 +110,7 @@ ARG_EXTRA_REVIEW_SET=0
 SELECTED_TEMPLATE=""
 LIST_TEMPLATES=0
 USE_DEFAULTS=0
+DETECT_PRESET=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -128,6 +129,10 @@ while [ $# -gt 0 ]; do
       fi
       SELECTED_TEMPLATE="$2"
       shift 2
+      ;;
+    --detect)
+      DETECT_PRESET=1
+      shift
       ;;
     --builder)
       if [ $# -lt 2 ]; then
@@ -207,6 +212,7 @@ while [ $# -gt 0 ]; do
       echo "  --defaults                   Apply default template from models.templates.yml"
       echo "  --list-templates             List templates from models.templates.yml with active marker"
       echo "  --template <name>            Apply a named template from models.templates.yml"
+      echo "  --detect                     Apply gemini, claude, codex, or hybrid from session directories"
       echo "  --from-orchestrator          Sync allowed models from orchestrator capabilities first"
       echo "  --builder <model>            Builder model"
       echo "  --auditor <model>            Auditor model (must differ from builder)"
@@ -225,6 +231,35 @@ while [ $# -gt 0 ]; do
       ;;
   esac
 done
+
+provider_session_present() {
+  # Session directories only. Paid API key environment variables are ignored.
+  # FACTORY_SESSION_ROOT overrides HOME for tests. Dotted and plain directory names both count.
+  local provider="$1"
+  local root="${FACTORY_SESSION_ROOT:-$HOME}"
+  [ -d "${root}/.${provider}" ] || [ -d "${root}/${provider}" ]
+}
+
+if [ "$DETECT_PRESET" -eq 1 ] && [ -z "$SELECTED_TEMPLATE" ]; then
+  detected=""
+  for provider in gemini claude codex; do
+    if provider_session_present "$provider"; then
+      detected="${detected} ${provider}"
+    fi
+  done
+  # shellcheck disable=SC2086
+  set -- $detected
+  detected_count=$#
+  if [ "$detected_count" -eq 0 ]; then
+    echo "No authenticated provider session detected. Stopping. Pass --template gemini|claude|codex|hybrid. No fallback applied." >&2
+    exit 1
+  elif [ "$detected_count" -ge 2 ]; then
+    SELECTED_TEMPLATE="hybrid"
+  else
+    SELECTED_TEMPLATE="$1"
+  fi
+  echo "Detected provider preset: $SELECTED_TEMPLATE" >&2
+fi
 
 if [ "$LIST_TEMPLATES" -eq 1 ]; then
   if [ ! -f "$TEMPLATES_FILE" ]; then
@@ -495,6 +530,31 @@ if [ -n "$CHOSEN_EXTRA_REVIEW" ]; then
     echo "Error: Role 'extra_review' ('$CHOSEN_EXTRA_REVIEW') must differ from builder model ('$CHOSEN_BUILDER')." >&2
     exit 1
   fi
+fi
+
+if ! PYTHONPATH="$ROOT_DIR" python3 - "$CHOSEN_BUILDER" "$CHOSEN_AUDITOR" "$CHOSEN_PLANNER" "$CHOSEN_EPIC_PLANNER" "$CHOSEN_SUBAGENTS" "$CHOSEN_SCORER" "$CHOSEN_BRIEFER" "$CHOSEN_EXTRA_REVIEW" <<'PY'
+import sys
+from scripts.model_policy import assert_configured_models_available
+
+roles = {
+    "builder": sys.argv[1],
+    "auditor": sys.argv[2],
+    "planner": sys.argv[3],
+    "epic_planner": sys.argv[4],
+    "subagents": sys.argv[5],
+    "scorer": sys.argv[6],
+    "briefer": sys.argv[7],
+}
+if sys.argv[8].strip():
+    roles["extra_review"] = sys.argv[8]
+try:
+    assert_configured_models_available(roles)
+except ValueError as exc:
+    sys.stderr.write(str(exc) + "\n")
+    sys.exit(1)
+PY
+then
+  exit 1
 fi
 
 {

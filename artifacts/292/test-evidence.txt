@@ -1,0 +1,11 @@
+Command (worktree .worktrees/issue-292, outside the sandbox so the interactive setup test can open a pty):
+
+python3 -m unittest tests.test_models tests.test_score_pr tests.test_review_pr tests.test_lint_factory -q
+python3 scripts/validate_models.py
+python3 scripts/lint_factory.py
+
+Result: 84 tests, Ran 84 tests, OK.
+validate_models.py: models.yml valid, builder gemini-4-neon-medium, auditor gemini-4-neon-high.
+lint_factory.py: exit 0.
+
+Covered: four presets, builder == auditor rejection, unavailable model stop without writing models.yml, detect ignores paid API key variables.

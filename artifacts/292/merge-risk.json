@@ -1,0 +1,10 @@
+{
+  "issue": 292,
+  "risk": "high",
+  "ci": "not-run-until-push",
+  "audit": "PASS",
+  "score": 8.0,
+  "scorer": "gemini-4-hydrogen-low",
+  "verdict": "WAIT FOR CÉSAR",
+  "reason": "Edits AGENTS.md, .agents/rules/factory.md, and .agents/skills/setup-models. High-risk factory governance. Do not auto-merge."
+}

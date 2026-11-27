@@ -158,13 +158,13 @@ The template lets users pick their models at setup via [`./scripts/setup-models.
 - **`briefer`**: Cheap pre-prompt issue normalization and clarifying questions.
 
 ### Allowed Models List (`models.allowed.yml`)
-The setup script and CI checks only permit models declared in [`models.allowed.yml`](models.allowed.yml) (Gemini-only quota; zero paid API keys). Roles are mapped to allowed models in [`models.yml`](models.yml). Run `$setup-models` or `./scripts/setup-models.sh` to configure them.
+The setup script and CI checks only permit models declared in [`models.allowed.yml`](models.allowed.yml). Presets are `gemini` (default), `claude`, `codex`, and `hybrid`. Roles are mapped to allowed models in [`models.yml`](models.yml). Run `$setup-models`, `./scripts/setup-models.sh --template <name>`, or `./scripts/setup-models.sh --detect` to configure them. Detection reads session directories only and never requires paid API keys.
 
 ### Strict Invariants
 - **Auditor Must Differ from Builder**: The script refuses identical models, and CI check fails on it.
 - **Model Not Available Rule**: If a configured model is unavailable, the factory **stops immediately and informs the user**. No fallback models, no retries.
 - **Zero Paid API Keys**: Never requires paid keys (`GEMINI_API_KEY`, `XAI_API_KEY`, `CURSOR_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`).
-- **100% Claude & GPT Free**: Never routes to Claude or GPT models (`disallowClaude: true`).
+- **Provider presets**: `gemini`, `claude`, `codex`, and `hybrid` use authenticated sessions. The legacy Gemini-only lock is retired (`disallowClaude: false`). Argon, Cursor, and legacy API model ids stay prohibited.
 - **Zero Argon Usage**: Argon models are completely retired.
 
 ---

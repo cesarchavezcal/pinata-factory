@@ -68,8 +68,8 @@ Under high context windows, agents (specifically Gemini models) must strictly re
   - Merge using `gh pr merge <PR_NUMBER> --squash`.
   - **Strict Rule**: NEVER pass `--delete-branch`. Never delete branches.
 
-## 5. Model Configuration (`models.yml`) & Invariants (Zero API Keys, Zero Claude, Zero Argon)
-- **Dynamic Model Configuration & Templates**: All models are configured in `models.yml` at the repo root and managed via `./scripts/setup-models.sh` (supporting `--list-templates` and `--template <gemini|grok|gemini-grok>` from `models.templates.yml`, with `gemini` as default):
+## 5. Model Configuration (`models.yml`) & Invariants (Zero API Keys, Provider Presets, Zero Argon)
+- **Dynamic Model Configuration & Templates**: All models are configured in `models.yml` at the repo root and managed via `./scripts/setup-models.sh` (supporting `--list-templates`, `--detect`, and `--template <gemini|claude|codex|hybrid>` from `models.templates.yml`, with `gemini` as default):
   - `builder`: Implementation, bug fixing, and verification.
   - `auditor`: Adversarial code review and interrogation. **Must differ from builder**.
   - `planner`: Architecture discovery, specification, and ticket planning.
@@ -81,4 +81,4 @@ Under high context windows, agents (specifically Gemini models) must strictly re
 - **Allowed Models (`models.allowed.yml`)**: Allowlisted Gemini and Grok 4.7 options are declared strictly in `models.allowed.yml`.
 - **Model Not Available Rule**: If a configured model is unavailable, **stop and tell the user immediately**. No fallback model, no retries.
 - **Rework Escalation**: On verification or audit failure, escalate rework using the configured `planner` or `builder` model — strictly distinct from the `auditor` — for a maximum of **1 attempt** (`maxRetries: 1`). Stop and block if still failing after 1 attempt.
-- **Invariants**: Never use Claude, GPT, OpenAI, Anthropic, Cursor, Argon, or legacy Grok models (`disallowClaude: true`), and never require paid API keys (`strictZeroCost: true`).
+- **Invariants**: Provider presets select authenticated sessions (`gemini`, `claude`, `codex`, `hybrid`). Never require paid API keys (`strictZeroCost: true`). Argon, Cursor, retired Grok ids, and legacy API model ids stay prohibited. `disallowClaude` is false because the Gemini-only lock is retired.

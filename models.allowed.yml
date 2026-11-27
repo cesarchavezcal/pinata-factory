@@ -1,7 +1,9 @@
-# Allowed models for Grok Bot Agent Factory
+# Allowed models for Pinata Factory
 # Only models listed here may be used in models.yml.
+# Presets: gemini, claude, codex, hybrid (see models.templates.yml).
+# Authenticated sessions only. Paid API keys are not accepted.
 models:
-  # Gemini models
+  # Gemini session models
   - gemini-4-hydrogen-low
   - gemini-4-hydrogen-medium
   - gemini-4-hydrogen-high
@@ -12,6 +14,14 @@ models:
   - gemini-4-neon-medium
   - gemini-4-neon-high
   - gemini-4-neon-xhigh
-  # Grok models
+  # Claude session models
+  - claude-haiku-4-5
+  - claude-sonnet-4-5
+  - claude-opus-4-5
+  # Codex session models
+  - codex-low
+  - codex-medium
+  - codex-high
+  # Grok session models (usable inside hybrid and custom maps)
   - grok-4.7-low
   - grok-4.7-high

@@ -123,7 +123,7 @@
   },
   "invariants": {
     "strictZeroCost": true,
-    "disallowClaude": true,
+    "disallowClaude": false,
     "forbidEnvKeys": [
       "GEMINI_API_KEY",
       "XAI_API_KEY",

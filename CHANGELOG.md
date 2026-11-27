@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove obsolete impeccable and design-director skill trees, unused cursor agents, and lockfile entries ([#243](https://github.com/cesarchavezcal/subzero-agent-factory/issues/243)).
 
 ### Added
+- Add gemini, claude, codex, and hybrid provider presets with auditor separation and no paid API keys ([#292](https://github.com/cesarchavezcal/pinata-factory/issues/292)).
 - Land the Pinata Factory UX handoff in docs/planning so #291 can read the 41-skill and 42-skill lists ([#299](https://github.com/cesarchavezcal/pinata-factory/issues/299)).
 - Add switchable gemini, grok, and gemini-grok model templates with optional advisory extra_review ([#296](https://github.com/cesarchavezcal/pinata-factory/issues/296)).
 - Adopt 9 curated pstack engineering skills and gated /reframe across Stage Agents ([#280](https://github.com/cesarchavezcal/subzero-agent-factory/issues/280)).
